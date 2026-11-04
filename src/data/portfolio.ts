@@ -10,4 +10,4 @@ export const projects = [
 ] as const;
 
 export const designOnlyNote =
-  'Design-only sample artwork. Project descriptions, contributions, technology, metrics, dates, publication status, and URLs are unverified.';
+  'Design-only visual study. Project facts and evidence remain unverified.';

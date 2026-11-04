@@ -98,13 +98,16 @@ export default function AtlasExperience() {
   return (
     <div className="atlas-proof">
       <div className="proof-caption proof-caption--atlas">
-        <span><b>02</b> KINETIC ATLAS</span>
-        <span>SPATIAL INDEX <i>·</i> INTERNAL CONCEPT</span>
+        <span>KINETIC ATLAS</span>
+        <span>INTERNAL CONCEPT</span>
       </div>
 
       <div className="atlas__intro">
-        <div><p className="atlas__eyebrow">{identity.name} <span>/</span> PROJECT EXPLORATION</p><h1>Work, <em>in orbit.</em></h1></div>
-        <p className="atlas__intro-note"><span>{identity.descriptor}.</span> Select a poster to focus a project preview. Titles only; project evidence remains unverified.</p>
+        <div>
+          <p className="atlas__eyebrow">{identity.name} <span>/</span> PROJECT EXPLORATION</p>
+          <h1>Titles, <em>in orbit.</em></h1>
+        </div>
+        <p className="atlas__intro-note">{identity.descriptor}. Select a poster. Titles are design-only; project facts are unverified.</p>
       </div>
 
       <div className="atlas__layout">
@@ -114,9 +117,13 @@ export default function AtlasExperience() {
           aria-label="Spatial project poster field"
           onPointerDown={startPan}
         >
-          <div className="atlas__field-label"><span>FIELD / 03</span><span className="atlas__hint atlas__hint--desktop">Hold and drag to pan</span><span className="atlas__hint atlas__hint--touch">Tap a poster or use the index</span></div>
+          <div className="atlas__field-label">
+            <span>Project posters</span>
+            <span className="atlas__hint atlas__hint--desktop">Drag the open space to pan · select a poster to focus it</span>
+            <span className="atlas__hint atlas__hint--touch">Tap a poster or choose a title from the index</span>
+          </div>
           <div className="atlas__poster-field" style={{ transform: `translate3d(${pan.x}px, ${pan.y}px, 0)` }}>
-            {projects.map((project, index) => {
+            {projects.map((project) => {
               const isSelected = project.id === selectedId;
               return (
                 <a
@@ -126,34 +133,34 @@ export default function AtlasExperience() {
                   aria-label={`Select ${project.title} poster, design-only sample`}
                   aria-current={isSelected ? 'true' : undefined}
                   data-selected={isSelected}
+                  data-project={project.id}
                   onClick={(event) => selectProject(event, project.id)}
                 >
                   <PosterArtwork project={project} />
-                  <span className="atlas__poster-label"><span>{String(index + 1).padStart(2, '0')} / {project.title}</span><span>DESIGN ONLY</span></span>
+                  <span className="atlas__poster-label">{project.title}</span>
                 </a>
               );
             })}
           </div>
-          <span className="atlas__field-coordinates" aria-hidden="true">X / Y <i>—</i> OPEN FIELD</span>
         </div>
 
         <aside className="atlas__rail">
           <nav className="atlas__index" aria-label="Project index">
-            <p className="atlas__index-heading">PROJECT INDEX <span>03</span></p>
+            <p className="atlas__index-heading">Project index</p>
             <ol>
-              {projects.map((project, index) => (
+              {projects.map((project) => (
                 <li key={project.id}>
                   <a
                     href={`#project-${project.id}`}
                     aria-current={selectedId === project.id ? 'true' : undefined}
+                    data-project={project.id}
                     onClick={(event) => selectProject(event, project.id)}
                   >
-                    <span>{String(index + 1).padStart(2, '0')}</span><strong>{project.title}</strong><span aria-hidden="true">↗</span>
+                    <strong>{project.title}</strong><span aria-hidden="true">↗</span>
                   </a>
                 </li>
               ))}
             </ol>
-            <p className="atlas__index-note">Design-only sample titles.<br />Details and evidence unverified.</p>
           </nav>
 
           <section
@@ -162,32 +169,41 @@ export default function AtlasExperience() {
             role="region"
             aria-labelledby="atlas-preview-title"
             aria-hidden={!selectedProject}
+            data-project={selectedProject?.id}
             tabIndex={-1}
           >
             {selectedProject ? (
               <>
-                <div className="atlas__preview-top"><span>FOCUSED PREVIEW</span><button type="button" onClick={closePreview} aria-label={`Close ${selectedProject.title} preview`}>Close <span aria-hidden="true">×</span></button></div>
-                <h2 id="atlas-preview-title">{selectedProject.title}</h2>
-                <p>{designOnlyNote}</p>
+                <div className="atlas__preview-top">
+                  <span>SELECTED FROM THE FIELD</span>
+                  <button type="button" onClick={closePreview} aria-label={`Close ${selectedProject.title} preview`}>Close <span aria-hidden="true">×</span></button>
+                </div>
+                <div className="atlas__preview-body">
+                  <div className="atlas__preview-art"><PosterArtwork project={selectedProject} /></div>
+                  <div className="atlas__preview-copy">
+                    <h2 id="atlas-preview-title">{selectedProject.title}</h2>
+                  </div>
+                </div>
               </>
             ) : (
               <>
-                <div className="atlas__preview-top"><span>FOCUSED PREVIEW</span></div>
-                <p className="atlas__preview-empty">Choose a poster or index entry to focus its artwork.</p>
+                <div className="atlas__preview-top"><span>FOCUSED POSTER</span></div>
+                <p className="atlas__preview-empty">Choose a title to focus its artwork.</p>
               </>
             )}
           </section>
         </aside>
       </div>
 
-      <section className="atlas__fallback-index" aria-label="Project descriptions for no-script reading">
-        {projects.map((project, index) => (
-          <article id={`project-${project.id}`} key={project.id}>
-            <p>PROJECT / {String(index + 1).padStart(2, '0')}</p>
-            <h2>{project.title}</h2>
-            <p>{designOnlyNote}</p>
-          </article>
-        ))}
+      <section className="atlas__fallback-index" aria-label="Project titles for no-script reading">
+        <p>{designOnlyNote}</p>
+        <div>
+          {projects.map((project) => (
+            <article id={`project-${project.id}`} key={project.id}>
+              <h2>{project.title}</h2>
+            </article>
+          ))}
+        </div>
       </section>
     </div>
   );

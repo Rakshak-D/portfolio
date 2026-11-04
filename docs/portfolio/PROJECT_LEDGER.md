@@ -27,6 +27,17 @@
 - Shared identity and title data live in `src/data/portfolio.ts`. All poster art is original inline SVG authored in M1; no stock or external artwork is used.
 - Both proof directions are for comparison only. Neither is visually approved, and the proposed combination remains unresolved pending independent review.
 
+## M1B — visual refinement (approval pending)
+
+- M1B started on `feat/m1-visual-proofs` at reviewed HEAD `bdccb8638e57f6349aa4ea1cb6fdcb404748cecb`. GitHub confirmed this repository is private during M1B verification.
+- Framebreak now keeps the full identity in place while an irregular paper aperture expands from the name seam into original RAG-PDF poster art. Its mobile composition shortens the initial scene and fits the complete focused artwork and close control inside the canvas.
+- Atlas posters use related crop lines, bands, and oversized project-title typography. Selecting a poster enlarges it in the field and shows matching artwork and title in the focused preview; its index remains directly accessible. Mobile places the index before the poster field and provides touch selection without dragging.
+- M1A comparison: the earlier Framebreak read mainly as a large wordmark plus slash and a blue rectangle; M1B gives the slit a project-art clue and opens a paper crop while the name stays fixed. It still relies heavily on an oversized system-impact wordmark, and the tall slit may read as a graphic effect before a navigation model. M1A's Atlas posters were mostly geometric exercises; M1B adds distinct title-led compositions and a linked selected state. It still repeats band-and-title structures, and “Titles, in orbit.” plus the index/preview rail retain familiar portfolio-template cues.
+- Review evidence: 12 initial/focused PNGs across 1440×900, 390×844, and 768×1024, two 1440×900 reduced-motion PNGs, and two Playwright Chromium transition recordings are in `docs/portfolio/evidence/m1b/`. M1A evidence remains in its original directory. The screenshots and recordings are review evidence, not design approval.
+- M1B validation: `npm run check` (0 errors, warnings, or hints); `npm run build` (three static routes); `npm run test:e2e` (8 Chromium tests passed, including build, no-JavaScript navigation, keyboard/focus restoration, pointer and touch selection, reduced motion, viewport overflow, console exceptions, and screenshot capture); `npm run record:evidence` (both transition videos saved). No lint script is configured.
+- Factual content remains unavailable: RAG-PDF, Sentinel, and SEO-Sensei are title-only design samples. Descriptions, contributions, technologies, metrics, dates, publication status, project URLs, résumé files, contact details, and supporting project evidence remain unverified. The proof graphics are original inline SVG authored in this repository; no supplied photo or public asset directory was found.
+- Typographic treatment, aperture shape, poster hierarchy/overlap, and the future balance between spatial exploration and direct indexing still need independent review. No direction is approved.
+
 ## Identity and creative direction
 
 - Public-facing name: Rakshak D. Confirmed descriptor: final-year B.E. AI/ML student. Rylix is optional secondary identity.

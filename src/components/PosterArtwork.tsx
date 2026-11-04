@@ -6,16 +6,17 @@ export function PosterArtwork({ project }: { project: Project }) {
   if (project.id === 'rag-pdf') {
     return (
       <svg viewBox="0 0 420 520" aria-hidden="true" focusable="false">
-        <rect width="420" height="520" fill="#c6aaff" />
-        <path d="M0 0h112v520H0z" fill="#ff736b" />
-        <path d="M112 0h308v520H112z" fill="#39233f" />
-        <path d="M0 335 220 90l170 245v185H0z" fill="#b9e8cf" />
-        <path d="M112 0h160L112 201z" fill="#ff736b" />
-        <text x="25" y="76" fill="#39233f" fontFamily="Consolas, monospace" fontSize="13" fontWeight="700" letterSpacing="2">FIELD / 01</text>
-        <text x="24" y="247" fill="#39233f" fontFamily="Arial, sans-serif" fontSize="51" fontWeight="900" letterSpacing="-4">RAG</text>
-        <text x="134" y="293" fill="#c6aaff" fontFamily="Arial, sans-serif" fontSize="60" fontWeight="900" letterSpacing="-5">PDF</text>
-        <path d="M30 373h183v8H30zm0 20h130v5H30zm165 45h178v3H195zm0 12h148v3H195z" fill="#39233f" />
-        <text x="27" y="490" fill="#39233f" fontFamily="Consolas, monospace" fontSize="11" fontWeight="700" letterSpacing="1">DESIGN STUDY / DETAILS UNVERIFIED</text>
+        <rect width="420" height="520" fill="#f1eadf" />
+        <path d="M0 0h420v70H0z" fill="#39233f" />
+        <path d="M26 93h368v1H26z" fill="#39233f" opacity=".45" />
+        <path d="M27 37h116v3H27zm0 11h72v3H27z" fill="#f1eadf" />
+        <text x="17" y="245" fill="#39233f" fontFamily="Arial, Helvetica, sans-serif" fontSize="152" fontWeight="900" letterSpacing="-12">RAG</text>
+        <path d="M0 276h420v126H0z" fill="#ff736b" />
+        <path d="M272 276h148L294 402h-96z" fill="#39233f" />
+        <text x="23" y="378" fill="#f1eadf" fontFamily="Arial, Helvetica, sans-serif" fontSize="104" fontWeight="900" letterSpacing="-8">PDF</text>
+        <path d="M26 430h278v2H26zm0 10h190v2H26z" fill="#39233f" />
+        <path d="M26 474h154v3H26z" fill="#39233f" />
+        <path d="M380 432v63" stroke="#3159f4" strokeWidth="8" />
       </svg>
     );
   }
@@ -23,15 +24,16 @@ export function PosterArtwork({ project }: { project: Project }) {
   if (project.id === 'sentinel') {
     return (
       <svg viewBox="0 0 420 520" aria-hidden="true" focusable="false">
-        <rect width="420" height="520" fill="#ff736b" />
-        <path d="M0 0h420v132H0z" fill="#39233f" />
-        <circle cx="237" cy="301" r="145" fill="#b9e8cf" />
-        <circle cx="237" cy="301" r="104" fill="#c6aaff" />
-        <circle cx="237" cy="301" r="61" fill="#39233f" />
-        <path d="M238 157v287M93 301h288" stroke="#39233f" strokeWidth="2" />
-        <text x="24" y="72" fill="#c6aaff" fontFamily="Consolas, monospace" fontSize="13" fontWeight="700" letterSpacing="2">FIELD / 02</text>
-        <text x="24" y="229" fill="#39233f" fontFamily="Arial, sans-serif" fontSize="42" fontWeight="900" letterSpacing="-3">SENTINEL</text>
-        <text x="27" y="490" fill="#39233f" fontFamily="Consolas, monospace" fontSize="11" fontWeight="700" letterSpacing="1">DESIGN STUDY / DETAILS UNVERIFIED</text>
+        <rect width="420" height="520" fill="#c6aaff" />
+        <path d="M0 0h420v72H0z" fill="#39233f" />
+        <path d="M23 36h152v3H23zm0 11h98v3H23z" fill="#f1eadf" />
+        <path d="M0 112h420v248H0z" fill="#ff736b" />
+        <path d="M0 112h128L0 240z" fill="#f1eadf" />
+        <text x="52" y="274" fill="#39233f" fontFamily="Arial, Helvetica, sans-serif" fontSize="58" fontWeight="900" letterSpacing="-4">SENTINEL</text>
+        <path d="M0 360h294L188 520H0z" fill="#39233f" />
+        <text x="25" y="484" fill="#f1eadf" fontFamily="Arial, Helvetica, sans-serif" fontSize="116" fontWeight="900" letterSpacing="-10">S</text>
+        <path d="M240 411h150v2H240zm0 11h112v2H240z" fill="#39233f" />
+        <path d="M386 378v118" stroke="#3159f4" strokeWidth="8" />
       </svg>
     );
   }
@@ -39,16 +41,15 @@ export function PosterArtwork({ project }: { project: Project }) {
   return (
     <svg viewBox="0 0 420 520" aria-hidden="true" focusable="false">
       <rect width="420" height="520" fill="#b9e8cf" />
-      <path d="M0 0h420v520H0z" fill="#c6aaff" />
-      <path d="M0 0h420v104H0zM0 416h420v104H0z" fill="#39233f" />
-      <path d="M38 145h344v230H38z" fill="#ff736b" />
-      <path d="M64 171h292v177H64z" fill="#b9e8cf" />
-      <circle cx="330" cy="205" r="51" fill="#39233f" />
-      <path d="M65 307 168 195l68 76 48-48 70 84H65z" fill="#ff736b" />
-      <text x="23" y="73" fill="#c6aaff" fontFamily="Consolas, monospace" fontSize="13" fontWeight="700" letterSpacing="2">FIELD / 03</text>
-      <text x="53" y="260" fill="#39233f" fontFamily="Arial, sans-serif" fontSize="48" fontWeight="900" letterSpacing="-4">SEO</text>
-      <text x="25" y="403" fill="#39233f" fontFamily="Arial, sans-serif" fontSize="25" fontWeight="900" letterSpacing="-1">SENSEI</text>
-      <text x="27" y="490" fill="#c6aaff" fontFamily="Consolas, monospace" fontSize="11" fontWeight="700" letterSpacing="1">DESIGN STUDY / DETAILS UNVERIFIED</text>
+      <path d="M0 0h420v78H0z" fill="#39233f" />
+      <path d="M26 35h148v3H26zm0 12h94v3H26z" fill="#b9e8cf" />
+      <path d="M0 118h420v236H0z" fill="#c6aaff" />
+      <text x="13" y="278" fill="#39233f" fontFamily="Arial, Helvetica, sans-serif" fontSize="161" fontWeight="900" letterSpacing="-15">SEO</text>
+      <path d="M0 354h420v105H0z" fill="#ff736b" />
+      <path d="M0 354h118v105H0z" fill="#39233f" />
+      <text x="130" y="426" fill="#39233f" fontFamily="Arial, Helvetica, sans-serif" fontSize="45" fontWeight="900" letterSpacing="-3">SENSEI</text>
+      <path d="M26 483h210v2H26z" fill="#39233f" />
+      <path d="M374 464v34" stroke="#f1eadf" strokeWidth="8" />
     </svg>
   );
 }
