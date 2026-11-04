@@ -6,3 +6,12 @@
 # Operating system metadata
 .DS_Store
 Thumbs.db
+
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Playwright output
+playwright-report/
+test-results/

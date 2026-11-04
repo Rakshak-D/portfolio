@@ -1,0 +1,9 @@
+---
+import ProofLayout from '../../layouts/ProofLayout.astro';
+import AtlasExperience from '../../components/AtlasExperience';
+---
+<ProofLayout title="Kinetic Atlas proof" activePath="/lab/atlas">
+  <main id="main" class="proof-frame proof-frame--atlas">
+    <AtlasExperience client:load />
+  </main>
+</ProofLayout>

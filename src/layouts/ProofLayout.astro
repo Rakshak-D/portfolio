@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+import '../styles/proof-shell.css';
+
+interface Props {
+  title: string;
+  activePath?: string;
+}
+
+const { title, activePath = '' } = Astro.props;
+const navItems = [
+  { href: '/lab/framebreak', label: 'The Cut' },
+  { href: '/lab/atlas', label: 'Atlas' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eeece5" />
+    <link rel="icon" href="data:," />
+    <meta name="description" content="Internal visual proofs for Rakshak D's portfolio. Project content is design-only and unverified." />
+    <title>{title} · Rakshak D</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-rail">
+      <a class="site-rail__mark" href="/" aria-label="Open internal portfolio design review">
+        <span>RD</span><span class="site-rail__slash">/</span><span class="site-rail__name">PORTFOLIO STUDIES</span>
+      </a>
+      <nav class="site-rail__nav" aria-label="Visual proof navigation">
+        {navItems.map((item) => (
+          <a href={item.href} aria-current={activePath === item.href ? 'page' : undefined}>{item.label}</a>
+        ))}
+      </nav>
+      <span class="site-rail__status">M1A <span>·</span> INTERNAL REVIEW</span>
+    </header>
+    <slot />
+    <footer class="review-footer">
+      <span>Rakshak D · visual proofs</span>
+      <span>Project evidence remains unverified</span>
+    </footer>
+  </body>
+</html>
