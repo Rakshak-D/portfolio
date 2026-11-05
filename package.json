@@ -14,7 +14,8 @@
     "check": "astro check",
     "test:e2e": "npm run build && playwright test",
     "record:evidence": "node scripts/record-interaction.mjs",
-    "record:m2a": "node scripts/record-unified.mjs"
+    "record:m2a": "node scripts/record-unified.mjs",
+    "record:m2b": "node scripts/record-unified-m2b.mjs"
   },
   "dependencies": {
     "@astrojs/react": "7.1.2",

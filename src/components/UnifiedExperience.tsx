@@ -167,7 +167,7 @@ export default function UnifiedExperience() {
                   >
                     <span className="unified__poster-art" aria-hidden="true"><UnifiedPosterArtwork project={project} /></span>
                     {isAperture && view === 'identity' && (
-                      <span className="unified__aperture-cue">Open the field <span aria-hidden="true">↗</span></span>
+                      <span className="unified__aperture-cue">Explore <span aria-hidden="true">↗</span></span>
                     )}
                   </a>
                 );
@@ -181,10 +181,14 @@ export default function UnifiedExperience() {
 
           {view === 'focus' && selectedProject && (
             <section className="unified__focus-copy" ref={focusRef} role="region" aria-labelledby="unified-focus-title" tabIndex={-1}>
-              <p className="unified__focus-kicker">Project study</p>
-              <h2 id="unified-focus-title">{selectedProject.title}</h2>
-              <p className="unified__design-note">{designOnlyNote}</p>
-              <button className="unified__return" type="button" onClick={returnFromFocus}>← Back to collection</button>
+              <div className="unified__focus-title-band">
+                <p className="unified__focus-kicker">Project study</p>
+                <h2 id="unified-focus-title">{selectedProject.title}</h2>
+              </div>
+              <div className="unified__focus-meta">
+                <p className="unified__design-note">{designOnlyNote}</p>
+                <button className="unified__return" type="button" onClick={returnFromFocus}>← Back to collection</button>
+              </div>
             </section>
           )}
         </section>

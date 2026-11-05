@@ -31,17 +31,17 @@ export default function UnifiedPosterArtwork({ project }: { project: Project }) 
   if (project.id === 'sentinel') {
     return (
       <svg viewBox="0 0 420 560" aria-hidden="true" focusable="false">
-        <rect width="420" height="560" fill={lilac} />
-        <path d="M0 0h420v82H0z" fill={ink} />
-        <path d="M26 38h120v3H26zm0 13h76v3H26z" fill={mint} />
-        <circle cx="210" cy="268" r="151" fill={coral} />
-        <circle cx="210" cy="268" r="104" fill={ink} />
-        <path d="M59 260h302v16H59z" fill={paper} />
-        <path d="M194 117h32v302h-32z" fill={mint} />
-        <circle cx="210" cy="268" r="32" fill={paper} />
-        <circle cx="210" cy="268" r="11" fill={ink} />
-        <path d="M0 455h420v105H0z" fill={paper} />
-        <text x="18" y="526" fill={ink} fontFamily="Bricolage Grotesque, sans-serif" fontSize="62" fontWeight="800" letterSpacing="-5">SENTINEL</text>
+        <rect width="420" height="560" fill={paper} />
+        <path d="M0 0h116v560H0z" fill={ink} />
+        <path d="M116 0h12v560h-12z" fill={coral} />
+        <path d="M148 42h232v172H148z" fill={lilac} />
+        <text x="143" y="194" fill={ink} fontFamily="Bricolage Grotesque, sans-serif" fontSize="120" fontWeight="800" letterSpacing="-13">SEN</text>
+        <path d="M148 229h272v112H192l-44-36z" fill={coral} />
+        <text x="238" y="320" fill={paper} fontFamily="Fraunces, Georgia, serif" fontSize="92" fontStyle="italic" fontWeight="600" letterSpacing="-5">TI</text>
+        <path d="M148 366h230v152H148z" fill={ink} />
+        <text x="152" y="485" fill={paper} fontFamily="Bricolage Grotesque, sans-serif" fontSize="112" fontWeight="800" letterSpacing="-11">NEL</text>
+        <path d="M378 366h42v152h-42z" fill={mint} />
+        <path d="M148 532h272v3H148zM148 544h182v3H148z" fill={ink} />
       </svg>
     );
   }

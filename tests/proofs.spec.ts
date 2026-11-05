@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const evidenceDirectory = path.join(process.cwd(), 'test-results', 'existing-proof-visual-checks');
 const bridgeEvidenceDirectory = path.join(process.cwd(), 'test-results', 'm1c-visual-checks');
-const unifiedEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm2a');
+const unifiedEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm2b');
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '390x844', width: 390, height: 844 },
@@ -429,6 +429,21 @@ test('Unified art direction keeps identity, index, and fonts available at each r
     for (const title of ['RAG-PDF', 'Sentinel', 'SEO-Sensei']) {
       await expect(page.locator('.unified__index').getByRole('link', { name: new RegExp(title) })).toBeVisible();
     }
+    if (viewport.width === 390) {
+      const word = await page.locator('.unified__name-word').boundingBox();
+      const initial = await page.locator('.unified__name-initial').boundingBox();
+      const aperture = await page.locator('.unified__poster--rag-pdf').boundingBox();
+      const stage = await page.locator('.unified__stage').boundingBox();
+      const descriptor = await page.locator('.unified__descriptor').boundingBox();
+      expect(word && initial && aperture && stage && descriptor).toBeTruthy();
+      expect(initial!.x).toBeGreaterThanOrEqual(word!.x + word!.width + 4);
+      expect(Math.abs(initial!.x - aperture!.x)).toBeLessThanOrEqual(2);
+      expect(Math.abs(initial!.y - aperture!.y)).toBeLessThanOrEqual(2);
+      expect(aperture!.x + aperture!.width).toBeLessThanOrEqual(stage!.x + stage!.width);
+      expect(descriptor!.y).toBeGreaterThan(stage!.y + stage!.height * .5);
+      expect(descriptor!.y + descriptor!.height).toBeLessThanOrEqual(stage!.y + stage!.height - 70);
+      await expect(page.locator('.unified__aperture-cue')).toHaveText('Explore ↗');
+    }
     await expectNoHorizontalOverflow(page);
   }
   const fontState = await page.evaluate(async () => {
@@ -507,8 +522,11 @@ test('Unified aperture and project selection work from the keyboard with a visib
   await page.keyboard.press('Tab');
   await page.keyboard.press('Shift+Tab');
   await expect(aperture).toBeFocused();
-  const outlineWidth = await aperture.evaluate((element) => getComputedStyle(element).outlineWidth);
-  expect(outlineWidth).not.toBe('0px');
+  const focusTreatment = await aperture.evaluate((element) => ({
+    outline: getComputedStyle(element).outlineWidth,
+    filter: getComputedStyle(element).filter,
+  }));
+  expect(focusTreatment.outline !== '0px' || focusTreatment.filter.includes('drop-shadow')).toBe(true);
   await page.keyboard.press('Enter');
   await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
 
@@ -580,6 +598,18 @@ test('Unified screenshots cover identity, field, focus, and reduced motion at al
     await selected.click();
     await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeFocused();
     await page.waitForTimeout(900);
+    const stageBounds = await page.locator('.unified__stage').boundingBox();
+    const posterBounds = await page.locator('.unified__poster--sentinel').boundingBox();
+    const titleBounds = await page.locator('.unified__focus-title-band').boundingBox();
+    const metaBounds = await page.locator('.unified__focus-meta').boundingBox();
+    const returnBounds = await page.locator('.unified__focus-meta .unified__return').boundingBox();
+    expect(stageBounds && posterBounds && titleBounds && metaBounds && returnBounds).toBeTruthy();
+    expect(posterBounds!.x).toBeGreaterThanOrEqual(stageBounds!.x);
+    expect(posterBounds!.y).toBeGreaterThanOrEqual(stageBounds!.y);
+    expect(posterBounds!.x + posterBounds!.width).toBeLessThanOrEqual(stageBounds!.x + stageBounds!.width);
+    expect(posterBounds!.y + posterBounds!.height).toBeLessThanOrEqual(stageBounds!.y + stageBounds!.height);
+    expect(metaBounds!.y).toBeGreaterThanOrEqual(titleBounds!.y + titleBounds!.height - 2);
+    expect(returnBounds!.y + returnBounds!.height).toBeLessThanOrEqual(stageBounds!.y + stageBounds!.height);
     await expectNoHorizontalOverflow(page);
     await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-${viewport.label}-focus.png`) });
   }
@@ -609,7 +639,7 @@ test('Unified screenshots cover identity, field, focus, and reduced motion at al
   expect(exceptions).toEqual([]);
 });
 
-test('captures start, middle, and end frames during the Unified aperture release', async ({ page }) => {
+test('captures identity-to-field and field-to-focus transition frames', async ({ page }) => {
   await mkdir(unifiedEvidenceDirectory, { recursive: true });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/lab/unified');
@@ -618,7 +648,15 @@ test('captures start, middle, and end frames during the Unified aperture release
   await page.locator('.unified__poster--rag-pdf').click();
   for (const [index, delay] of [30, 150, 210, 220, 270].entries()) {
     await page.waitForTimeout(delay);
-    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-transition-${String(index + 1).padStart(2, '0')}.png`) });
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-identity-field-${String(index + 1).padStart(2, '0')}.png`) });
+  }
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+  await page.waitForTimeout(500);
+  await page.locator('.unified__poster--sentinel').click();
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'focus');
+  for (const [index, delay] of [30, 150, 210, 220, 270].entries()) {
+    await page.waitForTimeout(delay);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-field-focus-${String(index + 1).padStart(2, '0')}.png`) });
   }
 });
 

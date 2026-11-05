@@ -1,4 +1,4 @@
-# Unified Art Direction — M2A
+# Unified Art Direction — M2A / M2B (review pending)
 
 ## Hypothesis
 
@@ -13,7 +13,7 @@ Let Kinetic Atlas establish the spatial editorial world, while Framebreak contri
 ## Graphic and interaction rules
 
 - Rectangular paper boundaries establish a shared crop. Coral marks where content releases or receives focus; poster edges and alignment provide the other recurring geometry.
-- RAG-PDF uses separated title fragments and a diagonal recombination cut; Sentinel uses a title-only focal ring; SEO-Sensei uses stepped typographic rhythm. These are abstract title-inspired studies, not diagrams of actual project behavior.
+- RAG-PDF uses separated title fragments and a diagonal recombination cut; Sentinel uses staggered title fragments; SEO-Sensei uses stepped typographic rhythm. The M2A Sentinel ring was removed in M2B. These are abstract title-inspired studies, not diagrams of actual project behavior.
 - Keep the index present and usable throughout. The same poster element moves from aperture to field to focus; selecting a project enlarges that artwork and pairs it with only the title and a design-only notice.
 - Desktop permits small bounded panning on the open stage. Poster controls and the index provide direct selection without dragging. Escape restores the prior view and focus. Reduced motion removes state transitions.
 
@@ -25,4 +25,12 @@ Mobile gets a shorter identity scene with the RAG-PDF cut kept prominent, a vert
 
 M2A reuses the shared truthful identity, title-only project data, design-only notice, React state approach, and original inline SVG artwork conventions established in M1. The M1 routes `/lab/framebreak`, `/lab/atlas`, and `/lab/bridge` and their committed evidence are preserved. No application dependency was added.
 
-The exact type scale, palette, poster motifs, overlap, index treatment, transition timing, desktop field bounds, and mobile proportions remain subject to independent visual review. No production design or visual direction has been approved.
+## M2B refinement
+
+- The identity aperture now uses the same RAG-PDF poster as the field, clipped to a D-shaped boundary sized from the responsive identity type scale. The crop expands to the poster's rectangular boundary with a matching 12-point path; the compact “Explore” tab sits on the aperture edge. This makes the poster cut part of the name's final initial instead of a separate slash-like mark.
+- The focused state keeps the selected poster large, then crosses its edge with a paper title band. The design-only notice and return control occupy a separate reading area below; no case-study claims were added.
+- Sentinel now breaks its title into three staggered typographic blocks. It no longer uses the familiar target/ring motif and does not imply project functionality.
+- Mobile reduces the identity type scale, aligns the aperture to the D, moves the descriptor lower in the frame, stacks the spatial posters, and retains the three-link index. Focus stays poster-led with a full-width title band and a separate notice/return area.
+- M2B improves the letter-to-aperture relationship and gives the focus state a clearer editorial identity than M2A. The large wordmark, one featured poster, three-poster field, and persistent bottom index remain familiar portfolio-gallery conventions. The posters share a typographic-block vocabulary, and the sparse mobile identity still leaves open background below the index. These are review limitations, not resolved design decisions.
+
+M2B retains the M2A fonts, provisional palette, shared title-only data, React state model, and original inline SVG artwork. It adds no dependencies. The exact type scale, palette, poster motifs, overlap, index treatment, transition timing, and mobile proportions remain subject to independent visual review. Neither M2A nor M2B is production-approved.
