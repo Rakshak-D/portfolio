@@ -28,6 +28,7 @@ export const homepageProjects: readonly HomepageProject[] = [
       'Retrieval supports semantic, BM25, and hybrid modes, with answer generation through a local Ollama model.',
     ],
     sourceUrl: 'https://github.com/Rakshak-D/rag-pdf',
+    caseStudyUrl: '/work/rag-pdf',
   },
   {
     id: 'sentinel',
