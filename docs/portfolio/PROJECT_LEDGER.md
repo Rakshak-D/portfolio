@@ -49,6 +49,17 @@
 - All project content beyond the three historical titles remains unverified, including descriptions, contributions, technologies, metrics, dates, publication status, and URLs. No résumé asset, contact details, or supporting project evidence is present in this repository; availability elsewhere is unverified.
 - The M1C integration, palette, typography, poster treatment, focused-state overlap, and future relationship between direct indexing and spatial discovery await independent review. Neither standalone direction nor the integrated proof is approved; wait for explicit approval before M2.
 
+## M2A — unified art-direction proof (review pending)
+
+- Started from verified `feat/m1-visual-proofs` HEAD `97fe6f9b8b36c89aea5418b7b57683557de36037` on `feat/m2a-art-direction`. GitHub CLI verified `Rakshak-D/portfolio` is private and `main` is the default branch during this milestone; no `main`, `dev/portfolio`, or M1 branch was changed.
+- Added isolated `/lab/unified`; `/lab/framebreak`, `/lab/atlas`, and `/lab/bridge` remain intact. The identity aperture releases the same RAG-PDF poster into a spatial set, and project selection enlarges the same poster into a title-led opening. A permanent index and title-only no-JavaScript navigation remain available.
+- Trial palette: aubergine `#24162E`, paper `#F1ECE4`, coral `#FF7067`, lilac `#CAB0FA`, mint `#B6E7CC`. Local Bricolage Grotesque, Fraunces Italic, and IBM Plex Sans Latin WOFF2 subsets are licensed under SIL OFL 1.1; license texts are included in `public/fonts/`. Combined font data is about 199 KiB, uses `font-display: swap`, and only Bricolage is preloaded. No runtime or development dependency was added; the npm manifest adds only a recording command.
+- `npm run check` passed (17 Astro files, 0 errors/warnings/hints). `npm run test:e2e` passed 21 Chromium tests and its production build generated all five static routes. Tests cover M1 and M2A keyboard/pointer/touch behavior, Escape/focus restoration, no-JavaScript paths, reduced motion, screenshots at 1440×900 / 768×1024 / 390×844, overflow, and console exceptions. `npm run record:m2a` saved a 1,074,841-byte Playwright walkthrough. `git diff --check` passes.
+- Evidence is under `docs/portfolio/evidence/m2a/`: identity, field, and focus screenshots at each review viewport; reduced-motion equivalents for each state and viewport; five transition frames; and one browser recording. M1A/B/C evidence remains in its original directories.
+- Compared with M1C, the poster language is more distinct: RAG-PDF recombines title fragments, Sentinel uses a focal ring, and SEO-Sensei uses stepped type. The reused RAG-PDF artwork makes the route feel connected across the three states. Remaining generic traits include the expected three-poster gallery plus bottom index, Sentinel's familiar target/ring motif, and an identity scene still led by an oversized name with one featured poster. The visual system is coherent enough to test, not settled or production-ready.
+- Content remains title-only. Project descriptions, personal contributions, technologies, metrics, dates, publication status, and project URLs are unverified. Résumé files, contact details, and supporting project evidence remain unavailable in this repository and unverified elsewhere.
+- Typography scale, poster artwork/motifs, palette, crop geometry, overlap, index treatment, motion timing, and mobile proportions await independent visual review. M2A is not visually or production approved.
+
 ## Identity and creative direction
 
 - Public-facing name: Rakshak D. Confirmed descriptor: final-year B.E. AI/ML student. Rylix is optional secondary identity.
@@ -66,6 +77,6 @@
 
 ## Milestones
 
-M0 repository baseline → M1 comparable visual proofs (implemented; approval pending) → M2 approved unified visual direction → M3 homepage → M4 spatial work exploration → M5 engineering case studies → M6 remaining portfolio functionality → M7 production QA and release.
+M0 repository baseline → M1 comparable visual proofs (implemented; approval pending) → M2A unified art-direction proof (implemented; review pending) → M2 approved unified visual direction → M3 homepage → M4 spatial work exploration → M5 engineering case studies → M6 remaining portfolio functionality → M7 production QA and release.
 
-Wait for independent GitHub review and explicit visual approval before M2 or any production-site expansion.
+Wait for independent GitHub review and explicit visual approval before approving M2 or expanding into production-site work.

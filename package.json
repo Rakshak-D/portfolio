@@ -13,7 +13,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "npm run build && playwright test",
-    "record:evidence": "node scripts/record-interaction.mjs"
+    "record:evidence": "node scripts/record-interaction.mjs",
+    "record:m2a": "node scripts/record-unified.mjs"
   },
   "dependencies": {
     "@astrojs/react": "7.1.2",

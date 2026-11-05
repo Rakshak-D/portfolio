@@ -3,7 +3,8 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 const evidenceDirectory = path.join(process.cwd(), 'test-results', 'existing-proof-visual-checks');
-const bridgeEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm1c');
+const bridgeEvidenceDirectory = path.join(process.cwd(), 'test-results', 'm1c-visual-checks');
+const unifiedEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm2a');
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '390x844', width: 390, height: 844 },
@@ -19,7 +20,7 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(Math.max(measurements.document, measurements.body)).toBeLessThanOrEqual(measurements.viewport);
 }
 
-async function waitForHydration(page: Page, proof: 'framebreak' | 'atlas' | 'bridge') {
+async function waitForHydration(page: Page, proof: 'framebreak' | 'atlas' | 'bridge' | 'unified') {
   await expect(page.locator('html')).toHaveAttribute(`data-${proof}-hydrated`, 'true');
 }
 
@@ -411,6 +412,213 @@ test('captures browser frames during the Bridge identity-to-field transition', a
   for (const [index, delay] of [30, 90, 100, 140].entries()) {
     await page.waitForTimeout(delay);
     await page.screenshot({ path: path.join(bridgeEvidenceDirectory, `bridge-transition-${String(index + 1).padStart(2, '0')}.png`) });
+  }
+});
+
+test('Unified art direction keeps identity, index, and fonts available at each review size', async ({ page }) => {
+  const exceptions = collectConsoleExceptions(page);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    const response = await page.goto('/lab/unified');
+    expect(response?.ok()).toBeTruthy();
+    await waitForHydration(page, 'unified');
+    await expect(page.getByRole('heading', { name: 'Rakshak D' })).toBeVisible();
+    await expect(page.getByText('Final-year B.E. AI/ML student')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Project index' })).toBeVisible();
+    for (const title of ['RAG-PDF', 'Sentinel', 'SEO-Sensei']) {
+      await expect(page.locator('.unified__index').getByRole('link', { name: new RegExp(title) })).toBeVisible();
+    }
+    await expectNoHorizontalOverflow(page);
+  }
+  const fontState = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return {
+      display: document.fonts.check('800 120px "Bricolage Grotesque"'),
+      editorial: document.fonts.check('italic 600 24px Fraunces'),
+      reading: document.fonts.check('400 16px "IBM Plex Sans"'),
+    };
+  });
+  expect(fontState).toEqual({ display: true, editorial: true, reading: true });
+  expect(exceptions).toEqual([]);
+});
+
+test('Unified collection supports pointer exploration, focus, and rapid Escape reversal', async ({ page }) => {
+  const exceptions = collectConsoleExceptions(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lab/unified');
+  await waitForHydration(page, 'unified');
+  const aperture = page.locator('.unified__poster--rag-pdf');
+  const initialBounds = await aperture.boundingBox();
+  expect(initialBounds).not.toBeNull();
+  await aperture.click();
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+  await expect(aperture).toBeFocused();
+
+  const stage = page.locator('.unified__stage');
+  const stageBounds = await stage.boundingBox();
+  expect(stageBounds).not.toBeNull();
+  await page.mouse.move(stageBounds!.x + stageBounds!.width * .94, stageBounds!.y + stageBounds!.height * .5);
+  await page.mouse.down();
+  await page.mouse.move(stageBounds!.x + stageBounds!.width * .94 + 92, stageBounds!.y + stageBounds!.height * .5 + 49, { steps: 6 });
+  await page.mouse.up();
+  const transform = await page.locator('.unified__poster-plane').evaluate((element) => (element as HTMLElement).style.transform);
+  const pan = transform.match(/^translate3d\((-?\d+(?:\.\d+)?)px,\s*(-?\d+(?:\.\d+)?)px,/);
+  expect(pan).not.toBeNull();
+  expect(Math.abs(Number(pan![1]))).toBeLessThanOrEqual(64);
+  expect(Math.abs(Number(pan![2]))).toBeLessThanOrEqual(34);
+
+  const sentinel = page.locator('.unified__index').getByRole('link', { name: /Sentinel/ });
+  await sentinel.click();
+  const focus = page.getByRole('region', { name: 'Sentinel', exact: true });
+  await expect(focus).toBeFocused();
+  await expect(page.locator('.unified__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await expect(focus.getByText('Design-only visual study. Project facts and evidence remain unverified.')).toBeVisible();
+  await expect(page.locator('.unified__poster--sentinel svg')).toHaveCount(1);
+  await expect(page.locator('.unified__focus-copy svg')).toHaveCount(0);
+  const backgroundPosters = page.locator('.unified__poster:not([data-current="true"])');
+  await expect(backgroundPosters).toHaveCount(2);
+  expect(await backgroundPosters.evaluateAll((elements) => elements.every((element) => (element as HTMLAnchorElement).tabIndex === -1))).toBe(true);
+  expect(await backgroundPosters.evaluateAll((elements) => elements.every((element) => element.getAttribute('aria-hidden') === 'true'))).toBe(true);
+  await expectNoHorizontalOverflow(page);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+  await expect(sentinel).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'identity');
+  await expect(aperture).toBeFocused();
+  await expect(page.locator('.unified__poster--sentinel')).toHaveAttribute('aria-current', 'true');
+
+  await aperture.click();
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'identity');
+  await expect(aperture).toBeFocused();
+  expect(exceptions).toEqual([]);
+});
+
+test('Unified aperture and project selection work from the keyboard with a visible focus ring', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lab/unified');
+  await waitForHydration(page, 'unified');
+  const aperture = page.locator('.unified__poster--rag-pdf');
+  await aperture.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(aperture).toBeFocused();
+  const outlineWidth = await aperture.evaluate((element) => getComputedStyle(element).outlineWidth);
+  expect(outlineWidth).not.toBe('0px');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+
+  const sentinelPoster = page.locator('.unified__poster--sentinel');
+  await page.keyboard.press('Tab');
+  await expect(sentinelPoster).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(sentinelPoster).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(aperture).toBeFocused();
+});
+
+test('Unified touch users can choose projects without dragging', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto('/lab/unified');
+  await waitForHydration(page, 'unified');
+  await expectNoHorizontalOverflow(page);
+  const aperture = page.locator('.unified__poster--rag-pdf');
+  expect((await aperture.boundingBox())?.width).toBeGreaterThanOrEqual(48);
+  await aperture.tap();
+  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+  const indexLink = page.locator('.unified__index').getByRole('link', { name: /SEO-Sensei/ });
+  expect((await indexLink.boundingBox())?.height).toBeGreaterThanOrEqual(48);
+  await indexLink.tap();
+  await expect(page.getByRole('region', { name: 'SEO-Sensei', exact: true })).toBeFocused();
+  await expectNoHorizontalOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(indexLink).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(aperture).toBeFocused();
+  await context.close();
+});
+
+test('Unified index and title-only fallback work without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/lab/unified');
+  await expect(page.getByRole('heading', { name: 'Rakshak D' })).toBeVisible();
+  const sentinel = page.locator('.unified__index').getByRole('link', { name: /Sentinel/ });
+  await sentinel.click();
+  await expect(page).toHaveURL(/#unified-static-sentinel$/);
+  await expect(page.locator('#unified-static-sentinel').getByRole('heading', { name: 'Sentinel' })).toBeVisible();
+  await expect(page.getByText('Design-only visual study. Project facts and evidence remain unverified.').last()).toBeVisible();
+  await context.close();
+});
+
+test('Unified screenshots cover identity, field, focus, and reduced motion at all review sizes', async ({ page }) => {
+  const exceptions = collectConsoleExceptions(page);
+  await mkdir(unifiedEvidenceDirectory, { recursive: true });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/lab/unified');
+    await waitForHydration(page, 'unified');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-${viewport.label}-identity.png`) });
+
+    await page.locator('.unified__poster--rag-pdf').click();
+    await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+    await page.waitForTimeout(900);
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-${viewport.label}-field.png`) });
+
+    const selected = page.locator('.unified__index').getByRole('link', { name: /Sentinel/ });
+    await selected.click();
+    await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeFocused();
+    await page.waitForTimeout(900);
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-${viewport.label}-focus.png`) });
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/lab/unified');
+    await waitForHydration(page, 'unified');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-${viewport.label}-identity-reduced-motion.png`) });
+
+    const aperture = page.locator('.unified__poster--rag-pdf');
+    await aperture.click();
+    await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+    const duration = await page.locator('.unified__poster--rag-pdf').evaluate((element) => getComputedStyle(element).transitionDuration);
+    expect(duration).toBe('0s');
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-${viewport.label}-field-reduced-motion.png`) });
+
+    await page.locator('.unified__index').getByRole('link', { name: /Sentinel/ }).click();
+    await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeFocused();
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-${viewport.label}-focus-reduced-motion.png`) });
+  }
+  expect(exceptions).toEqual([]);
+});
+
+test('captures start, middle, and end frames during the Unified aperture release', async ({ page }) => {
+  await mkdir(unifiedEvidenceDirectory, { recursive: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lab/unified');
+  await waitForHydration(page, 'unified');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.locator('.unified__poster--rag-pdf').click();
+  for (const [index, delay] of [30, 150, 210, 220, 270].entries()) {
+    await page.waitForTimeout(delay);
+    await page.screenshot({ path: path.join(unifiedEvidenceDirectory, `unified-transition-${String(index + 1).padStart(2, '0')}.png`) });
   }
 });
 
