@@ -2,7 +2,8 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
-const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm1b');
+const evidenceDirectory = path.join(process.cwd(), 'test-results', 'existing-proof-visual-checks');
+const bridgeEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm1c');
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '390x844', width: 390, height: 844 },
@@ -18,7 +19,7 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(Math.max(measurements.document, measurements.body)).toBeLessThanOrEqual(measurements.viewport);
 }
 
-async function waitForHydration(page: Page, proof: 'framebreak' | 'atlas') {
+async function waitForHydration(page: Page, proof: 'framebreak' | 'atlas' | 'bridge') {
   await expect(page.locator('html')).toHaveAttribute(`data-${proof}-hydrated`, 'true');
 }
 
@@ -227,6 +228,190 @@ test('reduced motion removes large transitions while project selection still wor
   const atlasTransition = await page.locator('.atlas__poster--sentinel').evaluate((element) => getComputedStyle(element).transitionDuration);
   expect(atlasTransition).toBe('0s');
   await expectNoHorizontalOverflow(page);
+});
+
+test('Bridge carries the aperture poster into the field and restores focus through Escape', async ({ page }) => {
+  const exceptions = collectConsoleExceptions(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lab/bridge');
+  await waitForHydration(page, 'bridge');
+  await expect(page.getByRole('heading', { name: 'Rakshak D' })).toBeVisible();
+  await expect(page.getByText('Final-year B.E. AI/ML student')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Project index' })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  const aperture = page.locator('.bridge__poster--rag-pdf');
+  const artwork = aperture.locator('svg');
+  const apertureBounds = await aperture.boundingBox();
+  expect(apertureBounds).not.toBeNull();
+  await aperture.click();
+  await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'field');
+  await expect(page.getByRole('region', { name: 'Spatial project field' })).toBeFocused();
+  await page.waitForTimeout(760);
+  const fieldBounds = await aperture.boundingBox();
+  expect(fieldBounds).not.toBeNull();
+  expect(fieldBounds!.x).toBeLessThan(apertureBounds!.x);
+  expect(fieldBounds!.width).toBeGreaterThan(apertureBounds!.width * 1.8);
+  await expect(artwork).toBeVisible();
+
+  const scene = page.locator('.bridge__scene');
+  const sceneBounds = await scene.boundingBox();
+  expect(sceneBounds).not.toBeNull();
+  await page.mouse.move(sceneBounds!.x + sceneBounds!.width * .96, sceneBounds!.y + sceneBounds!.height * .5);
+  await page.mouse.down();
+  await page.mouse.move(sceneBounds!.x + sceneBounds!.width * .96 + 74, sceneBounds!.y + sceneBounds!.height * .5 + 35, { steps: 6 });
+  await page.mouse.up();
+  const pan = await page.locator('.bridge__poster-field').evaluate((element) => (element as HTMLElement).style.transform);
+  const translation = pan.match(/^translate3d\((-?\d+(?:\.\d+)?)px,\s*(-?\d+(?:\.\d+)?)px,/);
+  expect(translation).not.toBeNull();
+  const panX = Number(translation![1]);
+  const panY = Number(translation![2]);
+  expect(Math.abs(panX)).toBeLessThanOrEqual(110);
+  expect(Math.abs(panY)).toBeLessThanOrEqual(55);
+
+  const sentinel = page.locator('.bridge__index').getByRole('link', { name: 'Sentinel' });
+  await sentinel.click();
+  const preview = page.getByRole('region', { name: 'Sentinel' });
+  await expect(preview).toBeFocused();
+  await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'focus');
+  await expect(page.locator('.bridge__poster--sentinel')).toHaveAttribute('data-selected', 'true');
+  await expect(preview.getByText('Design-only visual study. Project facts and evidence remain unverified.')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'field');
+  await expect(sentinel).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'identity');
+  await expect(aperture).toBeFocused();
+  expect(exceptions).toEqual([]);
+});
+
+test('Bridge aperture and project index are keyboard operable with visible focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lab/bridge');
+  await waitForHydration(page, 'bridge');
+
+  const aperture = page.locator('.bridge__poster--rag-pdf');
+  await aperture.focus();
+  const focusOutline = await aperture.evaluate((element) => getComputedStyle(element).outlineWidth);
+  expect(focusOutline).not.toBe('0px');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'field');
+
+  const sentinel = page.locator('.bridge__index').getByRole('link', { name: 'Sentinel' });
+  await sentinel.focus();
+  await page.keyboard.press('Enter');
+  const preview = page.getByRole('region', { name: 'Sentinel' });
+  await expect(preview).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(sentinel).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(aperture).toBeFocused();
+});
+
+test('Bridge touch users can enter through the aperture and select from the project index', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto('/lab/bridge');
+  await waitForHydration(page, 'bridge');
+  await expectNoHorizontalOverflow(page);
+  const aperture = page.locator('.bridge__poster--rag-pdf');
+  expect((await aperture.boundingBox())?.width).toBeGreaterThanOrEqual(48);
+  await aperture.tap();
+  await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'field');
+  const sentinel = page.locator('.bridge__index').getByRole('link', { name: 'Sentinel' });
+  await sentinel.tap();
+  await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'focus');
+  const preview = page.getByRole('region', { name: 'Sentinel' });
+  await expect(preview).toBeFocused();
+  await expectNoHorizontalOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(sentinel).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(aperture).toBeFocused();
+  await context.close();
+});
+
+test('Bridge project index and design-only titles remain navigable without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/lab/bridge');
+  await expect(page.getByRole('heading', { name: 'Rakshak D' })).toBeVisible();
+  const sentinel = page.locator('.bridge__index').getByRole('link', { name: 'Sentinel' });
+  await sentinel.click();
+  await expect(page).toHaveURL(/#bridge-static-project-sentinel$/);
+  await expect(page.locator('#bridge-static-project-sentinel').getByRole('heading', { name: 'Sentinel' })).toBeVisible();
+  await expect(page.getByText('Design-only visual study. Project facts and evidence remain unverified.').last()).toBeVisible();
+  await context.close();
+});
+
+test('captures Bridge identity, field, focus, and reduced-motion states at all review sizes', async ({ page }) => {
+  const exceptions = collectConsoleExceptions(page);
+  await mkdir(bridgeEvidenceDirectory, { recursive: true });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/lab/bridge');
+    await waitForHydration(page, 'bridge');
+    await expectNoHorizontalOverflow(page);
+    if (viewport.width === 390) {
+      const apertureBounds = await page.locator('.bridge__poster--rag-pdf').boundingBox();
+      const descriptorBounds = await page.locator('.bridge__descriptor').boundingBox();
+      const instructionBounds = await page.locator('.bridge__instruction').boundingBox();
+      expect(apertureBounds && descriptorBounds && instructionBounds).toBeTruthy();
+      expect(apertureBounds!.y + apertureBounds!.height).toBeLessThan(descriptorBounds!.y);
+      expect(descriptorBounds!.y + descriptorBounds!.height).toBeLessThan(instructionBounds!.y);
+    }
+    await page.screenshot({ path: path.join(bridgeEvidenceDirectory, `bridge-${viewport.label}-identity.png`) });
+
+    await page.locator('.bridge__poster--rag-pdf').click();
+    await expect(page.locator('.bridge__layout')).toHaveAttribute('data-state', 'field');
+    await page.waitForTimeout(760);
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(bridgeEvidenceDirectory, `bridge-${viewport.label}-field.png`) });
+
+    await page.locator('.bridge__index').getByRole('link', { name: 'Sentinel' }).click();
+    await expect(page.getByRole('region', { name: 'Sentinel' })).toBeFocused();
+    await page.waitForTimeout(760);
+    await expectNoHorizontalOverflow(page);
+    if (viewport.width === 390) {
+      const sceneBounds = await page.locator('.bridge__scene').boundingBox();
+      const previewBounds = await page.locator('.bridge__preview').boundingBox();
+      expect(sceneBounds && previewBounds).toBeTruthy();
+      expect(previewBounds!.y + previewBounds!.height).toBeLessThanOrEqual(sceneBounds!.y + sceneBounds!.height - 6);
+      expect(previewBounds!.y + previewBounds!.height).toBeLessThanOrEqual(viewport.height);
+    }
+    await page.screenshot({ path: path.join(bridgeEvidenceDirectory, `bridge-${viewport.label}-focus.png`) });
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const viewport of viewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/lab/bridge');
+    await waitForHydration(page, 'bridge');
+    await page.locator('.bridge__poster--rag-pdf').click();
+    const apertureTransition = await page.locator('.bridge__poster--rag-pdf').evaluate((element) => getComputedStyle(element).transitionDuration);
+    expect(apertureTransition).toBe('0s');
+    await page.locator('.bridge__index').getByRole('link', { name: 'Sentinel' }).click();
+    await expect(page.getByRole('region', { name: 'Sentinel' })).toBeFocused();
+    await expectNoHorizontalOverflow(page);
+    await page.screenshot({ path: path.join(bridgeEvidenceDirectory, `bridge-${viewport.label}-reduced-motion.png`) });
+  }
+  expect(exceptions).toEqual([]);
+});
+
+test('captures browser frames during the Bridge identity-to-field transition', async ({ page }) => {
+  await mkdir(bridgeEvidenceDirectory, { recursive: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lab/bridge');
+  await waitForHydration(page, 'bridge');
+  await page.locator('.bridge__poster--rag-pdf').click();
+  for (const [index, delay] of [30, 90, 100, 140].entries()) {
+    await page.waitForTimeout(delay);
+    await page.screenshot({ path: path.join(bridgeEvidenceDirectory, `bridge-transition-${String(index + 1).padStart(2, '0')}.png`) });
+  }
 });
 
 test('captures initial and focused states at desktop, mobile, tablet, plus reduced-motion views', async ({ page }) => {

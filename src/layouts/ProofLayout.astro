@@ -11,6 +11,7 @@ const { title, activePath = '' } = Astro.props;
 const navItems = [
   { href: '/lab/framebreak', label: 'The Cut' },
   { href: '/lab/atlas', label: 'Atlas' },
+  { href: '/lab/bridge', label: 'Bridge' },
 ];
 ---
 <!doctype html>
@@ -34,7 +35,7 @@ const navItems = [
           <a href={item.href} aria-current={activePath === item.href ? 'page' : undefined}>{item.label}</a>
         ))}
       </nav>
-      <span class="site-rail__status">M1B <span>·</span> REVIEW</span>
+      <span class="site-rail__status">M1C <span>·</span> REVIEW</span>
     </header>
     <slot />
     <footer class="review-footer">

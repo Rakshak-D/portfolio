@@ -3,8 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 
-const outputDirectory = path.resolve('docs/portfolio/evidence/m1b');
-const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), 'portfolio-m1b-video-'));
+const outputDirectory = path.resolve('docs/portfolio/evidence/m1c');
+const temporaryDirectory = await mkdtemp(path.join(os.tmpdir(), 'portfolio-m1c-video-'));
 await mkdir(outputDirectory, { recursive: true });
 const browser = await chromium.launch();
 
@@ -26,6 +26,8 @@ async function recordProof({ name, route, hydrated, activate }) {
     await page.waitForTimeout(850);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
   } finally {
     await context.close();
   }
@@ -39,16 +41,14 @@ async function recordProof({ name, route, hydrated, activate }) {
 
 try {
   await recordProof({
-    name: 'framebreak',
-    route: '/lab/framebreak',
-    hydrated: 'framebreakHydrated',
-    activate: (page) => page.getByRole('link', { name: /Open RAG-PDF/ }).click(),
-  });
-  await recordProof({
-    name: 'atlas',
-    route: '/lab/atlas',
-    hydrated: 'atlasHydrated',
-    activate: (page) => page.locator('.atlas__index').getByRole('link', { name: /Sentinel/ }).click(),
+    name: 'bridge',
+    route: '/lab/bridge',
+    hydrated: 'bridgeHydrated',
+    activate: async (page) => {
+      await page.locator('.bridge__poster--rag-pdf').click();
+      await page.waitForTimeout(760);
+      await page.locator('.bridge__index').getByRole('link', { name: 'Sentinel' }).click();
+    },
   });
 } finally {
   await browser.close();
