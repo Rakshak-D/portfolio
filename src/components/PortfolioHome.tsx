@@ -1,0 +1,215 @@
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { homepageContent, homepageProjects } from '../data/homepage';
+import ProjectPosterArtwork from './ProjectPosterArtwork';
+
+type View = 'identity' | 'work' | 'project';
+type Project = (typeof homepageProjects)[number];
+type ProjectId = Project['id'];
+
+export default function PortfolioHome() {
+  const [view, setView] = useState<View>('identity');
+  const [selectedId, setSelectedId] = useState<ProjectId>('rag-pdf');
+  const apertureRef = useRef<HTMLAnchorElement>(null);
+  const firstProjectRef = useRef<HTMLAnchorElement>(null);
+  const focusRef = useRef<HTMLElement>(null);
+  const activeTriggerRef = useRef<HTMLElement | null>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const returnStateRef = useRef<View>('work');
+  const selectedProject = homepageProjects.find((project) => project.id === selectedId) ?? homepageProjects[0];
+
+  useEffect(() => {
+    document.documentElement.dataset.portfolioHydrated = 'true';
+  }, []);
+
+  useEffect(() => {
+    const target = restoreFocusRef.current;
+    restoreFocusRef.current = null;
+    if (view === 'project') {
+      focusRef.current?.focus({ preventScroll: true });
+    } else if (target) {
+      target.focus({ preventScroll: true });
+    } else if (view === 'work') {
+      firstProjectRef.current?.focus({ preventScroll: true });
+    }
+  }, [view]);
+
+  useEffect(() => {
+    if (view === 'identity') return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      if (view === 'project') {
+        restoreFocusRef.current = activeTriggerRef.current;
+        setView(returnStateRef.current);
+      } else {
+        restoreFocusRef.current = apertureRef.current;
+        setView('identity');
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [view]);
+
+  const enterWork = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    activeTriggerRef.current = event.currentTarget;
+    restoreFocusRef.current = event.currentTarget;
+    setView('work');
+  };
+
+  const showWorkFromNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
+    restoreFocusRef.current = event.currentTarget;
+    setView('work');
+  };
+
+  const selectProject = (event: MouseEvent<HTMLAnchorElement>, project: Project) => {
+    event.preventDefault();
+    activeTriggerRef.current = event.currentTarget;
+    returnStateRef.current = view === 'identity' ? 'identity' : 'work';
+    restoreFocusRef.current = null;
+    setSelectedId(project.id);
+    setView('project');
+  };
+
+  const returnFromProject = () => {
+    restoreFocusRef.current = activeTriggerRef.current;
+    setView(returnStateRef.current);
+  };
+
+  const returnToIdentity = () => {
+    restoreFocusRef.current = apertureRef.current;
+    setView('identity');
+  };
+
+  return (
+    <div className="portfolio-home">
+      <a className="portfolio__skip" href="#main">Skip to content</a>
+
+      <header className="portfolio__header">
+        <a className="portfolio__mark" href="#home" aria-label="Rakshak D home">RD</a>
+        <nav className="portfolio__navigation" aria-label="Main navigation">
+          <a href="#work" onClick={showWorkFromNavigation}>Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </header>
+
+      <main id="main" className="portfolio__main">
+        <section
+          className="portfolio__scene"
+          id="work"
+          data-state={view}
+          aria-labelledby="home-name"
+          aria-label={view === 'identity' ? 'Identity and featured work' : view === 'work' ? 'Work preview' : `${selectedProject.title} artwork`}
+        >
+          <div className="portfolio__identity" id="home">
+            <h1 className="portfolio__name" id="home-name" aria-label={homepageContent.name}>
+              <span>Rakshak</span><span className="portfolio__initial">D</span>
+            </h1>
+            <p className="portfolio__descriptor">Final-year B.E. <em>AI/ML student</em></p>
+          </div>
+
+          <div className="portfolio__art-field" role="region" aria-label="Project artwork field">
+            {homepageProjects.map((project) => {
+              const isAperture = project.artwork === 'rag-pdf';
+              const isCurrent = selectedId === project.id;
+              const visible = view === 'work' || (view === 'identity' && isAperture) || (view === 'project' && isCurrent);
+              const tabIndex = view === 'work' || (view === 'identity' && isAperture) || (view === 'project' && isCurrent) ? 0 : -1;
+
+              return (
+                <a
+                  key={project.id}
+                  ref={isAperture ? apertureRef : isCurrent ? firstProjectRef : undefined}
+                  className={`portfolio__poster portfolio__poster--${project.id}`}
+                  href={`#project-${project.id}`}
+                  aria-label={view === 'identity' && isAperture ? 'Explore Work through the RAG-PDF artwork' : `${project.title} artwork`}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  aria-hidden={!visible}
+                  aria-disabled={view === 'project' && isCurrent ? 'true' : undefined}
+                  tabIndex={tabIndex}
+                  data-current={isCurrent}
+                  onClick={(event) => {
+                    if (view === 'identity' && isAperture) enterWork(event);
+                    else if (view !== 'project') selectProject(event, project);
+                    else event.preventDefault();
+                  }}
+                >
+                  <span className="portfolio__poster-art" aria-hidden="true">
+                    <ProjectPosterArtwork artwork={project.artwork} />
+                  </span>
+                  {view === 'identity' && isAperture && (
+                    <span className="portfolio__aperture-cue">Explore Work <span aria-hidden="true">↗</span></span>
+                  )}
+                </a>
+              );
+            })}
+          </div>
+
+          {view === 'work' && (
+            <button className="portfolio__return-identity" type="button" onClick={returnToIdentity}>← Identity</button>
+          )}
+
+          {view === 'project' && (
+            <section className="portfolio__focus" ref={focusRef} role="region" aria-labelledby="portfolio-focus-title" tabIndex={-1}>
+              <div className="portfolio__focus-band">
+                <h2 id="portfolio-focus-title">{selectedProject.title}</h2>
+                <button type="button" onClick={returnFromProject}>← Back to Work</button>
+              </div>
+            </section>
+          )}
+
+          <p className="visually-hidden" aria-live="polite">
+            {view === 'work' ? 'Work preview open.' : view === 'project' ? `${selectedProject.title} selected.` : ''}
+          </p>
+        </section>
+
+        <section className="portfolio__work-index" id="work-index" aria-labelledby="work-heading">
+          <h2 id="work-heading">Work</h2>
+          <nav aria-label="Project selection">
+            <ol>
+              {homepageProjects.map((project, index) => (
+                <li key={project.id}>
+                  <a
+                    href={`#project-${project.id}`}
+                    aria-current={selectedId === project.id ? 'true' : undefined}
+                    onClick={(event) => selectProject(event, project)}
+                  >
+                    <span className="portfolio__index-number">0{index + 1}</span>
+                    <span>{project.title}</span>
+                    <span className="portfolio__index-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </section>
+
+        <section className="portfolio__static" aria-label="Project titles without JavaScript">
+          {homepageProjects.map((project) => (
+            <article key={project.id} id={`project-${project.id}`}>
+              <h2>{project.title}</h2>
+            </article>
+          ))}
+        </section>
+
+        <section className="portfolio__about" id="about" aria-labelledby="about-heading">
+          <h2 id="about-heading">About</h2>
+          <div>
+            <p>{homepageContent.descriptor}</p>
+            <p>{homepageContent.about}</p>
+          </div>
+        </section>
+
+        <section className="portfolio__contact" id="contact" aria-labelledby="contact-heading">
+          <h2 id="contact-heading">Contact</h2>
+          <a href={homepageContent.githubUrl} target="_blank" rel="noreferrer">GitHub profile <span aria-hidden="true">↗</span></a>
+        </section>
+      </main>
+
+      <footer className="portfolio__footer">
+        <span>Rakshak D</span>
+        <a href="#home">Back to top ↑</a>
+      </footer>
+    </div>
+  );
+}

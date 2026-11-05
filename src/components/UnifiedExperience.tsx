@@ -128,7 +128,7 @@ export default function UnifiedExperience() {
     <div className="unified-page">
       <a className="unified__skip" href="#unified-main">Skip to content</a>
       <header className="unified__header">
-        <a className="unified__brand" href="/" aria-label="Rakshak D — return to portfolio review">RD</a>
+        <a className="unified__brand" href="/lab/" aria-label="Open the visual proof archive">RD</a>
         <a className="unified__index-link" href="#unified-index">Project index <span aria-hidden="true">↘</span></a>
       </header>
 

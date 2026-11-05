@@ -1,13 +1,13 @@
-# Unified Art Direction — M2A / M2B (review pending)
+# Unified Art Direction — approved foundation (M3A implementation review pending)
 
 ## Hypothesis
 
-Let Kinetic Atlas establish the spatial editorial world, while Framebreak contributes expressive typography and one crop/release/focus grammar. The identity aperture begins as a cut through the RAG-PDF poster; it opens into the same poster in a three-piece field, then the selected artwork enlarges into a readable project opening. This route is an art-direction proof, not an approved public homepage.
+Let Kinetic Atlas establish the spatial editorial world, while Framebreak contributes expressive typography and one crop/release/focus grammar. The same RAG-PDF artwork begins as a cut beside the identity, releases into an overlapping project field, and can be selected for a title-led opening. The M2C creative foundation is approved for production exploration; the M3A homepage implementation and release readiness still require review.
 
-## Trial system
+## Selected visual foundation
 
-- **Palette:** aubergine `#24162E` anchors the stage; paper `#F1ECE4` is reserved for poster surfaces and clear contrast; coral `#FF7067` marks the cut and active navigation; lilac `#CAB0FA` and mint `#B6E7CC` distinguish poster compositions. The paper is an artwork material, not a general beige page surface.
-- **Typography:** Bricolage Grotesque provides the expressive identity and titles; Fraunces Italic supplies selective editorial contrast; IBM Plex Sans handles reading and controls. The browser result gives Bricolage a compact, distinctive display voice while Plex keeps small navigation clear; the balance remains open to review.
+- **Palette:** aubergine `#24162E` anchors the page; paper `#F1ECE4` is reserved for poster surfaces and readable contrast; coral `#FF7067` marks the cut and active navigation; lilac `#CAB0FA` and mint `#B6E7CC` distinguish poster compositions. Paper remains an artwork material, not a general beige page surface.
+- **Typography:** Bricolage Grotesque carries the expressive identity and project titles; Fraunces Italic supplies selective editorial contrast; IBM Plex Sans handles reading and controls. M3A uses these existing, locally hosted fonts.
 - **Licenses/loading:** each family is SIL Open Font License 1.1, verified against its Google Fonts source license: [Bricolage Grotesque](https://github.com/google/fonts/blob/main/ofl/bricolagegrotesque/OFL.txt), [Fraunces](https://github.com/google/fonts/blob/main/ofl/fraunces/OFL.txt), and [IBM Plex Sans](https://github.com/google/fonts/blob/main/ofl/ibmplexsans/OFL.txt). Latin WOFF2 subsets and the corresponding license texts are stored in `public/fonts/` (~199 KiB combined font data). Fonts use `font-display: swap`; only Bricolage is preloaded.
 
 ## Graphic and interaction rules
@@ -35,10 +35,19 @@ M2A reuses the shared truthful identity, title-only project data, design-only no
 
 M2B retains the M2A fonts, provisional palette, shared title-only data, React state model, and original inline SVG artwork. It adds no dependencies. The exact type scale, palette, poster motifs, overlap, index treatment, transition timing, and mobile proportions remain subject to independent visual review. Neither M2A nor M2B is production-approved.
 
-## M2C — identity and focus correction (review pending)
+## M2C — approved unified visual foundation
 
 - M2B's D-shaped crop weakened recognition of the final initial, especially on mobile. M2C restores a full, solid coral `D` in the identity wordmark and moves the same RAG-PDF poster into a nearby, independently readable and operable aperture. This preserves the crop/release relationship without making the letter depend on artwork or animation.
 - The project index stacks under 430px; the 320px field keeps its three posters and direct links usable without horizontal overflow. In focus, the compact identity header stays above the selected poster. A paper title band crosses the poster's lower edge; title lettering remains visible, with the design-only notice and return control in a separate reading area.
-- The M2C result is more legible than M2B and retains its editorial overlap, but still carries conventional portfolio cues: oversized identity type, one featured poster, a three-poster gallery, and a persistent index. The identity-to-poster relationship is adjacency and a shared crop/release boundary rather than a letter-shaped aperture. Review the 320px title-band intersection critically. Palette, typography, artwork, and composition remain experimental; no production design is approved.
+- The M2C result is more legible than M2B and retains its editorial overlap, but still carries conventional portfolio cues: oversized identity type, one featured poster, a three-poster gallery, and a persistent index. The identity-to-poster relationship is adjacency and a shared crop/release boundary rather than a letter-shaped aperture. The palette, typography, spatial editorial hierarchy, and crop/release interaction are the approved foundation for production exploration. M3A's page composition remains subject to review.
 - Existing poster illustrations, including M2B's Sentinel, were retained. No project claims or new artwork were added. No dependencies were added.
 - Browser evidence lives under `docs/portfolio/evidence/m2c/`: identity, field, focus, and reduced-motion screenshots at 1440×900, 768×1024, 390×844, and 320×844; five intermediate frames for each transition; and a Playwright walkthrough showing pointer and keyboard operation with Escape returns.
+
+## M3A — production homepage implementation (review pending)
+
+- `/` is now the real portfolio homepage. It uses a production layout and content module, keeps the M2 visual foundation, and separates the Work/identity scene from concise About and Contact content. `/lab/` holds the historical proof launcher; all four proof routes remain available.
+- The RAG-PDF artwork is one shared SVG component used by both `/` and `/lab/unified`. On the homepage the same poster expands from a cropped identity entrance into an overlapping, selectable Work preview. A permanent project index selects a focused title-art state; Escape and the return control restore the prior view and focus. There are no case-study links.
+- The production content module contains the confirmed name, descriptor, stated interests, candidate titles only, and the GitHub URL verified as `https://github.com/Rakshak-D`. No project descriptions, contributions, stacks, metrics, dates, publication claims, résumé links, email, phone, LinkedIn, or contact form were added.
+- The public homepage uses the existing local Bricolage Grotesque, Fraunces, and IBM Plex Sans fonts and M2C palette. `PortfolioLayout.astro` provides semantic metadata and explicit `noindex, nofollow, noarchive`; no domain, social image, or canonical URL is asserted. A minimal GitHub Actions workflow runs npm install/check/build and Chromium browser tests.
+- Homepage screenshots cover arrival, Work, and focus at 1440×900, 768×1024, 390×844, and 320×844, plus reduced-motion Work states. Five real transition frames and a browser walkthrough are in `docs/portfolio/evidence/m3a/`. Compared with M2C, actual navigation and concise personal sections make it a portfolio shell, while the large wordmark, featured poster, spatial trio, and title index remain familiar portfolio patterns. The art is not technical evidence; content is intentionally sparse. Review the mobile stage height and focus-panel relationship before further work.
+- The site is not cleared for public release. Keep it non-indexable until project evidence and content, résumé/contact decisions, factual review, and an explicit release decision are complete.

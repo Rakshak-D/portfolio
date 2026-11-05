@@ -75,7 +75,7 @@
 - Public-facing name: Rakshak D. Confirmed descriptor: final-year B.E. AI/ML student. Rylix is optional secondary identity.
 - Framebreak / The Cut (internal concept): monumental expressive typography; cropping, geometric apertures, and layout transformations; meaningful transitions between identity and project content.
 - Kinetic Atlas (internal concept): spatial project discovery; overlapping editorial posters; playful exploration and selection; accessible index and deliberate mobile behavior.
-- Proposed combination: one cohesive portfolio with typographic identity, spatial project exploration, and meaningful transitions into verified engineering case studies.
+- Approved creative foundation: Atlas-led spatial editorial exploration with Framebreak typography, cropping, and meaningful transformations into verified engineering case studies.
 - Rejected: Signal Studio's beige ceramic machine, conventional SaaS layout, and decorative instrument metaphor.
 
 ## Content integrity and unresolved facts
@@ -83,18 +83,27 @@
 - RAG-PDF, Sentinel, and SEO-Sensei are shown only as design-only project titles. Their descriptions, contributions, technologies, metrics, dates, publication status, and URLs are unverified.
 - No résumé asset, contact details, project evidence, or asset provenance was present in the initial repository. Availability remains unverified.
 - Do not invent achievements, contributions, stacks, metrics, dates, publication status, URLs, résumé assets, or contact details.
-- Visual decisions still awaiting approval include typographic treatment, aperture geometry, poster hierarchy/overlap, and the balance between spatial exploration and direct index navigation.
+- The creative foundation is approved. The production homepage implementation and later M4 exploration remain subject to independent review.
 
 ## Milestones
 
-M0 repository baseline → M1 comparable visual proofs (implemented; approval pending) → M2A unified art-direction proof (implemented; review pending) → M2 approved unified visual direction → M3 homepage → M4 spatial work exploration → M5 engineering case studies → M6 remaining portfolio functionality → M7 production QA and release.
+M0 repository baseline → M1 comparable visual proofs (complete; foundation selected) → M2 unified visual foundation (approved) → M3 homepage (M3A implemented; review pending) → M4 spatial work exploration → M5 engineering case studies → M6 remaining portfolio functionality → M7 production QA and release.
 
-Wait for independent GitHub review and explicit visual approval before approving M2 or expanding into production-site work.
+Wait for independent GitHub and visual review of M3A before expanding into M4.
 
-## M2C — identity legibility and unified composition (review pending)
+## M2C — approved unified visual foundation
 
 - Continued on `feat/m2a-art-direction` from verified HEAD `40889c7c3eec6e00551a8f61d0d2f65e5bd553bc`; local branch and fetched `origin/feat/m2a-art-direction` matched before edits. The repository remained private. No other branch was changed.
 - `/lab/unified` only: restored a substantial, solid `D` as part of the full `Rakshak D` identity at desktop, tablet, 390px, and 320px. The recognizable RAG-PDF poster is now a nearby interactive aperture and remains the same artwork through the existing field and focus states. M2B poster artwork and the identity → field → focus state model are retained. The narrow-mobile project index is stacked with tap targets of at least 48px. The focus header sits above the selected poster; the paper title band intersects its lower edge while the project title, design-only notice, and return control remain readable.
-- No dependencies, fonts, palette, routes, project claims, or earlier proofs/evidence were changed. The mobile and desktop compositions remain experimental. Familiar wordmark/gallery/index conventions persist; independent visual review is still required.
+- No dependencies, fonts, palette, routes, project claims, or earlier proofs/evidence were changed. M3A approval selects this palette, typography, and crop/release/spatial hierarchy as the creative foundation; the M2C proof layout itself is not the production page. Familiar wordmark/gallery/index conventions persist.
 - M2C checks: `npm run check`, `npm run build`, and `npm run test:e2e` (21 Chromium tests passed); `npm run record:m2c` saved a 1,029,403-byte Playwright recording; `git diff --check`; `node --check scripts/record-unified-m2c.mjs`. Evidence is in `docs/portfolio/evidence/m2c/`, including four viewports, identity/field/focus and reduced-motion states, ten transition frames, and the walkthrough.
-- Content remains title-only and design-only. Project descriptions, contributions, technologies, metrics, dates, publication status, and URLs are unverified. Résumé assets, contact details, and supporting evidence are not available in this repository; availability elsewhere remains unverified. M2C is not production-approved; await independent GitHub review and explicit visual-system approval.
+- Project content remains title-only; descriptions, contributions, technologies, metrics, dates, publication status, and URLs are unverified. Résumé assets, email, phone, LinkedIn, and supporting project evidence are not present in this repository; availability elsewhere remains unverified. The creative foundation is approved; M2C is still only a proof.
+
+## M3A — production homepage (review pending)
+
+- Started from verified `feat/m2a-art-direction` HEAD `c9150a6f27ab7fb978c3242a9f89a44fb09c863c` on `feat/m3a-homepage`; the initial worktree was clean and the source branch matched origin. GitHub reported the repository private and Actions enabled.
+- `/` is a noindex production shell with truthful title/description/social text and a semantic header. It contains the Rakshak D identity, confirmed descriptor, shared cropped RAG-PDF entrance, selectable overlapping Work preview, permanent project index, About section limited to confirmed interests, and Contact via the GitHub URL `https://github.com/Rakshak-D`, verified with the GitHub user API (login `Rakshak-D`, name `Rakshak D`). The former launcher moved to `/lab/`. `/lab/framebreak`, `/lab/atlas`, `/lab/bridge`, and `/lab/unified` remain available.
+- Production content is separate from experimental design-only text. `ProjectPosterArtwork` is shared by `/` and `/lab/unified`; the same RAG-PDF SVG transitions between the identity aperture and the Work field. No dependencies or framework changes were made. No project claims or case-study links, résumé, email, phone, or LinkedIn were added.
+- Local validation passed: `npm run check` (24 files; zero errors, warnings, or hints), `npm run build` (six static routes), and `npm run test:e2e` (28 Chromium tests, including the homepage and preserved proof routes). `node --check scripts/record-homepage-m3a.mjs` and `git diff --check` passed. `npm run record:m3a` saved a 936,309-byte Playwright walkthrough. Screenshots cover arrival, Work, and focus at 1440×900, 768×1024, 390×844, and 320×844, plus reduced-motion Work captures and five transition frames in `docs/portfolio/evidence/m3a/`.
+- `.github/workflows/ci.yml` uses Node 24, npm 11.12.1, read-only repository permissions, `npm ci`, Astro check, build, Playwright Chromium system dependencies, and E2E tests. Repository Actions were enabled before the push; the workflow runs on pushes and pull requests.
+- Content gaps remain: project descriptions, contributions, technologies, achievements, metrics, dates, publication state, and URLs are unverified; résumé availability and other contact channels remain unverified. Keep the site `noindex` until project evidence/content, personal contact decisions, factual review, and explicit release clearance are complete. M3A is not release-approved; await independent GitHub and visual review before M4.
