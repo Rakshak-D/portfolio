@@ -47,7 +47,7 @@ test('homepage identity, content, navigation, and SEO shell are truthful at all 
     const initialBounds = await page.locator('.portfolio__initial').boundingBox();
     const apertureBounds = await page.locator('.portfolio__poster--rag-pdf').boundingBox();
     expect(initialBounds && apertureBounds).toBeTruthy();
-    expect(initialBounds!.width).toBeGreaterThanOrEqual(viewport.width <= 390 ? 26 : 48);
+    expect(initialBounds!.width).toBeGreaterThanOrEqual(viewport.width <= 370 ? 28 : viewport.width <= 390 ? 26 : 48);
     expect(apertureBounds!.width).toBeGreaterThanOrEqual(viewport.width <= 390 ? 118 : 180);
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '#work');
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#about');

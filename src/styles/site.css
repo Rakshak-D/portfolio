@@ -587,6 +587,7 @@ html[data-portfolio-hydrated="true"] .portfolio__static { display: none; }
   .portfolio__navigation { gap: .5rem; }
   .portfolio__navigation a { font-size: .84rem; }
   .portfolio__name { font-size: 2.8rem; }
+  .portfolio__initial { font-size: 1.1em; letter-spacing: -.035em; }
   .portfolio__poster--rag-pdf { width: 39vw; }
   .portfolio__scene[data-state="project"] .portfolio__poster[data-current="true"] { width: 46%; }
   .portfolio__focus-band { padding-inline: .65rem; }
