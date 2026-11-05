@@ -1,0 +1,259 @@
+---
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import ProjectPosterArtwork from '../../components/ProjectPosterArtwork';
+import { homepageProjects } from '../../data/homepage';
+import '../../styles/sentinel.css';
+
+const project = homepageProjects.find((candidate) => candidate.id === 'sentinel');
+if (!project) throw new Error('Sentinel content is missing from the project index.');
+
+const sourceBase = 'https://github.com/Rakshak-D/sentinel';
+const sourceCommit = '63b8e3450e7837be02a77dc10bdf036487753d29';
+const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
+const description = 'A source-grounded case study of Sentinel’s in-progress local-first Python CLI: manual tasks, fixture-backed evidence, explicit local-note checks, and demo-only gateway contracts.';
+---
+
+<PortfolioLayout title="Sentinel — Rakshak D" description={description}>
+  <div class="sentinel-study">
+    <a class="sentinel-study__skip" href="#main">Skip to case study</a>
+
+    <header class="portfolio__header sentinel-study__header">
+      <a class="portfolio__mark" href="/" aria-label="Rakshak D home">RD</a>
+      <nav class="portfolio__navigation" aria-label="Sentinel case study navigation">
+        <a href="/#work-index">Work</a>
+        <a href="#operations">Local operations</a>
+        <a href="#boundaries">Boundaries</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="sentinel-study__cover" aria-labelledby="sentinel-study-title">
+        <div class="sentinel-study__cover-rail">
+          <span>Engineering case study</span>
+          <span>Local-first Python CLI · in progress</span>
+        </div>
+
+        <div class="sentinel-study__cover-body">
+          <div class="sentinel-study__cover-copy">
+            <h1 id="sentinel-study-title">Sentinel</h1>
+            <p class="sentinel-study__deck">Manual work. Evidence with an address.</p>
+            <p class="sentinel-study__lead">
+              Sentinel is described as a planned local-first personal automation system. At the reviewed source revision,
+              the working application is a Python CLI: task state is entered by an operator, while its evidence briefing
+              is built from packaged synthetic source data.
+            </p>
+            <p class="sentinel-study__scope">
+              A broader assistant, live provider access and autonomous actions are not implemented in this revision.
+            </p>
+            <div class="sentinel-study__cover-links">
+              <a href="#evidence-path">Trace the evidence path <span aria-hidden="true">↓</span></a>
+              <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <figure class="sentinel-study__poster" aria-labelledby="sentinel-poster-caption">
+            <div class="sentinel-study__poster-frame">
+              <ProjectPosterArtwork artwork={project.artwork} />
+            </div>
+            <figcaption id="sentinel-poster-caption">Title-inspired Sentinel poster artwork, not a screenshot of the CLI.</figcaption>
+          </figure>
+        </div>
+
+        <ul class="sentinel-study__cover-index" aria-label="Verified implementation areas">
+          <li><strong>Manual</strong><span>Local task records</span></li>
+          <li><strong>Fixture-backed</strong><span>Source-bound briefing</span></li>
+          <li><strong>Explicit</strong><span>Selected local notes</span></li>
+        </ul>
+      </section>
+
+      <section class="sentinel-study__workflow" id="evidence-path" aria-labelledby="workflow-title">
+        <div class="sentinel-study__section-head">
+          <p class="sentinel-study__kicker">Separate local paths</p>
+          <h2 id="workflow-title">A task is a command. A citation is not.</h2>
+          <p>
+            The current code has a manual task workflow and a separate, fixture-backed evidence workflow. Source text does
+            not create tasks. A typed gateway contract is not a permission system.
+          </p>
+        </div>
+
+        <figure class="sentinel-study__map" aria-labelledby="sentinel-map-caption">
+          <svg class="sentinel-study__map-art" viewBox="0 0 1240 540" role="img" aria-labelledby="sentinel-map-title sentinel-map-description">
+            <title id="sentinel-map-title">Sentinel’s separate task and evidence paths</title>
+            <desc id="sentinel-map-description">An operator manually writes task state to local SQLite. Separately, a packaged fictional GitHub fixture is normalized, checked against its exact source bytes and citation spans, then presented in a read-only briefing. A detached band notes that model and tool gateway execution is demo-only and does not evaluate authorization.</desc>
+            <rect width="1240" height="540" fill="#e4dcd1" />
+            <path d="M42 44H1198" stroke="#24162e" stroke-opacity=".28" />
+            <text x="48" y="79" fill="#68527f" font-size="15" font-weight="700" letter-spacing="1.5">TWO WORKFLOWS, KEPT APART</text>
+
+            <rect x="42" y="105" width="520" height="210" fill="#f1ece4" stroke="#24162e" stroke-width="2" />
+            <text x="64" y="137" fill="#24162e" font-size="16" font-weight="700">MANUAL TASK STATE</text>
+            <rect x="64" y="158" width="180" height="110" fill="#ff7067" />
+            <text x="82" y="191" fill="#24162e" font-size="17" font-weight="700">Local CLI</text>
+            <text x="82" y="218" fill="#24162e" font-size="14">add · edit</text>
+            <text x="82" y="242" fill="#24162e" font-size="14">complete · reopen</text>
+            <path d="M251 213H310" stroke="#24162e" stroke-width="2" />
+            <path d="m300 205 10 8-10 8" fill="none" stroke="#24162e" stroke-width="2" />
+            <rect x="318" y="158" width="220" height="110" fill="#24162e" />
+            <text x="338" y="191" fill="#f1ece4" font-size="17" font-weight="700">SQLite task row</text>
+            <text x="338" y="218" fill="#b6e7cc" font-size="14">revision checked</text>
+            <text x="338" y="242" fill="#f1ece4" font-size="14">local · manually entered</text>
+
+            <rect x="588" y="105" width="610" height="210" fill="#f1ece4" stroke="#24162e" stroke-width="2" />
+            <text x="610" y="137" fill="#24162e" font-size="16" font-weight="700">SYNTHETIC EVIDENCE VIEW</text>
+            <rect x="610" y="158" width="155" height="110" fill="#cab0fa" />
+            <text x="627" y="191" fill="#24162e" font-size="16" font-weight="700">Packaged</text>
+            <text x="627" y="215" fill="#24162e" font-size="14">GitHub fixture</text>
+            <text x="627" y="241" fill="#24162e" font-size="13">fictional · fixed</text>
+            <path d="M773 213H808" stroke="#ff7067" stroke-width="3" />
+            <path d="m800 205 10 8-10 8" fill="none" stroke="#ff7067" stroke-width="2" />
+            <rect x="818" y="158" width="160" height="110" fill="#b6e7cc" />
+            <text x="835" y="191" fill="#24162e" font-size="16" font-weight="700">Normalize</text>
+            <text x="835" y="216" fill="#24162e" font-size="14">source ID + digest</text>
+            <text x="835" y="241" fill="#24162e" font-size="14">exact source bytes</text>
+            <path d="M986 213H1015" stroke="#ff7067" stroke-width="3" />
+            <path d="m1007 205 10 8-10 8" fill="none" stroke="#ff7067" stroke-width="2" />
+            <rect x="1025" y="158" width="151" height="110" fill="#24162e" />
+            <text x="1042" y="190" fill="#f1ece4" font-size="15" font-weight="700">Verified span</text>
+            <text x="1042" y="217" fill="#b6e7cc" font-size="14">byte range + hash</text>
+            <text x="1042" y="242" fill="#f1ece4" font-size="14">read-only brief</text>
+
+            <path d="M42 339H1198" stroke="#ff7067" stroke-width="2" stroke-dasharray="7 7" />
+            <text x="48" y="367" fill="#68527f" font-size="14" font-weight="700">NO AUTOMATIC TASK-GENERATION EDGE</text>
+            <text x="1190" y="367" text-anchor="end" fill="#24162e" font-size="14">Source content stays untrusted input.</text>
+
+            <rect x="42" y="394" width="1156" height="104" fill="#24162e" />
+            <text x="66" y="429" fill="#cab0fa" font-size="14" font-weight="700" letter-spacing="1">MODEL / TOOL CONTRACTS</text>
+            <text x="66" y="465" fill="#f1ece4" font-size="18" font-weight="700">Explicit DEMO mode only</text>
+            <path d="M520 414V478" stroke="#b6e7cc" stroke-opacity=".7" />
+            <text x="556" y="437" fill="#f1ece4" font-size="15">authorization</text>
+            <text x="556" y="466" fill="#b6e7cc" font-size="18" font-weight="700">NOT_EVALUATED</text>
+            <path d="M870 414V478" stroke="#b6e7cc" stroke-opacity=".7" />
+            <text x="906" y="437" fill="#f1ece4" font-size="15">external effect</text>
+            <text x="906" y="466" fill="#b6e7cc" font-size="18" font-weight="700">false</text>
+          </svg>
+
+          <figcaption id="sentinel-map-caption">Source-derived relationship map. The artwork is an explanation of implementation boundaries, not an application screenshot or live execution trace.</figcaption>
+
+          <ol class="sentinel-study__map-equivalent" aria-label="Text equivalent of the implementation relationship map">
+            <li><strong>Manual task path.</strong> An unauthenticated local operator creates, edits, completes or reopens task rows in SQLite. No task is generated from a citation.</li>
+            <li><strong>Fixture evidence path.</strong> Packaged fictional GitHub items are normalized and checked against their source digest and exact byte spans before a read-only briefing is built.</li>
+            <li><strong>Separate gateway contracts.</strong> The current registry admits DEMO execution only. Its response marks authorization as not evaluated and external effects as false; it does not grant permission.</li>
+          </ol>
+        </figure>
+      </section>
+
+      <section class="sentinel-study__operations" id="operations" aria-labelledby="operations-title">
+        <div class="sentinel-study__section-head sentinel-study__section-head--paper">
+          <p class="sentinel-study__kicker">Local operations</p>
+          <h2 id="operations-title">Small records, explicit handling.</h2>
+          <p>
+            The useful work in this revision sits close to the operator: create a task deliberately, select local text
+            deliberately, and keep the evidence origin visible.
+          </p>
+        </div>
+
+        <div class="sentinel-study__entries">
+          <article class="sentinel-study__entry">
+            <p class="sentinel-study__entry-label">01 <span>Task state</span></p>
+            <div>
+              <h3>Task changes are manual and revisioned.</h3>
+              <p>
+                <code>sentinel task</code> provides setup, add, list, edit, complete and reopen commands. Tasks persist in
+                SQLite; edits and transitions check the expected revision, and an explicit request ID makes task creation
+                idempotent. The task operator is unauthenticated, and titles are ordinary unencrypted SQLite text.
+              </p>
+              <div class="sentinel-study__references">
+                <a href={`${sourceAt}/src/sentinel/cli.py`} target="_blank" rel="noopener noreferrer">Task CLI ↗</a>
+                <a href={`${sourceAt}/src/sentinel/tasks/store.py`} target="_blank" rel="noopener noreferrer">Task persistence ↗</a>
+                <a href={`${sourceAt}/tests/test_cr1_j_cli.py`} target="_blank" rel="noopener noreferrer">Lifecycle tests ↗</a>
+                <a href={`${sourceAt}/tests/test_cr1_j_restart.py`} target="_blank" rel="noopener noreferrer">Restart tests ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sentinel-study__entry">
+            <p class="sentinel-study__entry-label">02 <span>Fixture evidence</span></p>
+            <div>
+              <h3>A citation points back to exact bytes.</h3>
+              <p>
+                The briefing reads a fixed packaged GitHub fixture, not a connected account. The verified fixture path
+                presents three synthetic items and nine cited spans; each citation carries its source identity, digest
+                and byte range. Verification establishes that the selected bytes match that record, not that a source is
+                authentic or true.
+              </p>
+              <div class="sentinel-study__references">
+                <a href={`${sourceAt}/src/sentinel/briefing/evidence.py`} target="_blank" rel="noopener noreferrer">Briefing assembly ↗</a>
+                <a href={`${sourceAt}/src/sentinel/normalization/citations.py`} target="_blank" rel="noopener noreferrer">Citation verification ↗</a>
+                <a href={`${sourceAt}/tests/test_cr1_i_briefing.py`} target="_blank" rel="noopener noreferrer">Fixture and citation tests ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="sentinel-study__entry">
+            <p class="sentinel-study__entry-label">03 <span>Selected local notes</span></p>
+            <div>
+              <h3>Change checks are opt-in, not a watcher.</h3>
+              <p>
+                A separate notes-registry command reads one to eight explicitly selected text or Markdown files beneath
+                a chosen local root. It prints a metadata-only baseline for deliberate saving; a later verification
+                reports unchanged or changed entries without returning note names or bodies. The digest is not a
+                signature, and the registry does not prove who wrote a file. Independent file reads are not one atomic
+                snapshot and cannot rule out every same-user race.
+              </p>
+              <div class="sentinel-study__references">
+                <a href={`${sourceAt}/src/sentinel/readers/local_text.py`} target="_blank" rel="noopener noreferrer">Allowlisted reader ↗</a>
+                <a href={`${sourceAt}/src/sentinel/readers/notes_registry.py`} target="_blank" rel="noopener noreferrer">Registry implementation ↗</a>
+                <a href={`${sourceAt}/tests/test_cr1_t_changes.py`} target="_blank" rel="noopener noreferrer">Edit-detection tests ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="sentinel-study__limits" id="boundaries" aria-labelledby="limits-title">
+        <div class="sentinel-study__limits-rail">
+          <p class="sentinel-study__kicker">Boundaries and evidence</p>
+          <p>Source review<br />+ focused tests</p>
+        </div>
+        <div class="sentinel-study__limits-copy">
+          <h2 id="limits-title">A careful CLI is not yet an assistant.</h2>
+          <p>
+            The typed model and tool gateways accept only an explicitly registered DEMO context. The source does not
+            provide live Gmail, Calendar or GitHub adapters, a production credential backend, cloud-model execution,
+            MCP workers, an authorization policy engine, approvals or autonomous external actions. Trust labels and
+            hashes do not authenticate an owner or a source.
+          </p>
+          <p>
+            The build ledger keeps CR1 <strong>in progress</strong>: audit row D is partial because the implemented
+            local alert parser does not provide the planned model-mediated triage and its evaluation. The focused tests
+            below establish bounded code behavior; they are not an end-to-end assistant evaluation or a security certification.
+          </p>
+          <div class="sentinel-study__test-record">
+            <strong>141 focused upstream tests passed</strong>
+            <span>Python 3.11.7 · 13 selected test modules · 37.89 seconds</span>
+          </div>
+          <p class="sentinel-study__test-scope">
+            The selection covered task CLI and restart behavior, fixture briefing and citations, notes-registry change
+            detection, local overview and workspace verification, and model/tool gateway boundaries. Tests used their
+            temporary directories and fictional fixtures; no live account, user file, provider or model was accessed.
+          </p>
+          <div class="sentinel-study__references">
+            <a href={`${sourceAt}/docs/audit/cr1-release-exit-matrix.md`} target="_blank" rel="noopener noreferrer">CR1 release-exit matrix ↗</a>
+            <a href={`${sourceAt}/docs/BUILD_LEDGER.md`} target="_blank" rel="noopener noreferrer">Current build ledger ↗</a>
+            <a href={`${sourceAt}/tests/test_gateway_boundaries.py`} target="_blank" rel="noopener noreferrer">Gateway boundary tests ↗</a>
+            <a href={`${sourceAt}/tests/test_cr1_r_verify.py`} target="_blank" rel="noopener noreferrer">Read-only workspace verification tests ↗</a>
+          </div>
+          <p class="sentinel-study__authorship-note">
+            Repository source and tests support these implementation claims. They do not establish the scope of any
+            individual contributor’s work.
+          </p>
+        </div>
+      </section>
+
+      <section class="sentinel-study__closing" aria-label="Return to Work">
+        <p>Sentinel</p>
+        <a href="/#work-index">Return to Work <span aria-hidden="true">↗</span></a>
+        <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source repository <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+  </div>
+</PortfolioLayout>

@@ -40,6 +40,7 @@ export const homepageProjects: readonly HomepageProject[] = [
       'The evidence briefing uses a packaged synthetic GitHub fixture; no live GitHub reader is implemented.',
     ],
     sourceUrl: 'https://github.com/Rakshak-D/sentinel',
+    caseStudyUrl: '/work/sentinel',
   },
   {
     id: 'seo-sensei',

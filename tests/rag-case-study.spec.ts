@@ -103,7 +103,7 @@ test('RAG-PDF Work link opens the case study while other candidate links stay ac
   await page.locator('.portfolio__poster--rag-pdf').click();
   const homepageIndex = page.locator('.portfolio__work-index');
   await homepageIndex.getByRole('link', { name: /Sentinel/ }).click();
-  await expect(page.getByRole('region', { name: 'Sentinel project introduction' }).getByRole('link', { name: /View case study/ })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Sentinel project introduction' }).getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/sentinel');
   await homepageIndex.getByRole('link', { name: /SEO-Sensei/ }).click();
   await expect(page.getByRole('region', { name: 'SEO-Sensei project introduction' }).getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/seo-sensei');
 });
