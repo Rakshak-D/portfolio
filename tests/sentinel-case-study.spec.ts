@@ -53,6 +53,8 @@ test('Sentinel case study is direct-loadable, source-pinned, and readable at rev
     await expect(page.locator('.sentinel-study__map-equivalent li')).toHaveCount(3);
     await expect(page.getByText(/141 focused upstream tests passed/)).toBeVisible();
     await expect(page.getByText(/CR1.*in progress/i)).toBeVisible();
+    await expect(page.getByText(/Upstream has since added deterministic, source-bound triage and evaluation/)).toBeVisible();
+    await expect(page.getByRole('link', { name: /Latest CR1 matrix/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel/blob/2c044aaf3fd8fe334bbf6875a51dfc0843a58084/docs/audit/cr1-release-exit-matrix.md');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
     await expect(page.locator('h1')).toHaveCount(1);
 
@@ -104,7 +106,7 @@ test('Sentinel has one real homepage case-study link and returns to Work', async
   const introduction = page.getByRole('region', { name: 'Sentinel project introduction' });
   const caseStudyLink = introduction.getByRole('link', { name: /View case study/ });
   await expect(caseStudyLink).toHaveAttribute('href', '/work/sentinel');
-  await expect(introduction.getByRole('link', { name: /Sentinel source repository/ })).toHaveAttribute('href', sourceUrl);
+  await expect(introduction.getByRole('link', { name: /View source on GitHub for Sentinel/ })).toHaveAttribute('href', sourceUrl);
   await caseStudyLink.click();
   await expect(page).toHaveURL(/\/work\/sentinel$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sentinel' })).toBeVisible();

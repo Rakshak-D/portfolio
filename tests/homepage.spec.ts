@@ -88,7 +88,7 @@ test('homepage identity, content, navigation, and SEO shell are truthful at all 
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '#work');
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#about');
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
-    await expect(page.getByRole('link', { name: 'Open Rakshak D’s GitHub profile in a new tab' })).toHaveAttribute('href', 'https://github.com/Rakshak-D');
+    await expect(page.getByRole('link', { name: /Open GitHub profile/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
     await expect(page).toHaveTitle('Rakshak D — AI/ML student');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
@@ -115,7 +115,7 @@ test('featured artwork releases into the Work field and project selection focuse
   const aperture = page.locator('.portfolio__poster--rag-pdf');
   const apertureSvg = aperture.locator('svg');
   await expect(apertureSvg).toHaveCount(1);
-  await expect(aperture).toHaveAttribute('aria-label', 'Explore Work through the RAG-PDF artwork');
+  await expect(aperture).toHaveAttribute('aria-label', 'RAG PDF — Explore Work');
   await aperture.click();
   await expect(scene).toHaveAttribute('data-state', 'work');
   await expect(aperture).toBeFocused();
@@ -172,7 +172,7 @@ test('homepage controls work with keyboard and touch without dragging', async ({
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
     await expect(page.getByRole('heading', { level: 2, name: 'SEO-Sensei' })).toBeVisible();
     await expect(page.locator('.portfolio__project-introduction .portfolio__project-summary')).toHaveText(homepageProjects.find((project) => project.id === 'seo-sensei')!.summary);
-    await expect(page.locator('.portfolio__project-introduction').getByRole('link', { name: /SEO-Sensei source repository/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/SEO-Sensei');
+    await expect(page.locator('.portfolio__project-introduction').getByRole('link', { name: /View source on GitHub for SEO-Sensei/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/SEO-Sensei');
     await page.getByRole('button', { name: /Back to Work/ }).tap();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
     await expect(seoIndex).toBeFocused();
@@ -195,7 +195,7 @@ test('keyboard selection opens the matching evidence-backed project introduction
   const intro = page.getByRole('region', { name: 'Sentinel project introduction' });
   await expect(intro.locator('.portfolio__project-summary')).toHaveText(homepageProjects.find((project) => project.id === 'sentinel')!.summary);
   await expect(intro.locator('.portfolio__project-details li')).toHaveCount(2);
-  await expect(intro.getByRole('link', { name: /Sentinel source repository/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel');
+  await expect(intro.getByRole('link', { name: /View source on GitHub for Sentinel/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel');
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await expect(sentinel).toBeFocused();
@@ -408,8 +408,8 @@ test('project data is unique, evidence-backed, and matched to each selected post
       for (let index = 0; index < project.details.length; index += 1) {
         await expect(intro.locator('.portfolio__project-details li').nth(index)).toHaveText(project.details[index]);
       }
-      await expect(intro.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
-      await expect(intro.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('target', '_blank');
+      await expect(intro.getByRole('link', { name: new RegExp(`View source on GitHub for ${project.title}`) })).toHaveAttribute('href', project.sourceUrl);
+      await expect(intro.getByRole('link', { name: new RegExp(`View source on GitHub for ${project.title}`) })).toHaveAttribute('target', '_blank');
       if (project.caseStudyUrl) {
         await expect(intro.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', project.caseStudyUrl);
       } else {
@@ -436,7 +436,7 @@ test('homepage remains navigable without JavaScript and retains the launch index
     await expect(article.getByRole('heading', { name: project.title })).toBeVisible();
     await expect(article.locator('.portfolio__project-summary')).toHaveText(project.summary);
     await expect(article.locator('.portfolio__project-details li')).toHaveCount(project.details.length);
-    await expect(article.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
+    await expect(article.getByRole('link', { name: new RegExp(`View source on GitHub for ${project.title}`) })).toHaveAttribute('href', project.sourceUrl);
     if (project.caseStudyUrl) {
       await expect(article.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', project.caseStudyUrl);
     }

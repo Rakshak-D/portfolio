@@ -54,7 +54,7 @@ test('About distinguishes verified identity, interests, and the three evidence-b
     const caseStudyNav = about.getByRole('navigation', { name: 'Engineering case studies' });
     await expect(caseStudyNav.getByRole('link')).toHaveCount(expectedCaseStudies.length);
     for (const project of expectedCaseStudies) {
-      const link = caseStudyNav.getByRole('link', { name: `Read the ${project.title} engineering case study` });
+      const link = caseStudyNav.getByRole('link', { name: new RegExp(`${project.title}.*Read case study`) });
       await expect(link).toHaveAttribute('href', project.caseStudyUrl!);
       const route = await page.request.get(project.caseStudyUrl!);
       expect(route.ok(), `${project.caseStudyUrl} should resolve`).toBeTruthy();
@@ -73,7 +73,7 @@ test('Contact offers the verified GitHub profile and no résumé or invented con
   const contact = page.locator('#contact');
   await expect(contact.getByRole('heading', { level: 2, name: 'Contact' })).toBeVisible();
   await expect(contact.getByText('For professional contact, open my public GitHub profile.')).toBeVisible();
-  const profile = contact.getByRole('link', { name: 'Open Rakshak D’s GitHub profile in a new tab' });
+  const profile = contact.getByRole('link', { name: /Open GitHub profile/ });
   await expect(profile).toHaveAttribute('href', homepageContent.githubUrl);
   await expect(profile).toHaveAttribute('target', '_blank');
   await expect(profile).toHaveAttribute('rel', 'noopener noreferrer');
@@ -92,7 +92,7 @@ test('About, Contact and case-study links work without JavaScript', async ({ bro
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#contact')).toBeVisible();
   await expect(page.locator('#about').getByRole('navigation', { name: 'Engineering case studies' }).getByRole('link')).toHaveCount(3);
-  await expect(page.locator('#contact').getByRole('link', { name: 'Open Rakshak D’s GitHub profile in a new tab' })).toHaveAttribute('href', homepageContent.githubUrl);
+  await expect(page.locator('#contact').getByRole('link', { name: /Open GitHub profile/ })).toHaveAttribute('href', homepageContent.githubUrl);
 
   await nav.getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/#about$/);

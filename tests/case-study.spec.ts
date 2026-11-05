@@ -64,6 +64,16 @@ test('SEO-Sensei case study is direct-loadable, source-linked, and readable at r
     await expectNoHorizontalOverflow(page);
     if (viewport.width <= 600) {
       await expect(page.locator('#seo-study-artwork-caption')).toHaveCSS('background-color', 'rgb(36, 22, 46)');
+      const mobileCover = await page.evaluate(() => {
+        const lead = document.querySelector('.seo-study__lead')!.getBoundingClientRect();
+        const artwork = document.querySelector('.seo-study__artwork')!.getBoundingClientRect();
+        const links = document.querySelector('.seo-study__hero-links')!.getBoundingClientRect();
+        return { leadWidth: lead.width, leadBottom: lead.bottom, artworkWidth: artwork.width, artworkTop: artwork.top, artworkBottom: artwork.bottom, linksTop: links.top };
+      });
+      expect(mobileCover.leadWidth).toBeGreaterThanOrEqual(viewport.width - 40);
+      expect(mobileCover.artworkWidth).toBeGreaterThanOrEqual(240);
+      expect(mobileCover.leadBottom).toBeLessThan(mobileCover.artworkTop);
+      expect(mobileCover.linksTop).toBeGreaterThan(mobileCover.artworkBottom - 1);
     }
     const headingEdges = await page.locator('.seo-study__section-heading h2').evaluateAll((items) => items.map((item) => {
       const rect = item.getBoundingClientRect();
@@ -96,6 +106,14 @@ test('SEO-Sensei case-study link is real, and Work navigation returns to the spa
   await waitForHydration(page);
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await expect(page.locator('.portfolio__poster--rag-pdf')).toBeVisible();
+});
+
+test('technical excerpts and relationships expose their intended group names', async ({ page }) => {
+  await page.goto('/work/seo-sensei');
+  await expect(page.getByRole('group', { name: 'Excerpt from the basic HTML test fixture' })).toContainText('Basic SEO fixture');
+
+  await page.goto('/work/rag-pdf');
+  await expect(page.getByRole('group', { name: 'Text and image candidates are brought into one context' })).toContainText('Context formatter');
 });
 
 test('case-study content and navigation remain available without JavaScript', async ({ browser }) => {

@@ -33,7 +33,7 @@ function ProjectCopy({ project, summaryId }: { project: Project; summaryId?: str
             View case study <span aria-hidden="true">↗</span>
           </a>
         )}
-        <a className="portfolio__source-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} source repository on GitHub in a new tab`}>
+        <a className="portfolio__source-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`View source on GitHub for ${project.title} in a new tab`}>
           View source on GitHub <span aria-hidden="true">↗</span>
         </a>
       </div>
@@ -210,7 +210,7 @@ export default function PortfolioHome() {
       <a className="portfolio__skip" href="#main">Skip to content</a>
 
       <header className="portfolio__header">
-        <a className="portfolio__mark" href="#home" aria-label="Rakshak D home">RD</a>
+        <a className="portfolio__mark" href="#home" aria-label="RD — Rakshak D home">RD</a>
         <nav className="portfolio__navigation" aria-label="Main navigation">
           <a href="#work" onClick={showWorkFromNavigation}>Work</a>
           <a href="#about">About</a>
@@ -246,7 +246,13 @@ export default function PortfolioHome() {
                   ref={isAperture ? apertureRef : isCurrent ? firstProjectRef : undefined}
                   className={`portfolio__poster portfolio__poster--${project.id}`}
                   href={`#project-${project.id}`}
-                  aria-label={view === 'identity' && isAperture ? 'Explore Work through the RAG-PDF artwork' : `${project.title} artwork`}
+                  aria-label={view === 'identity' && isAperture
+                    ? 'RAG PDF — Explore Work'
+                    : project.id === 'rag-pdf'
+                      ? 'RAG PDF artwork'
+                      : project.id === 'seo-sensei'
+                        ? 'SEO-SENSEI SEO S SEN SEI Sensei poster artwork'
+                        : `${project.title} artwork`}
                   aria-current={isCurrent ? 'true' : undefined}
                   aria-hidden={!visible}
                   aria-disabled={view === 'project' && isCurrent ? 'true' : undefined}
@@ -371,7 +377,7 @@ export default function PortfolioHome() {
                 <ol>
                   {homepageProjects.map((project) => project.caseStudyUrl && (
                     <li key={project.id}>
-                      <a href={project.caseStudyUrl} aria-label={`Read the ${project.title} engineering case study`}>
+                      <a href={project.caseStudyUrl}>
                         <span>{project.title}</span>
                         <span className="portfolio__about-link-action">Read case study <span aria-hidden="true">↗</span></span>
                       </a>
@@ -389,7 +395,7 @@ export default function PortfolioHome() {
             <h2 id="contact-heading">Contact</h2>
             <p>For professional contact, open my public GitHub profile.</p>
           </div>
-          <a className="portfolio__contact-link" href={homepageContent.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="Open Rakshak D’s GitHub profile in a new tab">
+          <a className="portfolio__contact-link" href={homepageContent.githubUrl} target="_blank" rel="noopener noreferrer">
             <span className="portfolio__contact-handle">github.com/<strong>Rakshak-D</strong></span>
             <span className="portfolio__contact-action">Open GitHub profile <span aria-hidden="true">↗</span></span>
           </a>

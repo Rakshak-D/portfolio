@@ -481,10 +481,10 @@ body:has(.seo-study) {
   .seo-study__header .portfolio__navigation a { min-height: 42px; font-size: .86rem; }
   .seo-study__hero {
     min-height: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(7.6rem, .73fr);
-    grid-template-rows: auto auto auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto auto;
     align-items: start;
-    gap: 1.3rem .5rem;
+    gap: 1rem;
     padding: 2rem 1rem 2rem;
   }
   .seo-study__hero::before { inset: .5rem .55rem; }
@@ -493,9 +493,9 @@ body:has(.seo-study) {
   .seo-study__hero-copy { display: contents; }
   .seo-study__hero h1 {
     z-index: 2;
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 2;
-    margin: .7rem 0 .3rem -.045em;
+    margin: .1rem 0 .2rem -.045em;
     font-size: clamp(4.15rem, 18.7vw, 6.9rem);
     line-height: .74;
   }
@@ -503,25 +503,26 @@ body:has(.seo-study) {
   .seo-study__lead {
     grid-column: 1;
     grid-row: 3;
-    align-self: center;
-    margin: .5rem 0 0;
+    max-width: 38rem;
+    margin: 0;
     font-size: 1rem;
-    line-height: 1.5;
+    line-height: 1.55;
   }
-  .seo-study__hero-links {
-    grid-column: 1 / -1;
-    grid-row: 4;
-    gap: .15rem .75rem;
-    margin: .1rem 0 0;
-  }
-  .seo-study__hero-links a { min-height: 44px; font-size: .92rem; }
   .seo-study__artwork {
-    grid-column: 2;
-    grid-row: 3;
-    width: 100%;
-    margin: 0 .55rem .8rem 0;
+    grid-column: 1;
+    grid-row: 4;
+    width: min(100%, 17rem);
+    justify-self: end;
+    margin: .15rem .35rem 0 0;
     transform: rotate(2deg);
   }
+  .seo-study__hero-links {
+    grid-column: 1;
+    grid-row: 5;
+    gap: .15rem .75rem;
+    margin: .2rem 0 0;
+  }
+  .seo-study__hero-links a { min-height: 44px; font-size: .92rem; }
   .seo-study__artwork::before { inset: .6rem -.55rem -.6rem .55rem; }
   .seo-study__artwork-frame { padding: .25rem; }
   .seo-study__artwork figcaption {
@@ -533,7 +534,7 @@ body:has(.seo-study) {
     color: var(--site-paper);
     font-size: .875rem;
   }
-  .seo-study__hero-foot { grid-column: 1 / -1; grid-row: 5; margin-top: .4rem; font-size: .85rem; }
+  .seo-study__hero-foot { grid-column: 1; grid-row: 6; margin-top: .2rem; font-size: .875rem; }
   .seo-study__section { padding: 3.5rem 1rem; }
   .seo-study__section-heading { grid-template-columns: 1fr; gap: .75rem; margin-bottom: 2rem; }
   .seo-study__kicker,

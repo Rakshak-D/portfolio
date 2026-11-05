@@ -18,7 +18,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
     <a class="rag-study__skip" href="#main">Skip to case study</a>
 
     <header class="portfolio__header rag-study__header">
-      <a class="portfolio__mark" href="/" aria-label="Rakshak D home">RD</a>
+      <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
       <nav class="portfolio__navigation" aria-label="RAG-PDF case study navigation">
         <a href="/#work-index">Work</a>
         <a href="#page-model">Page model</a>
@@ -184,7 +184,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
             <p>OpenCLIP embeds extracted images. Where caption text is available, the implementation blends its text vector with the image vector; image metadata retains the source page and placement.</p>
             <a href={`${sourceAt}/notebooks/rag_pipeline.py#L747`} target="_blank" rel="noopener noreferrer">Image embedding implementation ↗</a>
           </article>
-          <div class="rag-study__retrieval-join" aria-label="Text and image candidates are brought into one context">
+          <div class="rag-study__retrieval-join" role="group" aria-label="Text and image candidates are brought into one context">
             <span>page links</span>
             <span aria-hidden="true">↘</span>
             <strong>Context formatter</strong>

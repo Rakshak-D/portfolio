@@ -10,6 +10,8 @@ if (!project) throw new Error('Sentinel content is missing from the project inde
 const sourceBase = 'https://github.com/Rakshak-D/sentinel';
 const sourceCommit = '63b8e3450e7837be02a77dc10bdf036487753d29';
 const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
+const latestSourceCommit = '2c044aaf3fd8fe334bbf6875a51dfc0843a58084';
+const latestSourceAt = `${sourceBase}/blob/${latestSourceCommit}`;
 const description = 'A source-grounded case study of Sentinel’s in-progress local-first Python CLI: manual tasks, fixture-backed evidence, explicit local-note checks, and demo-only gateway contracts.';
 ---
 
@@ -18,7 +20,7 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
     <a class="sentinel-study__skip" href="#main">Skip to case study</a>
 
     <header class="portfolio__header sentinel-study__header">
-      <a class="portfolio__mark" href="/" aria-label="Rakshak D home">RD</a>
+      <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
       <nav class="portfolio__navigation" aria-label="Sentinel case study navigation">
         <a href="/#work-index">Work</a>
         <a href="#operations">Local operations</a>
@@ -223,9 +225,11 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
             hashes do not authenticate an owner or a source.
           </p>
           <p>
-            The build ledger keeps CR1 <strong>in progress</strong>: audit row D is partial because the implemented
-            local alert parser does not provide the planned model-mediated triage and its evaluation. The focused tests
-            below establish bounded code behavior; they are not an end-to-end assistant evaluation or a security certification.
+            At the pinned revision, CR1 was <strong>in progress</strong> and audit row D was partial: it had no
+            model-mediated triage path. Upstream has since added deterministic, source-bound triage and evaluation over
+            fictional cases; the latest matrix still marks row D partial because the PRIVATE-to-model path remains gated.
+            This case study stays tied to the source revision cited below. Its focused tests establish bounded code
+            behavior, not an end-to-end assistant evaluation or a security certification.
           </p>
           <div class="sentinel-study__test-record">
             <strong>141 focused upstream tests passed</strong>
@@ -237,10 +241,12 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
             temporary directories and fictional fixtures; no live account, user file, provider or model was accessed.
           </p>
           <div class="sentinel-study__references">
-            <a href={`${sourceAt}/docs/audit/cr1-release-exit-matrix.md`} target="_blank" rel="noopener noreferrer">CR1 release-exit matrix ↗</a>
-            <a href={`${sourceAt}/docs/BUILD_LEDGER.md`} target="_blank" rel="noopener noreferrer">Current build ledger ↗</a>
+            <a href={`${sourceAt}/docs/audit/cr1-release-exit-matrix.md`} target="_blank" rel="noopener noreferrer">CR1 matrix at pinned revision ↗</a>
+            <a href={`${sourceAt}/docs/BUILD_LEDGER.md`} target="_blank" rel="noopener noreferrer">Build ledger at pinned revision ↗</a>
             <a href={`${sourceAt}/tests/test_gateway_boundaries.py`} target="_blank" rel="noopener noreferrer">Gateway boundary tests ↗</a>
             <a href={`${sourceAt}/tests/test_cr1_r_verify.py`} target="_blank" rel="noopener noreferrer">Read-only workspace verification tests ↗</a>
+            <a href={`${latestSourceAt}/src/sentinel/triage/job_alert.py`} target="_blank" rel="noopener noreferrer">Later deterministic triage · {latestSourceCommit.slice(0, 7)} ↗</a>
+            <a href={`${latestSourceAt}/docs/audit/cr1-release-exit-matrix.md`} target="_blank" rel="noopener noreferrer">Latest CR1 matrix · {latestSourceCommit.slice(0, 7)} ↗</a>
           </div>
           <p class="sentinel-study__authorship-note">
             Repository source and tests support these implementation claims. They do not establish the scope of any

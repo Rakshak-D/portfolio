@@ -328,6 +328,7 @@ body:has(.rag-study) {
   color: var(--site-ink);
 }
 .rag-study__generation-label { border-top: 1px solid rgba(36, 22, 46, .45); }
+.rag-study__generation-label > .rag-study__kicker { color: var(--site-ink); }
 .rag-study__generation-label p:last-child { margin: 2rem 0 0; font-family: Fraunces, Georgia, serif; font-size: clamp(1.4rem, 2vw, 2rem); font-style: italic; line-height: 1.25; }
 .rag-study__generation-copy { max-width: 65rem; }
 .rag-study__generation-copy h2 { max-width: 54rem; }
