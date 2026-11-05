@@ -213,28 +213,30 @@ test('project data is unique, evidence-backed, and matched to each selected post
   }
 
   const errors = collectBrowserErrors(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await waitForHydration(page);
-  await page.locator('.portfolio__poster--rag-pdf').click();
-  for (const project of homepageProjects) {
-    const trigger = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
-    await trigger.click();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-    await expect(page.getByRole('heading', { level: 2, name: project.title })).toBeVisible();
-    const intro = page.getByRole('region', { name: `${project.title} project introduction` });
-    await expect(intro.locator('.portfolio__project-summary')).toHaveText(project.summary);
-    await expect(intro.locator('.portfolio__project-details li')).toHaveCount(project.details.length);
-    for (let index = 0; index < project.details.length; index += 1) {
-      await expect(intro.locator('.portfolio__project-details li').nth(index)).toHaveText(project.details[index]);
+  for (const viewport of reviewViewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/');
+    await waitForHydration(page);
+    await page.locator('.portfolio__poster--rag-pdf').click();
+    for (const project of homepageProjects) {
+      const trigger = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+      await trigger.click();
+      await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+      await expect(page.getByRole('heading', { level: 2, name: project.title })).toBeVisible();
+      const intro = page.getByRole('region', { name: `${project.title} project introduction` });
+      await expect(intro.locator('.portfolio__project-summary')).toHaveText(project.summary);
+      await expect(intro.locator('.portfolio__project-details li')).toHaveCount(project.details.length);
+      for (let index = 0; index < project.details.length; index += 1) {
+        await expect(intro.locator('.portfolio__project-details li').nth(index)).toHaveText(project.details[index]);
+      }
+      await expect(intro.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
+      await expect(intro.getByRole('link')).toHaveAttribute('target', '_blank');
+      await expect(page.locator(`.portfolio__poster--${project.id}`)).toHaveAttribute('data-current', 'true');
+      await expectProjectIntroductionInFlow(page);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+      await expect(trigger).toBeFocused();
     }
-    await expect(intro.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
-    await expect(intro.getByRole('link')).toHaveAttribute('target', '_blank');
-    await expect(page.locator(`.portfolio__poster--${project.id}`)).toHaveAttribute('data-current', 'true');
-    await expectProjectIntroductionInFlow(page);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(trigger).toBeFocused();
   }
   expect(errors).toEqual([]);
 });
@@ -290,15 +292,17 @@ test('captures evidence-backed project introductions and responsive lower-page l
     await page.locator('.portfolio__poster--rag-pdf').click();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
     await page.waitForTimeout(850);
-    const captureAllProjects = viewport.width === 1440 || viewport.width === 390;
     for (const project of homepageProjects) {
-      if (!captureAllProjects && project.id !== 'sentinel') continue;
-      const trigger = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title) });
+      const trigger = page.locator(`.portfolio__poster--${project.id}`);
       await trigger.click();
       await expect(page.getByRole('region', { name: `${project.title} project introduction` })).toBeVisible();
       await page.waitForTimeout(450);
       await expectFocusedArtworkLayout(page, project.id);
       await expectProjectIntroductionInFlow(page);
+      await page.evaluate(() => {
+        (document.activeElement as HTMLElement | null)?.blur();
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      });
       await page.screenshot({
         path: path.join(evidenceDirectory, `project-${project.id}-${viewport.label}-full.png`),
         fullPage: true,
@@ -313,7 +317,7 @@ test('captures evidence-backed project introductions and responsive lower-page l
       await about.click();
       await expect(page).toHaveURL(/#about$/);
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
       await page.screenshot({ path: path.join(evidenceDirectory, `about-contact-${viewport.label}-full.png`), fullPage: true });
     }
     await expectNoHorizontalOverflow(page);
@@ -324,10 +328,14 @@ test('captures evidence-backed project introductions and responsive lower-page l
   await page.goto('/');
   await waitForHydration(page);
   await page.locator('.portfolio__poster--rag-pdf').click();
-  await page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ }).click();
+  await page.locator('.portfolio__poster--sentinel').click();
   await expect(page.locator('.portfolio__poster--sentinel')).toHaveCSS('transition-duration', '0s');
   await expect(page.getByRole('region', { name: 'Sentinel project introduction' })).toBeVisible();
   await expectProjectIntroductionInFlow(page);
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  });
   await page.screenshot({ path: path.join(evidenceDirectory, 'project-sentinel-390x844-reduced-motion-full.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

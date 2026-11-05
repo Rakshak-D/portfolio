@@ -4,13 +4,13 @@ Captured from the production homepage with Playwright after selecting each proje
 
 ## Project introductions
 
-| Project | Desktop, 1440×900 | Mobile, 390×844 |
-| --- | --- | --- |
-| RAG-PDF | `project-rag-pdf-1440x900-full.png` | `project-rag-pdf-390x844-full.png` |
-| Sentinel | `project-sentinel-1440x900-full.png` | `project-sentinel-390x844-full.png` |
-| SEO-Sensei | `project-seo-sensei-1440x900-full.png` | `project-seo-sensei-390x844-full.png` |
+| Project | Desktop, 1440×900 | Tablet, 768×1024 | Mobile, 390×844 | Narrow, 320×844 |
+| --- | --- | --- | --- | --- |
+| RAG-PDF | `project-rag-pdf-1440x900-full.png` | `project-rag-pdf-768x1024-full.png` | `project-rag-pdf-390x844-full.png` | `project-rag-pdf-320x844-full.png` |
+| Sentinel | `project-sentinel-1440x900-full.png` | `project-sentinel-768x1024-full.png` | `project-sentinel-390x844-full.png` | `project-sentinel-320x844-full.png` |
+| SEO-Sensei | `project-seo-sensei-1440x900-full.png` | `project-seo-sensei-768x1024-full.png` | `project-seo-sensei-390x844-full.png` | `project-seo-sensei-320x844-full.png` |
 
-Responsive regression captures use the Sentinel selection at tablet and narrow mobile: `project-sentinel-768x1024-full.png` and `project-sentinel-320x844-full.png`. `project-sentinel-390x844-reduced-motion-full.png` shows the same state with reduced motion enabled.
+`project-sentinel-390x844-reduced-motion-full.png` shows the Sentinel state with reduced motion enabled. The responsive test verifies every project's summary, details, source link, normal-flow geometry, and overflow at each listed viewport.
 
 ## Lower page
 
