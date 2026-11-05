@@ -392,6 +392,63 @@ body:has(.portfolio-home) {
 
 .portfolio__return-identity:hover { color: var(--site-coral); }
 
+.portfolio__project-introduction {
+  max-width: 1360px;
+  margin: 0 auto 1.5rem;
+  padding: clamp(1.35rem, 3.3vw, 3.2rem) clamp(1rem, 5vw, 4.5rem) clamp(1.5rem, 3.5vw, 3.3rem);
+  border-left: 6px solid var(--site-coral);
+  background: var(--site-paper);
+  color: var(--site-ink);
+  scroll-margin-top: 88px;
+}
+
+.portfolio__project-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(16rem, .8fr);
+  align-items: start;
+  gap: .5rem clamp(1.5rem, 5vw, 5rem);
+}
+
+.portfolio__project-summary {
+  grid-column: 1;
+  max-width: 48rem;
+  margin: 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  line-height: 1.38;
+}
+
+.portfolio__project-details {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portfolio__project-details li {
+  padding: .8rem 0;
+  border-top: 1px solid rgba(36,22,46,.3);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.portfolio__source-link {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 48px;
+  grid-column: 1;
+  align-items: center;
+  gap: .6rem;
+  color: var(--site-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration-color: var(--site-coral);
+  text-underline-offset: .28em;
+}
+
+.portfolio__source-link:hover { color: #7f3430; }
+
 @keyframes portfolio-band-enter {
   from { opacity: 0; transform: translateX(1rem); }
   to { opacity: 1; transform: translateX(0); }
@@ -472,6 +529,8 @@ body:has(.portfolio-home) {
 
 .portfolio__static article { padding: .65rem; scroll-margin-top: 1rem; }
 .portfolio__static h2 { margin: 0; font: 700 1.1rem/1.4 'IBM Plex Sans', Arial, sans-serif; }
+.portfolio__static .portfolio__project-copy { grid-template-columns: minmax(0, 1.45fr) minmax(14rem, .8fr); }
+.portfolio__static .portfolio__project-summary { font-size: 1.15rem; }
 html[data-portfolio-hydrated="true"] .portfolio__static { display: none; }
 
 .portfolio__about,
@@ -538,6 +597,7 @@ html[data-portfolio-hydrated="true"] .portfolio__static { display: none; }
   .portfolio__scene[data-state="project"] .portfolio__poster[data-current="true"] { top: 14%; left: 5%; width: 35%; }
   .portfolio__focus-band { top: 43%; left: 31%; right: 5%; padding: .8rem 1rem 1rem; }
   .portfolio__focus-band h2 { font-size: clamp(3rem, 6.3vw, 5rem); }
+  .portfolio__project-copy { grid-template-columns: minmax(0, 1.2fr) minmax(14rem, .9fr); gap: .5rem 1.5rem; }
 }
 
 @media (max-width: 700px) {
@@ -572,6 +632,14 @@ html[data-portfolio-hydrated="true"] .portfolio__static { display: none; }
   .portfolio__focus-band h2 { font-size: clamp(1.95rem, 8vw, 2.75rem); line-height: .95; }
   .portfolio__focus-band button { min-height: 44px; justify-self: start; font-size: .9rem; }
 
+  .portfolio__project-introduction { margin-bottom: 1rem; padding: 1.2rem 1rem 1.25rem; border-left-width: 4px; }
+  .portfolio__project-copy,
+  .portfolio__static .portfolio__project-copy { grid-template-columns: 1fr; gap: .45rem; }
+  .portfolio__project-summary { grid-column: 1; font-size: 1.28rem; line-height: 1.42; }
+  .portfolio__project-details { grid-column: 1; grid-row: auto; }
+  .portfolio__project-details li { padding: .7rem 0; font-size: 1rem; }
+  .portfolio__source-link { grid-column: 1; margin-top: .15rem; }
+
   .portfolio__work-index { grid-template-columns: 1fr; gap: .5rem; padding: .9rem .55rem .15rem; }
   .portfolio__work-index h2 { font-size: 1.2rem; }
   .portfolio__work-index ol { grid-template-columns: 1fr; }
@@ -592,6 +660,8 @@ html[data-portfolio-hydrated="true"] .portfolio__static { display: none; }
   .portfolio__scene[data-state="project"] .portfolio__poster[data-current="true"] { width: 46%; }
   .portfolio__focus-band { padding-inline: .65rem; }
   .portfolio__focus-band h2 { font-size: 1.85rem; }
+  .portfolio__project-introduction { padding-inline: .8rem; }
+  .portfolio__project-summary { font-size: 1.18rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

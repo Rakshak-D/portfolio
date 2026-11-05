@@ -1,8 +1,8 @@
-# Unified Art Direction — approved foundation (M3A implementation review pending)
+# Unified Art Direction — approved foundation (M3A accepted; release pending)
 
 ## Hypothesis
 
-Let Kinetic Atlas establish the spatial editorial world, while Framebreak contributes expressive typography and one crop/release/focus grammar. The same RAG-PDF artwork begins as a cut beside the identity, releases into an overlapping project field, and can be selected for a title-led opening. The M2C creative foundation is approved for production exploration; the M3A homepage implementation and release readiness still require review.
+Let Kinetic Atlas establish the spatial editorial world, while Framebreak contributes expressive typography and one crop/release/focus grammar. The same RAG-PDF artwork begins as a cut beside the identity, releases into an overlapping project field, and can be selected for a title-led opening. The M2C creative foundation and M3A homepage foundation are accepted; the M4A content extension and release readiness still require review.
 
 ## Selected visual foundation
 
@@ -43,7 +43,7 @@ M2B retains the M2A fonts, provisional palette, shared title-only data, React st
 - Existing poster illustrations, including M2B's Sentinel, were retained. No project claims or new artwork were added. No dependencies were added.
 - Browser evidence lives under `docs/portfolio/evidence/m2c/`: identity, field, focus, and reduced-motion screenshots at 1440×900, 768×1024, 390×844, and 320×844; five intermediate frames for each transition; and a Playwright walkthrough showing pointer and keyboard operation with Escape returns.
 
-## M3A — production homepage implementation (review pending)
+## M3A — production homepage implementation (accepted foundation)
 
 - `/` is now the real portfolio homepage. It uses a production layout and content module, keeps the M2 visual foundation, and separates the Work/identity scene from concise About and Contact content. `/lab/` holds the historical proof launcher; all four proof routes remain available.
 - The RAG-PDF artwork is one shared SVG component used by both `/` and `/lab/unified`. On the homepage the same poster expands from a cropped identity entrance into an overlapping, selectable Work preview. A permanent project index selects a focused title-art state; Escape and the return control restore the prior view and focus. There are no case-study links.
@@ -51,3 +51,9 @@ M2B retains the M2A fonts, provisional palette, shared title-only data, React st
 - The public homepage uses the existing local Bricolage Grotesque, Fraunces, and IBM Plex Sans fonts and M2C palette. `PortfolioLayout.astro` provides semantic metadata and explicit `noindex, nofollow, noarchive`; no domain, social image, or canonical URL is asserted. A minimal GitHub Actions workflow runs npm install/check/build and Chromium browser tests.
 - Homepage screenshots cover arrival, Work, and focus at 1440×900, 768×1024, 390×844, and 320×844, plus reduced-motion Work states. Five real transition frames and a browser walkthrough are in `docs/portfolio/evidence/m3a/`. Compared with M2C, actual navigation and concise personal sections make it a portfolio shell, while the large wordmark, featured poster, spatial trio, and title index remain familiar portfolio patterns. The art is not technical evidence; content is intentionally sparse. Review the mobile stage height and focus-panel relationship before further work.
 - The site is not cleared for public release. Keep it non-indexable until project evidence and content, résumé/contact decisions, factual review, and an explicit release decision are complete.
+
+## M4A — evidence-backed project introductions (review pending)
+
+- Project summaries and details now come from the read-only source review pinned in `PROJECT_EVIDENCE.md`. The project art and crop/release/selection system are unchanged; a paper reading sheet follows the bounded scene in normal document flow so it can grow without clipping.
+- The reading sheet stacks on mobile, keeps the index below the selected introduction, and links to each public source repository. Its evidence is code behavior, not proof of individual contribution or project outcomes.
+- The homepage remains `noindex`; the M4A content and visual treatment await independent review. This does not approve full case studies or release.

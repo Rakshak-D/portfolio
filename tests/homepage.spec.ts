@@ -1,8 +1,9 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { homepageProjects } from '../src/data/homepage';
 
-const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm3a');
+const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm4a');
 const reviewViewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '768x1024', width: 768, height: 1024 },
@@ -22,6 +23,40 @@ async function expectNoHorizontalOverflow(page: Page) {
     body: document.body.scrollWidth,
   }));
   expect(Math.max(widths.document, widths.body)).toBeLessThanOrEqual(widths.viewport);
+}
+
+async function expectProjectIntroductionInFlow(page: Page) {
+  const scene = await page.locator('.portfolio__scene').boundingBox();
+  const introduction = page.locator('.portfolio__project-introduction');
+  const bounds = await introduction.boundingBox();
+  expect(scene && bounds).toBeTruthy();
+  expect(bounds!.y).toBeGreaterThanOrEqual(scene!.y + scene!.height - 1);
+  const layout = await introduction.evaluate((element) => ({
+    height: element.getBoundingClientRect().height,
+    scrollHeight: element.scrollHeight,
+    clientHeight: element.clientHeight,
+    overflowY: getComputedStyle(element).overflowY,
+  }));
+  expect(layout.height).toBeGreaterThan(0);
+  expect(layout.scrollHeight).toBeLessThanOrEqual(layout.clientHeight + 1);
+  expect(['visible', 'clip']).toContain(layout.overflowY);
+  await expectNoHorizontalOverflow(page);
+}
+
+async function expectFocusedArtworkLayout(page: Page, projectId: string) {
+  const scene = await page.locator('.portfolio__scene').boundingBox();
+  const name = await page.locator('.portfolio__name').boundingBox();
+  const poster = await page.locator(`.portfolio__poster--${projectId}`).boundingBox();
+  const band = await page.locator('.portfolio__focus-band').boundingBox();
+  const title = await page.locator('#portfolio-focus-title').boundingBox();
+  const back = await page.getByRole('button', { name: /Back to Work/ }).boundingBox();
+  expect(scene && name && poster && band && title && back).toBeTruthy();
+  expect(name!.y + name!.height).toBeLessThanOrEqual(poster!.y);
+  expect(title!.x).toBeGreaterThanOrEqual(band!.x + 5);
+  expect(title!.x + title!.width).toBeLessThanOrEqual(band!.x + band!.width - 5);
+  expect(back!.x).toBeGreaterThanOrEqual(band!.x);
+  expect(back!.x + back!.width).toBeLessThanOrEqual(band!.x + band!.width);
+  expect(back!.y + back!.height).toBeLessThanOrEqual(scene!.y + scene!.height);
 }
 
 function collectBrowserErrors(page: Page) {
@@ -90,9 +125,10 @@ test('featured artwork releases into the Work field and project selection focuse
 
   const sentinelIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
   await sentinelIndex.click();
-  const focusRegion = page.getByRole('region', { name: 'Sentinel' });
+  const focusRegion = page.getByRole('region', { name: 'Sentinel', exact: true });
   await expect(scene).toHaveAttribute('data-state', 'project');
   await expect(focusRegion).toBeFocused();
+  await expect(focusRegion).toBeInViewport({ ratio: 0.5 });
   await expect(page.getByRole('heading', { level: 2, name: 'Sentinel' })).toBeVisible();
   await expect(page.locator('.portfolio__poster--sentinel svg')).toHaveCount(1);
   await expect(page.getByText(/design-only visual study/i)).toHaveCount(0);
@@ -101,6 +137,7 @@ test('featured artwork releases into the Work field and project selection focuse
   await page.keyboard.press('Escape');
   await expect(scene).toHaveAttribute('data-state', 'work');
   await expect(sentinelIndex).toBeFocused();
+  await expect(sentinelIndex).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(scene).toHaveAttribute('data-state', 'identity');
   await expect(aperture).toBeFocused();
@@ -133,12 +170,73 @@ test('homepage controls work with keyboard and touch without dragging', async ({
     await seoIndex.tap();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
     await expect(page.getByRole('heading', { level: 2, name: 'SEO-Sensei' })).toBeVisible();
+    await expect(page.locator('.portfolio__project-introduction .portfolio__project-summary')).toHaveText(homepageProjects.find((project) => project.id === 'seo-sensei')!.summary);
+    await expect(page.locator('.portfolio__project-introduction').getByRole('link', { name: /SEO-Sensei source repository/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/SEO-Sensei');
     await page.getByRole('button', { name: /Back to Work/ }).tap();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
     await expect(seoIndex).toBeFocused();
+    await expect(seoIndex).toBeInViewport();
     await expectNoHorizontalOverflow(page);
     await context.close();
   }
+});
+
+test('keyboard selection opens the matching evidence-backed project introduction and Escape restores the index', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/');
+  await waitForHydration(page);
+  await page.locator('.portfolio__poster--rag-pdf').click();
+
+  const sentinel = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
+  await sentinel.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+  const intro = page.getByRole('region', { name: 'Sentinel project introduction' });
+  await expect(intro.locator('.portfolio__project-summary')).toHaveText(homepageProjects.find((project) => project.id === 'sentinel')!.summary);
+  await expect(intro.locator('.portfolio__project-details li')).toHaveCount(2);
+  await expect(intro.getByRole('link', { name: /Sentinel source repository/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(sentinel).toBeFocused();
+});
+
+test('project data is unique, evidence-backed, and matched to each selected poster', async ({ page }) => {
+  expect(homepageProjects).toHaveLength(3);
+  expect(new Set(homepageProjects.map((project) => project.id)).size).toBe(3);
+  expect(new Set(homepageProjects.map((project) => project.title)).size).toBe(3);
+  expect(new Set(homepageProjects.map((project) => project.sourceUrl)).size).toBe(3);
+  expect(new Set(homepageProjects.map((project) => project.artwork)).size).toBe(3);
+  for (const project of homepageProjects) {
+    expect(project.summary.trim().length).toBeGreaterThan(0);
+    expect(project.details.length).toBeGreaterThanOrEqual(1);
+    expect(project.details.length).toBeLessThanOrEqual(2);
+  }
+
+  const errors = collectBrowserErrors(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await waitForHydration(page);
+  await page.locator('.portfolio__poster--rag-pdf').click();
+  for (const project of homepageProjects) {
+    const trigger = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) });
+    await trigger.click();
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+    await expect(page.getByRole('heading', { level: 2, name: project.title })).toBeVisible();
+    const intro = page.getByRole('region', { name: `${project.title} project introduction` });
+    await expect(intro.locator('.portfolio__project-summary')).toHaveText(project.summary);
+    await expect(intro.locator('.portfolio__project-details li')).toHaveCount(project.details.length);
+    for (let index = 0; index < project.details.length; index += 1) {
+      await expect(intro.locator('.portfolio__project-details li').nth(index)).toHaveText(project.details[index]);
+    }
+    await expect(intro.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
+    await expect(intro.getByRole('link')).toHaveAttribute('target', '_blank');
+    await expect(page.locator(`.portfolio__poster--${project.id}`)).toHaveAttribute('data-current', 'true');
+    await expectProjectIntroductionInFlow(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+    await expect(trigger).toBeFocused();
+  }
+  expect(errors).toEqual([]);
 });
 
 test('homepage remains navigable without JavaScript and retains the launch indexing gate', async ({ browser }) => {
@@ -147,9 +245,13 @@ test('homepage remains navigable without JavaScript and retains the launch index
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
   await expect(page.locator('.portfolio__descriptor')).toBeVisible();
-  await expect(page.locator('.portfolio__static').getByRole('heading', { name: 'RAG-PDF' })).toBeVisible();
-  await expect(page.locator('.portfolio__static').getByRole('heading', { name: 'Sentinel' })).toBeVisible();
-  await expect(page.locator('.portfolio__static').getByRole('heading', { name: 'SEO-Sensei' })).toBeVisible();
+  for (const project of homepageProjects) {
+    const article = page.locator(`#project-${project.id}`);
+    await expect(article.getByRole('heading', { name: project.title })).toBeVisible();
+    await expect(article.locator('.portfolio__project-summary')).toHaveText(project.summary);
+    await expect(article.locator('.portfolio__project-details li')).toHaveCount(project.details.length);
+    await expect(article.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
+  }
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/#about$/);
   await expect(page.getByRole('heading', { name: 'About' })).toBeVisible();
@@ -170,10 +272,14 @@ test('reduced motion removes the release transition while preserving project nav
   await expect(aperture).toHaveCSS('transition-duration', '0s');
   await aperture.click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await page.locator('.portfolio__work-index').getByRole('link', { name: /RAG-PDF/ }).click();
+  await expect(page.getByRole('region', { name: 'RAG-PDF project introduction' })).toBeVisible();
+  await expect(page.locator('.portfolio__poster--rag-pdf')).toHaveCSS('transition-duration', '0s');
+  await expectProjectIntroductionInFlow(page);
   await expectNoHorizontalOverflow(page);
 });
 
-test('captures homepage arrival, Work, focused, and reduced-motion states at each review size', async ({ page }) => {
+test('captures evidence-backed project introductions and responsive lower-page layouts', async ({ page }) => {
   const errors = collectBrowserErrors(page);
   await mkdir(evidenceDirectory, { recursive: true });
   for (const viewport of reviewViewports) {
@@ -181,44 +287,48 @@ test('captures homepage arrival, Work, focused, and reduced-motion states at eac
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/');
     await waitForHydration(page);
-    await page.screenshot({ path: path.join(evidenceDirectory, `homepage-${viewport.label}-arrival.png`) });
-
     await page.locator('.portfolio__poster--rag-pdf').click();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
     await page.waitForTimeout(850);
-    await page.screenshot({ path: path.join(evidenceDirectory, `homepage-${viewport.label}-work.png`) });
+    const captureAllProjects = viewport.width === 1440 || viewport.width === 390;
+    for (const project of homepageProjects) {
+      if (!captureAllProjects && project.id !== 'sentinel') continue;
+      const trigger = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title) });
+      await trigger.click();
+      await expect(page.getByRole('region', { name: `${project.title} project introduction` })).toBeVisible();
+      await page.waitForTimeout(450);
+      await expectFocusedArtworkLayout(page, project.id);
+      await expectProjectIntroductionInFlow(page);
+      await page.screenshot({
+        path: path.join(evidenceDirectory, `project-${project.id}-${viewport.label}-full.png`),
+        fullPage: true,
+      });
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+      await expect(trigger).toBeFocused();
+    }
 
-    const sentinel = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-    await sentinel.click();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-    await page.waitForTimeout(500);
-    const stageBounds = await page.locator('.portfolio__scene').boundingBox();
-    const nameBounds = await page.locator('.portfolio__name').boundingBox();
-    const selectedBounds = await page.locator('.portfolio__poster--sentinel').boundingBox();
-    const bandBounds = await page.locator('.portfolio__focus-band').boundingBox();
-    const titleBounds = await page.locator('#portfolio-focus-title').boundingBox();
-    const backBounds = await page.getByRole('button', { name: /Back to Work/ }).boundingBox();
-    expect(stageBounds && nameBounds && selectedBounds && bandBounds && titleBounds && backBounds).toBeTruthy();
-    expect(nameBounds!.y + nameBounds!.height).toBeLessThanOrEqual(selectedBounds!.y);
-    expect(titleBounds!.x).toBeGreaterThanOrEqual(bandBounds!.x + 5);
-    expect(titleBounds!.x + titleBounds!.width).toBeLessThanOrEqual(bandBounds!.x + bandBounds!.width - 5);
-    expect(backBounds!.x).toBeGreaterThanOrEqual(bandBounds!.x);
-    expect(backBounds!.x + backBounds!.width).toBeLessThanOrEqual(bandBounds!.x + bandBounds!.width);
-    expect(backBounds!.y + backBounds!.height).toBeLessThanOrEqual(stageBounds!.y + stageBounds!.height);
-    await page.screenshot({ path: path.join(evidenceDirectory, `homepage-${viewport.label}-focus.png`) });
+    if (viewport.width === 1440 || viewport.width === 390) {
+      const about = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' });
+      await about.click();
+      await expect(page).toHaveURL(/#about$/);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({ path: path.join(evidenceDirectory, `about-contact-${viewport.label}-full.png`), fullPage: true });
+    }
     await expectNoHorizontalOverflow(page);
   }
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const viewport of reviewViewports) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto('/');
-    await waitForHydration(page);
-    await page.locator('.portfolio__poster--rag-pdf').click();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await page.screenshot({ path: path.join(evidenceDirectory, `homepage-${viewport.label}-work-reduced-motion.png`) });
-    await expectNoHorizontalOverflow(page);
-  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await waitForHydration(page);
+  await page.locator('.portfolio__poster--rag-pdf').click();
+  await page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ }).click();
+  await expect(page.locator('.portfolio__poster--sentinel')).toHaveCSS('transition-duration', '0s');
+  await expect(page.getByRole('region', { name: 'Sentinel project introduction' })).toBeVisible();
+  await expectProjectIntroductionInFlow(page);
+  await page.screenshot({ path: path.join(evidenceDirectory, 'project-sentinel-390x844-reduced-motion-full.png'), fullPage: true });
   expect(errors).toEqual([]);
 });
 

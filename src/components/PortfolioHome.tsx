@@ -6,6 +6,20 @@ type View = 'identity' | 'work' | 'project';
 type Project = (typeof homepageProjects)[number];
 type ProjectId = Project['id'];
 
+function ProjectCopy({ project, summaryId }: { project: Project; summaryId?: string }) {
+  return (
+    <div className="portfolio__project-copy">
+      <p className="portfolio__project-summary" id={summaryId}>{project.summary}</p>
+      <ul className="portfolio__project-details">
+        {project.details.map((detail) => <li key={detail}>{detail}</li>)}
+      </ul>
+      <a className="portfolio__source-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} source repository on GitHub in a new tab`}>
+        View source on GitHub <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  );
+}
+
 export default function PortfolioHome() {
   const [view, setView] = useState<View>('identity');
   const [selectedId, setSelectedId] = useState<ProjectId>('rag-pdf');
@@ -25,9 +39,9 @@ export default function PortfolioHome() {
     const target = restoreFocusRef.current;
     restoreFocusRef.current = null;
     if (view === 'project') {
-      focusRef.current?.focus({ preventScroll: true });
+      focusRef.current?.focus();
     } else if (target) {
-      target.focus({ preventScroll: true });
+      target.focus();
     } else if (view === 'work') {
       firstProjectRef.current?.focus({ preventScroll: true });
     }
@@ -159,9 +173,20 @@ export default function PortfolioHome() {
           )}
 
           <p className="visually-hidden" aria-live="polite">
-            {view === 'work' ? 'Work preview open.' : view === 'project' ? `${selectedProject.title} selected.` : ''}
+            {view === 'work' ? 'Work preview open.' : view === 'project' ? `${selectedProject.title} selected. ${selectedProject.summary}` : ''}
           </p>
         </section>
+
+        {view === 'project' && (
+          <section
+            className="portfolio__project-introduction"
+            role="region"
+            aria-label={`${selectedProject.title} project introduction`}
+            aria-describedby={`portfolio-project-summary-${selectedProject.id}`}
+          >
+            <ProjectCopy project={selectedProject} summaryId={`portfolio-project-summary-${selectedProject.id}`} />
+          </section>
+        )}
 
         <section className="portfolio__work-index" id="work-index" aria-labelledby="work-heading">
           <h2 id="work-heading">Work</h2>
@@ -184,10 +209,11 @@ export default function PortfolioHome() {
           </nav>
         </section>
 
-        <section className="portfolio__static" aria-label="Project titles without JavaScript">
+        <section className="portfolio__static" aria-label="Project introductions">
           {homepageProjects.map((project) => (
             <article key={project.id} id={`project-${project.id}`}>
               <h2>{project.title}</h2>
+              <ProjectCopy project={project} />
             </article>
           ))}
         </section>

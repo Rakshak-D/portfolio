@@ -7,8 +7,47 @@ export const homepageContent = {
   githubUrl: 'https://github.com/Rakshak-D',
 } as const;
 
+export type HomepageProject = {
+  id: ProjectArtworkId;
+  title: string;
+  artwork: ProjectArtworkId;
+  summary: string;
+  details: readonly string[];
+  sourceUrl: string;
+};
+
 export const homepageProjects = [
-  { id: 'rag-pdf', title: 'RAG-PDF', artwork: 'rag-pdf' },
-  { id: 'sentinel', title: 'Sentinel', artwork: 'sentinel' },
-  { id: 'seo-sensei', title: 'SEO-Sensei', artwork: 'seo-sensei' },
-] as const satisfies readonly { id: ProjectArtworkId; title: string; artwork: ProjectArtworkId }[];
+  {
+    id: 'rag-pdf',
+    title: 'RAG-PDF',
+    artwork: 'rag-pdf',
+    summary: 'An experimental notebook pipeline for querying PDF content through text and image retrieval.',
+    details: [
+      'PDF loading extracts page-level text blocks and images with their page and position metadata.',
+      'Retrieval supports semantic, BM25, and hybrid modes, with answer generation through a local Ollama model.',
+    ],
+    sourceUrl: 'https://github.com/Rakshak-D/rag-pdf',
+  },
+  {
+    id: 'sentinel',
+    title: 'Sentinel',
+    artwork: 'sentinel',
+    summary: 'An in-progress local-first Python CLI for manually managed tasks and source-cited evidence from an offline fixture.',
+    details: [
+      'Manual task entries can be created, listed, completed, and reopened in local storage.',
+      'The evidence briefing uses a packaged synthetic GitHub fixture; no live GitHub reader is implemented.',
+    ],
+    sourceUrl: 'https://github.com/Rakshak-D/sentinel',
+  },
+  {
+    id: 'seo-sensei',
+    title: 'SEO-Sensei',
+    artwork: 'seo-sensei',
+    summary: 'A deterministic analyzer for observable technical and content signals in webpage HTML, with optional Gemini recommendations.',
+    details: [
+      'Checks cover metadata, headings, links, images, structured data, and social markup.',
+      'Its score is an engineering heuristic, not a search-ranking prediction or measured traffic result.',
+    ],
+    sourceUrl: 'https://github.com/Rakshak-D/SEO-Sensei',
+  },
+] as const satisfies readonly HomepageProject[];
