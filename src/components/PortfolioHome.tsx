@@ -348,16 +348,51 @@ export default function PortfolioHome() {
         </section>
 
         <section className="portfolio__about" id="about" aria-labelledby="about-heading">
-          <h2 id="about-heading">About</h2>
-          <div>
-            <p>{homepageContent.descriptor}</p>
-            <p>{homepageContent.about}</p>
+          <header className="portfolio__about-intro">
+            <p className="portfolio__section-label">About</p>
+            <h2 id="about-heading">About</h2>
+            <p className="portfolio__about-name">{homepageContent.name}</p>
+            <p className="portfolio__about-descriptor">{homepageContent.descriptor}</p>
+          </header>
+
+          <div className="portfolio__about-body">
+            <section className="portfolio__about-interests" aria-labelledby="about-interests-heading">
+              <p className="portfolio__section-label">Technical interests</p>
+              <h3 id="about-interests-heading">What I keep exploring</h3>
+              <p>{homepageContent.about}</p>
+            </section>
+
+            <section className="portfolio__about-work" aria-labelledby="about-work-heading">
+              <div className="portfolio__about-work-intro">
+                <p className="portfolio__section-label">Engineering work</p>
+                <h3 id="about-work-heading">Three case studies, grounded in repository evidence.</h3>
+              </div>
+              <nav aria-label="Engineering case studies">
+                <ol>
+                  {homepageProjects.map((project) => project.caseStudyUrl && (
+                    <li key={project.id}>
+                      <a href={project.caseStudyUrl} aria-label={`Read the ${project.title} engineering case study`}>
+                        <span>{project.title}</span>
+                        <span className="portfolio__about-link-action">Read case study <span aria-hidden="true">↗</span></span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </section>
           </div>
         </section>
 
         <section className="portfolio__contact" id="contact" aria-labelledby="contact-heading">
-          <h2 id="contact-heading">Contact</h2>
-          <a href={homepageContent.githubUrl} target="_blank" rel="noreferrer">GitHub profile <span aria-hidden="true">↗</span></a>
+          <div className="portfolio__contact-intro">
+            <p className="portfolio__section-label">Contact</p>
+            <h2 id="contact-heading">Contact</h2>
+            <p>For professional contact, open my public GitHub profile.</p>
+          </div>
+          <a className="portfolio__contact-link" href={homepageContent.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="Open Rakshak D’s GitHub profile in a new tab">
+            <span className="portfolio__contact-handle">github.com/<strong>Rakshak-D</strong></span>
+            <span className="portfolio__contact-action">Open GitHub profile <span aria-hidden="true">↗</span></span>
+          </a>
         </section>
       </main>
 
