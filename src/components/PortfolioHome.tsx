@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { homepageContent, homepageProjects } from '../data/homepage';
 import ProjectPosterArtwork from './ProjectPosterArtwork';
 
@@ -6,9 +6,23 @@ type View = 'identity' | 'work' | 'project';
 type Project = (typeof homepageProjects)[number];
 type ProjectId = Project['id'];
 
+type ExplorationGesture = {
+  target: HTMLAnchorElement;
+  scene: HTMLElement;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startOffsetX: number;
+  startOffsetY: number;
+  startRect: DOMRect;
+  moved: boolean;
+  cancelled: boolean;
+};
+
 function ProjectCopy({ project, summaryId }: { project: Project; summaryId?: string }) {
   return (
     <div className="portfolio__project-copy">
+      <p className="portfolio__reading-label">Project notes</p>
       <p className="portfolio__project-summary" id={summaryId}>{project.summary}</p>
       <ul className="portfolio__project-details">
         {project.details.map((detail) => <li key={detail}>{detail}</li>)}
@@ -29,6 +43,9 @@ export default function PortfolioHome() {
   const activeTriggerRef = useRef<HTMLElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const returnStateRef = useRef<View>('work');
+  const explorationRef = useRef<ExplorationGesture | null>(null);
+  const suppressClickRef = useRef(false);
+  const suppressClickTimerRef = useRef<number | null>(null);
   const selectedProject = homepageProjects.find((project) => project.id === selectedId) ?? homepageProjects[0];
 
   useEffect(() => {
@@ -63,6 +80,88 @@ export default function PortfolioHome() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [view]);
+
+  useEffect(() => {
+    if (view === 'work' || !explorationRef.current) return;
+    const gesture = explorationRef.current;
+    gesture.cancelled = true;
+    gesture.target.dataset.exploring = 'false';
+  }, [view]);
+
+  useEffect(() => () => {
+    if (suppressClickTimerRef.current !== null) window.clearTimeout(suppressClickTimerRef.current);
+  }, []);
+
+  const startExploration = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    if (view !== 'work' || event.pointerType !== 'mouse' || event.button !== 0) return;
+    const scene = event.currentTarget.closest<HTMLElement>('.portfolio__scene');
+    if (!scene) return;
+
+    const target = event.currentTarget;
+    const readOffset = (property: string) => Number.parseFloat(target.style.getPropertyValue(property)) || 0;
+    explorationRef.current = {
+      target,
+      scene,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startOffsetX: readOffset('--poster-offset-x'),
+      startOffsetY: readOffset('--poster-offset-y'),
+      startRect: target.getBoundingClientRect(),
+      moved: false,
+      cancelled: false,
+    };
+
+    try {
+      target.setPointerCapture(event.pointerId);
+    } catch {
+      explorationRef.current = null;
+    }
+  };
+
+  const moveExploration = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    const gesture = explorationRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId || gesture.cancelled || view !== 'work') return;
+
+    const pointerDeltaX = event.clientX - gesture.startX;
+    const pointerDeltaY = event.clientY - gesture.startY;
+    if (!gesture.moved && Math.hypot(pointerDeltaX, pointerDeltaY) < 6) return;
+
+    gesture.moved = true;
+    gesture.target.dataset.exploring = 'true';
+    event.preventDefault();
+
+    const sceneBounds = gesture.scene.getBoundingClientRect();
+    const margin = 18;
+    const deltaX = Math.max(
+      sceneBounds.left + margin - gesture.startRect.left,
+      Math.min(pointerDeltaX, sceneBounds.right - margin - gesture.startRect.right),
+    );
+    const deltaY = Math.max(
+      sceneBounds.top + margin - gesture.startRect.top,
+      Math.min(pointerDeltaY, sceneBounds.bottom - margin - gesture.startRect.bottom),
+    );
+    gesture.target.style.setProperty('--poster-offset-x', `${gesture.startOffsetX + deltaX}px`);
+    gesture.target.style.setProperty('--poster-offset-y', `${gesture.startOffsetY + deltaY}px`);
+  };
+
+  const finishExploration = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    const gesture = explorationRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    explorationRef.current = null;
+    gesture.target.dataset.exploring = 'false';
+    if (gesture.moved || gesture.cancelled) {
+      suppressClickRef.current = true;
+      if (suppressClickTimerRef.current !== null) window.clearTimeout(suppressClickTimerRef.current);
+      suppressClickTimerRef.current = window.setTimeout(() => {
+        suppressClickRef.current = false;
+        suppressClickTimerRef.current = null;
+      }, 0);
+    }
+    if (gesture.target.hasPointerCapture(event.pointerId)) {
+      gesture.target.releasePointerCapture(event.pointerId);
+    }
+  };
 
   const enterWork = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -142,7 +241,23 @@ export default function PortfolioHome() {
                   aria-disabled={view === 'project' && isCurrent ? 'true' : undefined}
                   tabIndex={tabIndex}
                   data-current={isCurrent}
+                  draggable={false}
+                  onPointerDown={startExploration}
+                  onPointerMove={moveExploration}
+                  onPointerUp={finishExploration}
+                  onPointerCancel={finishExploration}
+                  onLostPointerCapture={finishExploration}
+                  onDragStart={(event) => event.preventDefault()}
                   onClick={(event) => {
+                    if (suppressClickRef.current) {
+                      event.preventDefault();
+                      suppressClickRef.current = false;
+                      if (suppressClickTimerRef.current !== null) {
+                        window.clearTimeout(suppressClickTimerRef.current);
+                        suppressClickTimerRef.current = null;
+                      }
+                      return;
+                    }
                     if (view === 'identity' && isAperture) enterWork(event);
                     else if (view !== 'project') selectProject(event, project);
                     else event.preventDefault();
@@ -160,7 +275,10 @@ export default function PortfolioHome() {
           </div>
 
           {view === 'work' && (
-            <button className="portfolio__return-identity" type="button" onClick={returnToIdentity}>← Identity</button>
+            <>
+              <p className="portfolio__explore-hint">Move a poster to uncover the layers.</p>
+              <button className="portfolio__return-identity" type="button" onClick={returnToIdentity}>← Identity</button>
+            </>
           )}
 
           {view === 'project' && (

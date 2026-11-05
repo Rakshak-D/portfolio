@@ -1,9 +1,10 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { homepageProjects } from '../src/data/homepage';
 
 const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm4a');
+const m4bEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm4b');
 const reviewViewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '768x1024', width: 768, height: 1024 },
@@ -200,6 +201,184 @@ test('keyboard selection opens the matching evidence-backed project introduction
   await expect(sentinel).toBeFocused();
 });
 
+test('desktop poster exploration is bounded, suppresses drag clicks, and preserves field context', async ({ browser }) => {
+  test.setTimeout(60_000);
+  await mkdir(m4bEvidenceDirectory, { recursive: true });
+  const videoDirectory = path.join(m4bEvidenceDirectory, '.recording-temp');
+  await mkdir(videoDirectory, { recursive: true });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    recordVideo: { dir: videoDirectory, size: { width: 1440, height: 900 } },
+  });
+  const page = await context.newPage();
+  const video = page.video();
+  const errors = collectBrowserErrors(page);
+  await page.goto('http://127.0.0.1:4321/');
+  await waitForHydration(page);
+  await page.locator('.portfolio__poster--rag-pdf').click();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await page.waitForTimeout(850);
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-initial-1440x900.png') });
+
+  const sentinelPoster = page.locator('.portfolio__poster--sentinel');
+  await sentinelPoster.hover();
+  await expect.poll(() => sentinelPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-hover-1440x900.png') });
+
+  const seoPoster = page.locator('.portfolio__poster--seo-sensei');
+  const posterStart = await seoPoster.boundingBox();
+  const sceneStart = await page.locator('.portfolio__scene').boundingBox();
+  expect(posterStart && sceneStart).toBeTruthy();
+  const pointerX = posterStart!.x + posterStart!.width / 2;
+  const pointerY = posterStart!.y + posterStart!.height / 2;
+  await page.mouse.move(pointerX, pointerY);
+  await page.mouse.down();
+  await page.mouse.move(pointerX + 34, pointerY + 12, { steps: 3 });
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'exploration-frame-01.png') });
+  await page.mouse.move(pointerX + 96, pointerY + 26, { steps: 5 });
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'exploration-frame-02.png') });
+  await page.mouse.up();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  const movedPoster = await seoPoster.boundingBox();
+  const movedScene = await page.locator('.portfolio__scene').boundingBox();
+  expect(movedPoster && movedScene).toBeTruthy();
+  expect(movedPoster!.x - posterStart!.x).toBeGreaterThan(55);
+  expect(movedPoster!.x).toBeGreaterThanOrEqual(movedScene!.x + 10);
+  expect(movedPoster!.x + movedPoster!.width).toBeLessThanOrEqual(movedScene!.x + movedScene!.width - 10);
+  expect(movedPoster!.y).toBeGreaterThanOrEqual(movedScene!.y + 10);
+  expect(movedPoster!.y + movedPoster!.height).toBeLessThanOrEqual(movedScene!.y + movedScene!.height - 10);
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-explored-1440x900.png') });
+  const preservedOffset = await seoPoster.evaluate((element) => [
+    (element as HTMLElement).style.getPropertyValue('--poster-offset-x'),
+    (element as HTMLElement).style.getPropertyValue('--poster-offset-y'),
+  ]);
+
+  await seoPoster.click();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+  await expect(page.locator('.portfolio__poster--seo-sensei')).toHaveAttribute('data-current', 'true');
+  await page.waitForTimeout(850);
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'project-seo-sensei-1440x900.png') });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(seoPoster).toBeFocused();
+  await expect.poll(() => seoPoster.evaluate((element) => getComputedStyle(element).translate)).toContain('px');
+  expect(await seoPoster.evaluate((element) => [
+    (element as HTMLElement).style.getPropertyValue('--poster-offset-x'),
+    (element as HTMLElement).style.getPropertyValue('--poster-offset-y'),
+  ])).toEqual(preservedOffset);
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-return-context-1440x900.png') });
+
+  const sentinelIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
+  await sentinelIndex.click();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(sentinelIndex).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+  await expect(page.locator('.portfolio__poster--rag-pdf')).toBeFocused();
+
+  await page.locator('.portfolio__poster--rag-pdf').click();
+  await seoPoster.focus();
+  await expect.poll(() => seoPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+  await expect(page.locator('.portfolio__poster--seo-sensei')).toHaveAttribute('data-current', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(seoPoster).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+  const aperture = page.locator('.portfolio__poster--rag-pdf');
+  await aperture.click();
+  await sentinelPoster.focus();
+  await expect.poll(() => sentinelPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(sentinelPoster).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+  await aperture.click();
+  const sentinelBounds = await sentinelPoster.boundingBox();
+  expect(sentinelBounds).toBeTruthy();
+  const interruptedX = sentinelBounds!.x + sentinelBounds!.width / 2;
+  const interruptedY = sentinelBounds!.y + sentinelBounds!.height / 2;
+  await page.mouse.move(interruptedX, interruptedY);
+  await page.mouse.down();
+  await page.mouse.move(interruptedX + 24, interruptedY + 8, { steps: 2 });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+  await page.mouse.up();
+  await page.waitForTimeout(50);
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+  await expect(aperture).toBeFocused();
+  expect(errors).toEqual([]);
+
+  await context.close();
+  if (video) {
+    const recordingPath = path.join(m4bEvidenceDirectory, 'work-exploration-walkthrough.webm');
+    const generatedVideoPath = await video.path();
+    await video.saveAs(recordingPath);
+    await rm(generatedVideoPath, { force: true });
+  }
+  await rm(videoDirectory, { recursive: true, force: true });
+});
+
+test('focused project notes remain discoverable on mobile, tablet, and with reduced motion', async ({ page }) => {
+  test.setTimeout(60_000);
+  await mkdir(m4bEvidenceDirectory, { recursive: true });
+  for (const width of [390, 320]) {
+    for (const project of homepageProjects) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      await waitForHydration(page);
+      await page.locator('.portfolio__poster--rag-pdf').click();
+      await page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title) }).click();
+      await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+      const summary = page.locator('.portfolio__project-introduction .portfolio__project-summary');
+      await expect(summary).toBeInViewport({ ratio: 0.85 });
+      await expect(page.locator('.portfolio__project-introduction .portfolio__reading-label')).toBeVisible();
+      await expect(page.getByRole('button', { name: /Back to Work/ })).toBeVisible();
+      const sceneHeight = await page.locator('.portfolio__scene').evaluate((element) => element.getBoundingClientRect().height);
+      expect(sceneHeight).toBeLessThanOrEqual(470);
+      await expectProjectIntroductionInFlow(page);
+      if (project.id === 'rag-pdf') {
+        await page.screenshot({ path: path.join(m4bEvidenceDirectory, `focused-rag-pdf-${width}x844.png`) });
+      }
+      await expectNoHorizontalOverflow(page);
+    }
+  }
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/');
+  await waitForHydration(page);
+  await page.locator('.portfolio__poster--rag-pdf').click();
+  await page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ }).click();
+  await expect(page.getByRole('region', { name: 'Sentinel project introduction' })).toBeVisible();
+  await expectFocusedArtworkLayout(page, 'sentinel');
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'focused-sentinel-768x1024.png') });
+  await expectNoHorizontalOverflow(page);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await waitForHydration(page);
+  await page.locator('.portfolio__poster--rag-pdf').click();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(page.locator('.portfolio__poster--sentinel')).toHaveCSS('transition-duration', '0s');
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-390x844-reduced-motion.png') });
+  await page.locator('.portfolio__work-index').getByRole('link', { name: /SEO-Sensei/ }).click();
+  await expect(page.locator('.portfolio__poster--seo-sensei')).toHaveCSS('transition-duration', '0s');
+  await expect(page.locator('.portfolio__project-introduction .portfolio__project-summary')).toBeInViewport({ ratio: 0.85 });
+  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'focused-seo-sensei-390x844-reduced-motion.png') });
+  await expectNoHorizontalOverflow(page);
+});
+
 test('project data is unique, evidence-backed, and matched to each selected poster', async ({ page }) => {
   expect(homepageProjects).toHaveLength(3);
   expect(new Set(homepageProjects.map((project) => project.id)).size).toBe(3);
@@ -282,6 +461,7 @@ test('reduced motion removes the release transition while preserving project nav
 });
 
 test('captures evidence-backed project introductions and responsive lower-page layouts', async ({ page }) => {
+  test.setTimeout(60_000);
   const errors = collectBrowserErrors(page);
   await mkdir(evidenceDirectory, { recursive: true });
   for (const viewport of reviewViewports) {
