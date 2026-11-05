@@ -1,0 +1,243 @@
+---
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import ProjectPosterArtwork from '../../components/ProjectPosterArtwork';
+import { homepageProjects } from '../../data/homepage';
+import '../../styles/seo-sensei.css';
+
+const project = homepageProjects.find((candidate) => candidate.id === 'seo-sensei');
+if (!project) throw new Error('SEO-Sensei content is missing from the project index.');
+
+const sourceBase = 'https://github.com/Rakshak-D/SEO-Sensei';
+const sourceCommit = 'eefd2393cb3447d15e4068159b5c1bdd6dd1605c';
+const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
+const sourceTree = `${sourceBase}/tree/${sourceCommit}`;
+const description = 'A source-grounded engineering case study of SEO-Sensei: bounded HTML fetching, deterministic page-signal analysis, weighted scoring, and optional Gemini recommendations.';
+
+const weights = [
+  ['Technical / indexability', 30],
+  ['Metadata', 20],
+  ['Headings / content', 15],
+  ['Links', 10],
+  ['Images', 10],
+  ['Structured data', 5],
+  ['Social metadata', 5],
+  ['HTML signals', 5],
+] as const;
+---
+
+<PortfolioLayout title="SEO-Sensei — Rakshak D" description={description}>
+  <div class="seo-study">
+    <a class="seo-study__skip" href="#main">Skip to case study</a>
+
+    <header class="portfolio__header seo-study__header">
+      <a class="portfolio__mark" href="/" aria-label="Rakshak D home">RD</a>
+      <nav class="portfolio__navigation" aria-label="Case study navigation">
+        <a href="/#work-index">Work</a>
+        <a href="#system">System</a>
+        <a href="#limits">Limits</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="seo-study__hero" aria-labelledby="seo-study-title">
+        <p class="seo-study__eyebrow">Engineering case study <span>SEO-Sensei</span></p>
+        <div class="seo-study__hero-copy">
+          <h1 id="seo-study-title"><span>SEO–</span><em>Sensei</em></h1>
+          <p class="seo-study__lead">
+            A URL enters a constrained fetch boundary. The returned HTML and fetch metadata feed a deterministic analysis;
+            optional Gemini recommendations remain separate from its score.
+          </p>
+          <div class="seo-study__hero-links">
+            <a href="#system">Follow the request <span aria-hidden="true">↓</span></a>
+            <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <figure class="seo-study__artwork" aria-labelledby="seo-study-artwork-caption">
+          <div class="seo-study__artwork-frame">
+            <ProjectPosterArtwork artwork={project.artwork} />
+          </div>
+          <figcaption id="seo-study-artwork-caption">Title-inspired poster artwork: a lilac SEO field with mint and coral bands, not an application screenshot.</figcaption>
+        </figure>
+
+        <p class="seo-study__hero-foot">Observable HTML <span aria-hidden="true">→</span> checks <span aria-hidden="true">→</span> typed analysis</p>
+      </section>
+
+      <section class="seo-study__section seo-study__system" id="system" aria-labelledby="system-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">Request path</p>
+          <h2 id="system-title">From URL to an inspectable result.</h2>
+          <p>
+            The analysis endpoint delegates fetching to one bounded transport, then passes the response into a pure HTML
+            analysis function. A typed response carries the resulting checks and page observations back to the caller.
+          </p>
+        </div>
+
+        <figure class="seo-study__flow" aria-labelledby="flow-caption">
+          <ol class="seo-study__flow-steps">
+            <li>
+              <span class="seo-study__step-number">01</span>
+              <h3>Request</h3>
+              <p><code>URLAnalysisRequest</code> carries an <code>HttpUrl</code> (maximum length 2,048) and <code>include_ai_recommendations</code>, which defaults to false. <code>POST /analyse-url</code> requires bearer authentication and a request limit.</p>
+              <a href={`${sourceAt}/backend/app/main.py`} target="_blank" rel="noopener noreferrer">Route and request handling ↗</a>
+            </li>
+            <li>
+              <span class="seo-study__step-number">02</span>
+              <h3>Safe fetch</h3>
+              <p><code>SafeFetcher</code> validates the destination, follows a bounded same-host redirect chain, and returns HTML plus fetch metadata.</p>
+              <a href={`${sourceAt}/backend/app/security/fetcher.py`} target="_blank" rel="noopener noreferrer">Fetcher implementation ↗</a>
+            </li>
+            <li>
+              <span class="seo-study__step-number">03</span>
+              <h3>Parse and score</h3>
+              <p>The crawler passes that document to <code>analyze_html</code>, which parses observable signals and calculates weighted checks without network or AI calls.</p>
+              <a href={`${sourceAt}/backend/seo_crawler.py`} target="_blank" rel="noopener noreferrer">Crawler orchestration ↗</a>
+              <a href={`${sourceAt}/backend/app/seo/engine.py`} target="_blank" rel="noopener noreferrer">HTML engine and score ↗</a>
+            </li>
+            <li>
+              <span class="seo-study__step-number">04</span>
+              <h3>Typed result</h3>
+              <p><code>URLAnalysisResponse</code> extends the analysis with fetch metadata, a bounded score and category list, checks, page metadata, headings, image/link statistics, structured-data, hreflang, social, and lexical signals. Optional recommendations can be null.</p>
+              <a href={`${sourceAt}/backend/app/seo/models.py`} target="_blank" rel="noopener noreferrer">Analysis models ↗</a>
+              <a href={`${sourceAt}/backend/app/schemas/responses.py`} target="_blank" rel="noopener noreferrer">Public response schema ↗</a>
+            </li>
+          </ol>
+
+          <div class="seo-study__optional-branch">
+            <span class="seo-study__branch-mark" aria-hidden="true">↳</span>
+            <div>
+              <p class="seo-study__kicker">Optional branch after analysis</p>
+              <h3>Gemini can suggest. It cannot rescore.</h3>
+              <p>When requested and configured, the recommendation service receives bounded analysis context and validates structured output. The deterministic score remains unchanged.</p>
+              <a href={`${sourceAt}/backend/app/ai/gemini.py`} target="_blank" rel="noopener noreferrer">Recommendation boundary ↗</a>
+              <a href={`${sourceAt}/tests/test_gemini_service.py`} target="_blank" rel="noopener noreferrer">Score-preservation test ↗</a>
+            </div>
+          </div>
+
+          <div class="seo-study__client-edge">
+            <span class="seo-study__branch-mark" aria-hidden="true">↳</span>
+            <div>
+              <p class="seo-study__kicker">Presentation boundary</p>
+              <h3>Clients consume the API contract.</h3>
+              <p>The Streamlit dashboard uses a typed API client. The Manifest V3 popup sends the active tab URL to the API and renders returned score, findings, page/fetch details, and optional recommendations; the browser client does not fetch the analyzed page itself.</p>
+              <a href={`${sourceAt}/backend/app/client/api_client.py`} target="_blank" rel="noopener noreferrer">Dashboard API client ↗</a>
+              <a href={`${sourceAt}/frontend/api-client.js`} target="_blank" rel="noopener noreferrer">Extension request client ↗</a>
+              <a href={`${sourceAt}/frontend/popup.js`} target="_blank" rel="noopener noreferrer">Extension result rendering ↗</a>
+              <a href={`${sourceAt}/tests/test_dashboard_api_client.py`} target="_blank" rel="noopener noreferrer">Dashboard client tests ↗</a>
+              <a href={`${sourceAt}/tests/test_extension_static.py`} target="_blank" rel="noopener noreferrer">Extension boundary tests ↗</a>
+            </div>
+          </div>
+          <figcaption id="flow-caption">Source-derived map of the current URL-analysis path. The optional Gemini branch is isolated from deterministic scoring.</figcaption>
+        </figure>
+      </section>
+
+      <section class="seo-study__section seo-study__signals" aria-labelledby="signals-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">Scoring model · version 1.0</p>
+          <h2 id="signals-title">A score with its boundaries visible.</h2>
+          <p>
+            Each category normalizes its earned points against its applicable checks, then contributes its assigned share.
+            Categories with no applicable checks receive their full weight. The final value is rounded and bounded from 0 to 100.
+          </p>
+        </div>
+
+        <div class="seo-study__weight-table-wrap">
+          <table class="seo-study__weight-table">
+            <caption>Category weights in the implemented model; these are not measured results.</caption>
+            <thead>
+              <tr><th scope="col">Signal group</th><th scope="col">Share</th><th scope="col">Weight</th></tr>
+            </thead>
+            <tbody>
+              {weights.map(([label, weight]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <td><span class="seo-study__weight-bar" aria-hidden="true"><span style={`width:${weight}%`}></span></span></td>
+                  <td>{weight}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="seo-study__score-note">This weighting is an engineering heuristic, not a search-ranking prediction. It does not measure traffic, backlinks, authority, Core Web Vitals, page speed or content quality.</p>
+          <a class="seo-study__reference" href={`${sourceAt}/backend/app/seo/engine.py`} target="_blank" rel="noopener noreferrer">Inspect the weighting and normalization code ↗</a>
+          <a class="seo-study__reference" href={`${sourceAt}/docs/seo-scoring.md`} target="_blank" rel="noopener noreferrer">Read scoring semantics and excluded signals ↗</a>
+        </div>
+      </section>
+
+      <section class="seo-study__section seo-study__fetch" aria-labelledby="fetch-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">Network boundary</p>
+          <h2 id="fetch-title">The fetcher is narrow on purpose.</h2>
+          <p>
+            The endpoint fetches a page to analyze its HTML; it is not a general-purpose browser or proxy. Destination policy is checked before connections and again when redirects are followed.
+          </p>
+        </div>
+
+        <ul class="seo-study__constraints">
+          <li><h3>Only web URLs</h3><p>HTTP and HTTPS are accepted; credentials and unsupported schemes are rejected.</p></li>
+          <li><h3>Public destinations</h3><p>Resolved addresses are checked for unsafe ranges, and the chosen validated address is pinned for the connection.</p></li>
+          <li><h3>Bounded redirects</h3><p>Redirects are handled manually, revalidated, and limited to the same host. The default maximum is three.</p></li>
+          <li><h3>Bounded response</h3><p>Only HTML and XHTML are processed. The default body ceiling is 2 MB, with a 10-second request deadline.</p></li>
+        </ul>
+
+        <p class="seo-study__caveat">The pinned transport is a process-local mitigation that depends on the configured HTTPX/httpcore path and operating-system routing. It is not a guarantee against a compromised host or network middlebox.</p>
+        <div class="seo-study__source-row">
+          <a href={`${sourceAt}/backend/app/security/url_policy.py`} target="_blank" rel="noopener noreferrer">URL validation and DNS policy ↗</a>
+          <a href={`${sourceAt}/backend/app/security/fetcher.py`} target="_blank" rel="noopener noreferrer">Pinned transport and response limits ↗</a>
+          <a href={`${sourceAt}/backend/app/config.py`} target="_blank" rel="noopener noreferrer">Configurable limits and defaults ↗</a>
+        </div>
+      </section>
+
+      <section class="seo-study__section seo-study__verification" aria-labelledby="verification-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">Verification</p>
+          <h2 id="verification-title">Tests make the boundaries concrete.</h2>
+          <p>
+            The repository's fixtures and tests cover repeatable parsing, known signal conditions, destination policy, transport limits, and the optional-provider boundary.
+          </p>
+        </div>
+
+        <div class="seo-study__verification-grid">
+          <div>
+            <h3>Parser examples</h3>
+            <p>Tests compare repeated analysis results, exercise title and description thresholds, inspect heading structure and links, and cover structured-data, robots, image-alt, and score-bound cases.</p>
+            <a href={`${sourceAt}/tests/test_seo_engine.py`} target="_blank" rel="noopener noreferrer">Engine tests ↗</a>
+            <a href={`${sourceTree}/tests/fixtures`} target="_blank" rel="noopener noreferrer">HTML fixtures ↗</a>
+          </div>
+          <pre aria-label="Excerpt from the basic HTML test fixture"><code>&lt;title&gt;Basic SEO fixture&lt;/title&gt;
+&lt;meta name="description" content="A small deterministic SEO test fixture."&gt;
+&lt;link rel="canonical" href="https://example.test/basic"&gt;
+&lt;h1&gt;Basic fixture&lt;/h1&gt;</code></pre>
+          <div>
+            <h3>Boundary tests</h3>
+            <p>Fetcher tests exercise unsafe and mixed DNS answers, unsupported content types, streamed-size limits, safe redirects, and rejected redirect destinations. Gemini tests use a fake client to validate structured responses and unchanged scores.</p>
+            <a href={`${sourceAt}/tests/test_safe_fetcher.py`} target="_blank" rel="noopener noreferrer">Fetcher tests ↗</a>
+            <a href={`${sourceAt}/tests/test_gemini_service.py`} target="_blank" rel="noopener noreferrer">Gemini boundary tests ↗</a>
+          </div>
+        </div>
+        <p class="seo-study__verification-note">The focused source test run at the examined commit passed 93 tests across these areas. Gemini behavior was mocked; no live provider quality or external deployment was tested.</p>
+      </section>
+
+      <section class="seo-study__section seo-study__limits" id="limits" aria-labelledby="limits-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">Limits and scope</p>
+          <h2 id="limits-title">HTML signals are not search outcomes.</h2>
+          <p>
+            SEO-Sensei reports observable conditions in one fetched document. It does not know whether a search engine will crawl, index, rank, or send visitors to that page.
+          </p>
+        </div>
+        <div class="seo-study__limits-copy">
+          <p>The score does not evaluate backlinks, domain authority, query intent, topic coverage, real user experience, Core Web Vitals, or rich-result eligibility. Thresholds such as title length and visible word counts are heuristic prompts, not quality judgments.</p>
+          <p>Deployment, user adoption, measured SEO outcomes, publication history, and the scope of individual contributions are not established by the reviewed code and tests. This case study therefore describes repository behavior without claiming those outcomes or assigning unverified authorship.</p>
+          <a href={`${sourceAt}/docs/seo-scoring.md`} target="_blank" rel="noopener noreferrer">Full scoring limits ↗</a>
+          <a href={`${sourceAt}/docs/security.md`} target="_blank" rel="noopener noreferrer">Fetch-security assumptions ↗</a>
+        </div>
+      </section>
+
+      <section class="seo-study__closing" aria-label="Return to Work">
+        <p>SEO-Sensei</p>
+        <a href="/#work-index">Return to Work <span aria-hidden="true">↗</span></a>
+        <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source repository <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+  </div>
+</PortfolioLayout>

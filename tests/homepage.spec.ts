@@ -409,7 +409,12 @@ test('project data is unique, evidence-backed, and matched to each selected post
         await expect(intro.locator('.portfolio__project-details li').nth(index)).toHaveText(project.details[index]);
       }
       await expect(intro.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
-      await expect(intro.getByRole('link')).toHaveAttribute('target', '_blank');
+      await expect(intro.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('target', '_blank');
+      if (project.id === 'seo-sensei') {
+        await expect(intro.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/seo-sensei');
+      } else {
+        await expect(intro.getByRole('link', { name: /View case study/ })).toHaveCount(0);
+      }
       await expect(page.locator(`.portfolio__poster--${project.id}`)).toHaveAttribute('data-current', 'true');
       await expectProjectIntroductionInFlow(page);
       await page.keyboard.press('Escape');
@@ -432,6 +437,9 @@ test('homepage remains navigable without JavaScript and retains the launch index
     await expect(article.locator('.portfolio__project-summary')).toHaveText(project.summary);
     await expect(article.locator('.portfolio__project-details li')).toHaveCount(project.details.length);
     await expect(article.getByRole('link', { name: new RegExp(`${project.title} source repository`) })).toHaveAttribute('href', project.sourceUrl);
+    if (project.caseStudyUrl) {
+      await expect(article.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', project.caseStudyUrl);
+    }
   }
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/#about$/);

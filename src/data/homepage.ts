@@ -14,9 +14,10 @@ export type HomepageProject = {
   summary: string;
   details: readonly string[];
   sourceUrl: string;
+  caseStudyUrl?: string;
 };
 
-export const homepageProjects = [
+export const homepageProjects: readonly HomepageProject[] = [
   {
     id: 'rag-pdf',
     title: 'RAG-PDF',
@@ -49,5 +50,6 @@ export const homepageProjects = [
       'Its score is an engineering heuristic, not a search-ranking prediction or measured traffic result.',
     ],
     sourceUrl: 'https://github.com/Rakshak-D/SEO-Sensei',
+    caseStudyUrl: '/work/seo-sensei',
   },
-] as const satisfies readonly HomepageProject[];
+];

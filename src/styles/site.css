@@ -495,6 +495,28 @@ body:has(.portfolio-home) {
 
 .portfolio__source-link:hover { color: #7f3430; }
 
+.portfolio__project-actions {
+  display: flex;
+  grid-column: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.25rem;
+}
+
+.portfolio__case-study-link {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: .45rem;
+  color: var(--site-ink);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration-color: var(--site-coral);
+  text-underline-offset: .28em;
+}
+
+.portfolio__case-study-link:hover { color: #7f3430; }
+
 @keyframes portfolio-band-enter {
   from { opacity: 0; transform: translateX(1rem); }
   to { opacity: 1; transform: translateX(0); }

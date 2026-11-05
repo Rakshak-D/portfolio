@@ -27,9 +27,16 @@ function ProjectCopy({ project, summaryId }: { project: Project; summaryId?: str
       <ul className="portfolio__project-details">
         {project.details.map((detail) => <li key={detail}>{detail}</li>)}
       </ul>
-      <a className="portfolio__source-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} source repository on GitHub in a new tab`}>
-        View source on GitHub <span aria-hidden="true">↗</span>
-      </a>
+      <div className="portfolio__project-actions">
+        {project.caseStudyUrl && (
+          <a className="portfolio__case-study-link" href={project.caseStudyUrl}>
+            View case study <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        <a className="portfolio__source-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} source repository on GitHub in a new tab`}>
+          View source on GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   );
 }
@@ -50,6 +57,10 @@ export default function PortfolioHome() {
 
   useEffect(() => {
     document.documentElement.dataset.portfolioHydrated = 'true';
+  }, []);
+
+  useEffect(() => {
+    if (window.location.hash === '#work' || window.location.hash === '#work-index') setView('work');
   }, []);
 
   useEffect(() => {
