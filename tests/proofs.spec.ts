@@ -4,11 +4,17 @@ import { expect, test, type Page } from '@playwright/test';
 
 const evidenceDirectory = path.join(process.cwd(), 'test-results', 'existing-proof-visual-checks');
 const bridgeEvidenceDirectory = path.join(process.cwd(), 'test-results', 'm1c-visual-checks');
-const unifiedEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm2b');
+const unifiedEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm2c');
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '390x844', width: 390, height: 844 },
   { label: '768x1024', width: 768, height: 1024 },
+] as const;
+const unifiedViewports = [
+  { label: '1440x900', width: 1440, height: 900 },
+  { label: '768x1024', width: 768, height: 1024 },
+  { label: '390x844', width: 390, height: 844 },
+  { label: '320x844', width: 320, height: 844 },
 ] as const;
 
 async function expectNoHorizontalOverflow(page: Page) {
@@ -417,32 +423,43 @@ test('captures browser frames during the Bridge identity-to-field transition', a
 
 test('Unified art direction keeps identity, index, and fonts available at each review size', async ({ page }) => {
   const exceptions = collectConsoleExceptions(page);
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-  for (const viewport of viewports) {
+  for (const viewport of unifiedViewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     const response = await page.goto('/lab/unified');
     expect(response?.ok()).toBeTruthy();
     await waitForHydration(page, 'unified');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
     await expect(page.getByRole('heading', { name: 'Rakshak D' })).toBeVisible();
     await expect(page.getByText('Final-year B.E. AI/ML student')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Project index' })).toBeVisible();
     for (const title of ['RAG-PDF', 'Sentinel', 'SEO-Sensei']) {
       await expect(page.locator('.unified__index').getByRole('link', { name: new RegExp(title) })).toBeVisible();
     }
-    if (viewport.width === 390) {
-      const word = await page.locator('.unified__name-word').boundingBox();
-      const initial = await page.locator('.unified__name-initial').boundingBox();
-      const aperture = await page.locator('.unified__poster--rag-pdf').boundingBox();
-      const stage = await page.locator('.unified__stage').boundingBox();
-      const descriptor = await page.locator('.unified__descriptor').boundingBox();
-      expect(word && initial && aperture && stage && descriptor).toBeTruthy();
-      expect(initial!.x).toBeGreaterThanOrEqual(word!.x + word!.width + 4);
-      expect(Math.abs(initial!.x - aperture!.x)).toBeLessThanOrEqual(2);
-      expect(Math.abs(initial!.y - aperture!.y)).toBeLessThanOrEqual(2);
-      expect(aperture!.x + aperture!.width).toBeLessThanOrEqual(stage!.x + stage!.width);
-      expect(descriptor!.y).toBeGreaterThan(stage!.y + stage!.height * .5);
-      expect(descriptor!.y + descriptor!.height).toBeLessThanOrEqual(stage!.y + stage!.height - 70);
-      await expect(page.locator('.unified__aperture-cue')).toHaveText('Explore ↗');
+    const nameWord = await page.locator('.unified__name-word').boundingBox();
+    const initial = page.locator('.unified__name-initial');
+    const initialBounds = await initial.boundingBox();
+    const aperture = page.locator('.unified__poster--rag-pdf');
+    const apertureBounds = await aperture.boundingBox();
+    const stage = await page.locator('.unified__stage').boundingBox();
+    const descriptor = await page.locator('.unified__descriptor').boundingBox();
+    expect(nameWord && initialBounds && apertureBounds && stage && descriptor).toBeTruthy();
+    expect(initialBounds!.x).toBeGreaterThan(nameWord!.x + nameWord!.width);
+    expect(await initial.evaluate((element) => getComputedStyle(element).color)).toBe('rgb(255, 112, 103)');
+    expect(initialBounds!.width).toBeGreaterThanOrEqual(viewport.width <= 390 ? 28 : 52);
+    expect(apertureBounds!.width).toBeGreaterThanOrEqual(viewport.width <= 390 ? 110 : viewport.width < 900 ? 185 : 170);
+    expect(apertureBounds!.height).toBeGreaterThanOrEqual(viewport.width <= 390 ? 145 : 200);
+    const letterAndArtOverlap = initialBounds!.x < apertureBounds!.x + apertureBounds!.width
+      && initialBounds!.x + initialBounds!.width > apertureBounds!.x
+      && initialBounds!.y < apertureBounds!.y + apertureBounds!.height
+      && initialBounds!.y + initialBounds!.height > apertureBounds!.y;
+    expect(letterAndArtOverlap).toBe(false);
+    expect(apertureBounds!.x + apertureBounds!.width).toBeLessThanOrEqual(stage!.x + stage!.width);
+    expect(descriptor!.y + descriptor!.height).toBeLessThanOrEqual(stage!.y + stage!.height);
+    await expect(aperture).toBeVisible();
+    await expect(page.locator('.unified__aperture-cue')).toHaveText('Explore ↗');
+    if (viewport.width === 320) {
+      const seoLabel = page.locator('.unified__index').getByRole('link', { name: /SEO-Sensei/ }).locator('span').nth(1);
+      expect((await seoLabel.boundingBox())?.height).toBeLessThanOrEqual(24);
     }
     await expectNoHorizontalOverflow(page);
   }
@@ -542,25 +559,27 @@ test('Unified aperture and project selection work from the keyboard with a visib
 });
 
 test('Unified touch users can choose projects without dragging', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  const page = await context.newPage();
-  await page.goto('/lab/unified');
-  await waitForHydration(page, 'unified');
-  await expectNoHorizontalOverflow(page);
-  const aperture = page.locator('.unified__poster--rag-pdf');
-  expect((await aperture.boundingBox())?.width).toBeGreaterThanOrEqual(48);
-  await aperture.tap();
-  await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
-  const indexLink = page.locator('.unified__index').getByRole('link', { name: /SEO-Sensei/ });
-  expect((await indexLink.boundingBox())?.height).toBeGreaterThanOrEqual(48);
-  await indexLink.tap();
-  await expect(page.getByRole('region', { name: 'SEO-Sensei', exact: true })).toBeFocused();
-  await expectNoHorizontalOverflow(page);
-  await page.keyboard.press('Escape');
-  await expect(indexLink).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(aperture).toBeFocused();
-  await context.close();
+  for (const width of [390, 320]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto('/lab/unified');
+    await waitForHydration(page, 'unified');
+    await expectNoHorizontalOverflow(page);
+    const aperture = page.locator('.unified__poster--rag-pdf');
+    expect((await aperture.boundingBox())?.width).toBeGreaterThanOrEqual(110);
+    await aperture.tap();
+    await expect(page.locator('.unified__stage')).toHaveAttribute('data-state', 'field');
+    const indexLink = page.locator('.unified__index').getByRole('link', { name: /SEO-Sensei/ });
+    expect((await indexLink.boundingBox())?.height).toBeGreaterThanOrEqual(48);
+    await indexLink.tap();
+    await expect(page.getByRole('region', { name: 'SEO-Sensei', exact: true })).toBeFocused();
+    await expectNoHorizontalOverflow(page);
+    await page.keyboard.press('Escape');
+    await expect(indexLink).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(aperture).toBeFocused();
+    await context.close();
+  }
 });
 
 test('Unified index and title-only fallback work without JavaScript', async ({ browser }) => {
@@ -580,7 +599,7 @@ test('Unified screenshots cover identity, field, focus, and reduced motion at al
   const exceptions = collectConsoleExceptions(page);
   await mkdir(unifiedEvidenceDirectory, { recursive: true });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  for (const viewport of viewports) {
+  for (const viewport of unifiedViewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/lab/unified');
     await waitForHydration(page, 'unified');
@@ -599,15 +618,24 @@ test('Unified screenshots cover identity, field, focus, and reduced motion at al
     await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeFocused();
     await page.waitForTimeout(900);
     const stageBounds = await page.locator('.unified__stage').boundingBox();
+    const nameBounds = await page.locator('.unified__name').boundingBox();
     const posterBounds = await page.locator('.unified__poster--sentinel').boundingBox();
     const titleBounds = await page.locator('.unified__focus-title-band').boundingBox();
+    const titleTextBounds = await page.locator('#unified-focus-title').boundingBox();
     const metaBounds = await page.locator('.unified__focus-meta').boundingBox();
     const returnBounds = await page.locator('.unified__focus-meta .unified__return').boundingBox();
-    expect(stageBounds && posterBounds && titleBounds && metaBounds && returnBounds).toBeTruthy();
+    expect(stageBounds && nameBounds && posterBounds && titleBounds && titleTextBounds && metaBounds && returnBounds).toBeTruthy();
+    expect(nameBounds!.y + nameBounds!.height).toBeLessThanOrEqual(posterBounds!.y);
     expect(posterBounds!.x).toBeGreaterThanOrEqual(stageBounds!.x);
     expect(posterBounds!.y).toBeGreaterThanOrEqual(stageBounds!.y);
     expect(posterBounds!.x + posterBounds!.width).toBeLessThanOrEqual(stageBounds!.x + stageBounds!.width);
     expect(posterBounds!.y + posterBounds!.height).toBeLessThanOrEqual(stageBounds!.y + stageBounds!.height);
+    expect(titleBounds!.y).toBeGreaterThan(nameBounds!.y + nameBounds!.height);
+    expect(titleTextBounds!.x).toBeGreaterThanOrEqual(titleBounds!.x + 5);
+    expect(titleTextBounds!.x + titleTextBounds!.width).toBeLessThanOrEqual(titleBounds!.x + titleBounds!.width - 5);
+    const artTitleOverlap = Math.min(posterBounds!.y + posterBounds!.height, titleBounds!.y + titleBounds!.height)
+      - Math.max(posterBounds!.y, titleBounds!.y);
+    expect(artTitleOverlap).toBeGreaterThan(0);
     expect(metaBounds!.y).toBeGreaterThanOrEqual(titleBounds!.y + titleBounds!.height - 2);
     expect(returnBounds!.y + returnBounds!.height).toBeLessThanOrEqual(stageBounds!.y + stageBounds!.height);
     await expectNoHorizontalOverflow(page);
@@ -615,7 +643,7 @@ test('Unified screenshots cover identity, field, focus, and reduced motion at al
   }
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const viewport of viewports) {
+  for (const viewport of unifiedViewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto('/lab/unified');
     await waitForHydration(page, 'unified');
