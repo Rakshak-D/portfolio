@@ -49,6 +49,7 @@ export default function PortfolioHome() {
   const focusRef = useRef<HTMLElement>(null);
   const activeTriggerRef = useRef<HTMLElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const restoreProjectFocusAfterLayoutRef = useRef(false);
   const returnStateRef = useRef<View>('work');
   const explorationRef = useRef<ExplorationGesture | null>(null);
   const suppressClickRef = useRef(false);
@@ -64,6 +65,7 @@ export default function PortfolioHome() {
     const requestedProject = homepageProjects.find((project) => project.id === requestedProjectId);
 
     if (requestedProject) {
+      restoreProjectFocusAfterLayoutRef.current = true;
       setSelectedId(requestedProject.id);
       setView('work');
       return;
@@ -86,6 +88,13 @@ export default function PortfolioHome() {
     } else if (target) {
       target.focus();
     } else if (view === 'work') {
+      if (restoreProjectFocusAfterLayoutRef.current) {
+        const frame = window.requestAnimationFrame(() => {
+          restoreProjectFocusAfterLayoutRef.current = false;
+          selectedIndexRef.current?.focus({ preventScroll: true });
+        });
+        return () => window.cancelAnimationFrame(frame);
+      }
       selectedIndexRef.current?.focus();
     }
   }, [selectedId, view]);
