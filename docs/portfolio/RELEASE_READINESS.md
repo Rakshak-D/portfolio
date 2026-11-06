@@ -1,6 +1,6 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. The authenticated M7D-R2 retry verified the existing project, All Deployments protection, and explicit Preview targeting, but its local browser suite failed three tests; no project link or deployment was attempted.
+**Recommendation: NOT READY.** M7B isolates the four intended production routes. M7D-R3 created one authenticated Vercel Preview from the approved source and verified the hosted visitor journey; the site remains private, non-indexable, and unreleased. Publication, personal-content, native-zoom/screen-reader, and production-host gates remain open.
 
 ## M7C — final UX corrections and verification
 
@@ -136,3 +136,14 @@ M7C rechecked the upstream heads read-only on 2026-11-06. RAG-PDF remains `7e952
 3. Choose and configure hosting/domain, HTTPS, headers, redirects, monitoring and error behavior; once the hostname is known, add truthful canonical and absolute social metadata plus sitemap/robots policy, then verify the deployed candidate before release.
 4. Repeat cross-browser, manual accessibility, source freshness and performance checks against that candidate.
 5. Keep the repository private and noindex until release decisions are complete. The current site is **not ready** for public release.
+
+## M7D-R3 — protected Preview and hosted verification (2026-11-06)
+
+- **Application source:** approved SHA bf5a197172324d836368d0a71676aaccc20772af, branch feat/m7c-final-verification; the isolated deployment worktree was clean and linked to the existing project ID prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L.
+- **Deployment:** dpl_HAcD8QCVk6N5hnFwaxCh42c7wNb5, target Preview, state READY, URL https://rakshak-portfolio-preview-r8euec586-31rakshak-1370.vercel.app/. The deployment API record points to the expected project, reports source cli, no aliases, and no production URL. Vercel does not attach a Git commit to this CLI deployment; source provenance is the clean worktree SHA and recorded invocation. The earlier failed Production-classified deployment remains untouched.
+- **Authentication:** final project read-back confirmed Vercel Authentication enabled for all deployments. Unauthenticated root and font requests redirected to SSO; authenticated route checks used a hostname-scoped OIDC request header. An earlier approved vercel curl command created a project-level automation bypass secret; no value was disclosed or committed. Review and revoke it if no longer required. Authentication remains enabled.
+- **Local test diagnosis:** default six-worker Playwright run: 37 passed, three timeouts. Each affected test passed twice in isolated one-worker, zero-retry runs; the full suite passed 40/40 using two workers, zero retries, and a fresh preview server. Classification: local environment contention, moderate confidence. No code or test changes were made.
+- **Hosted checks:** all four routes returned 200, refreshed, and retained noindex. Work transitions, project return, browser history, keyboard/Escape focus, touch, reduced motion, About/Contact, no-JavaScript reading, fonts, removed-lab/unknown-route 404s, and Chromium/Firefox/WebKit mobile smoke checks passed. Six settled Chromium reflow runs at 390px and 320px passed. No page exceptions or failed requests were observed.
+- **HTTP/browser:** plain HTTP redirected to HTTPS (308); HTTPS succeeded and HSTS was present. HTML and font responses are must-revalidate; HTML also returned X-Robots-Tag: noindex. The four route metas remain noindex, nofollow, noarchive. No native-zoom or screen-reader traversal was performed.
+- **Evidence:** actual protected-browser captures are in docs/portfolio/evidence/m7d/; hosted details are in HOSTED_PREVIEW.md.
+- **Release decision:** remains NOT READY. The Preview is for protected review, not public release. Publication approval, résumé/contact decisions, production host/domain, manual accessibility review, hostname-specific metadata, and public-host verification remain open.
