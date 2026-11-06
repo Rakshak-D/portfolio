@@ -31,7 +31,9 @@ test('case-study Work links restore the matching field selection through browser
     await page.goForward();
     await expect(page).toHaveURL(new RegExp(`\\?project=${project.id}#work-index$`));
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title) })).toHaveAttribute('aria-current', 'true');
+    const restoredIndex = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.title) });
+    await expect(restoredIndex).toHaveAttribute('aria-current', 'true');
+    await expect(restoredIndex).toBeFocused();
   }
 });
 

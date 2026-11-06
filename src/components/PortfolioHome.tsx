@@ -88,7 +88,7 @@ export default function PortfolioHome() {
     } else if (view === 'work') {
       selectedIndexRef.current?.focus();
     }
-  }, [view]);
+  }, [selectedId, view]);
 
   useEffect(() => {
     if (view === 'identity') return;
