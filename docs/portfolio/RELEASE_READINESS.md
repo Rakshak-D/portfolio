@@ -1,6 +1,6 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private and no host or deployment has been configured. Cleanup and passing CI do not constitute publication approval.
+**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. Cleanup and passing CI do not constitute publication approval.
 
 ## M7C — final UX corrections and verification
 
@@ -27,6 +27,17 @@
 - **Limitations:** Native browser zoom was not verified. Screen-reader traversal, complete layered-artwork/diagram contrast review, physical-device touch, host behavior, publication approval and hosting remain open. The hosted history-focus issue was corrected and the 40-test suite passes on the implementation SHA. These checks do not establish WCAG conformance. The site remains private, non-indexable and undeployed; recommendation remains **NOT READY**.
 
 The final local production build contained `index.html` and exactly `work/rag-pdf/index.html`, `work/sentinel/index.html`, and `work/seo-sensei/index.html`; the production-preview suite confirmed that all five former `/lab/` routes remain absent. No screen reader or browser-native zoom test was available. Local simulated-mobile Lighthouse results are described below; host-level performance and security remain unmeasured.
+
+## M7D — protected preview attempt (blocked)
+
+- **Source:** exact reviewed commit `bf5a197172324d836368d0a71676aaccc20772af` on `feat/m7c-final-verification`. The checkout was clean and matched `origin` before verification.
+- **Account/project:** Vercel team `31rakshak-1370` (`team_bshlk83MUpxCCdXcELx6QhqS`), Hobby plan; dedicated project `rakshak-portfolio-preview` (`prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L`). The project has no Git connection or custom domain. Node was set to `24.x`, matching repository CI.
+- **Protection gate:** before uploading the built files, Vercel read-back showed `ssoProtection.enabled: true`, `deploymentType: all`; password and Trusted IP protection were off. The feature is documented as available on every plan in Vercel's [September 9, 2026 changelog](https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan). No bypass link or authentication credential was created or exposed.
+- **Local verification:** `npm ci` passed (278 packages, zero reported vulnerabilities); `npm run check` passed with zero diagnostics; `npm run build` emitted exactly four static routes; `npm run test:e2e` passed all 40 Chromium tests. The uploaded artifact was the 17-file, 603,739-byte `dist/` output from the source commit above.
+- **Deployment result:** API deployment `dpl_9kyy8yEhYrepYa2qGi4f8Kf5pWfD` (`rakshak-portfolio-preview-oax02wc55-31rakshak-1370.vercel.app`) returned `target: production` even though the Preview target was omitted as specified in the [Vercel MCP deployment instructions](https://vercel.com/docs/agent-resources/vercel-mcp/tools/deployments/create_deployment). The project still selected the Astro builder and attempted `astro build` against the prebuilt output; it ended in `ERROR` with `ENOENT` / exit code 127. `live` remains false. No application was served; the generated project alias returned 404.
+- **Exposure check:** unauthenticated GET requests to the failed deployment URL's `/` and a font asset both returned HTTP 302 to Vercel SSO. This confirms the configured access gate on those requests, but does not verify an application because the build failed. The project alias returned HTTP 404. No authenticated application test or hosted screenshot is available; the CLI is not installed, and no shareable bypass was generated.
+- **Stop condition:** no retry was made because the API selected Production instead of the required Preview environment. Do not treat this failed attempt as a hosted preview or public release. A safe Preview-only deployment path must be established before another upload/deployment attempt.
+- **Repository state:** this milestone changes documentation only; application source, dependencies, route count and `noindex` directives are unchanged. No new GitHub Actions run exists until this documentation branch is pushed.
 
 ## Audit basis
 

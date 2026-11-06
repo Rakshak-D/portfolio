@@ -6,7 +6,7 @@
 - M7C continues from `feat/m7b-release-candidate` at `857840834f8a47e11bbf09dec3bd5b1e5669a831` on isolated branch `feat/m7c-final-verification`; no base branch is modified.
 - M7B starts from the reviewed M7A commit `790769e9f08d426eee7f5b78a97ed5166b718463` on `feat/m7a-quality-audit`. This release-candidate work is isolated on `feat/m7b-release-candidate`; `main`, `dev/portfolio`, M7A, and earlier milestone branches are not modified.
 - Static Astro `7.4.5` with React `19.3.1` for the interactive homepage island, TypeScript `6.0.3`, npm `11.12.1`, and Playwright `1.64.1`. Node requirement: `>=22.23.4`. Dependencies and framework are unchanged.
-- Production output is limited to `/`, `/work/rag-pdf`, `/work/sentinel`, and `/work/seo-sensei`. Each keeps `noindex, nofollow, noarchive`; the site is not deployed.
+- Production output is limited to `/`, `/work/rag-pdf`, `/work/sentinel`, and `/work/seo-sensei`. Each keeps `noindex, nofollow, noarchive`. M7D created a protected Vercel project but did not produce a successful hosted application.
 - Shared homepage behavior and poster artwork are in `src/components/PortfolioHome.tsx` and `ProjectPosterArtwork.tsx`; production content and artwork IDs are in `src/data/homepage.ts` and `project-artwork.ts`. Astro owns the homepage shell and three case-study pages. There are no `/lab/` routes in the release-candidate source.
 
 ## Content and assets
@@ -45,8 +45,15 @@
 - Fresh actual-browser captures are in `docs/portfolio/evidence/m7c-reflow/`. The old M7C failure captures remain unchanged under `docs/portfolio/evidence/m7c/` for comparison.
 - The focused correction does not approve publication. The site remains private, non-indexable, undeployed and **NOT READY**. See `RELEASE_READINESS.md` for the remaining gates.
 
+## M7D — protected preview attempt
+
+- On `feat/m7d-hosted-preview`, based on reviewed source `bf5a197172324d836368d0a71676aaccc20772af`, the current Vercel Hobby team `31rakshak-1370` created project `rakshak-portfolio-preview` (`prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L`) without Git integration. Before file upload, project read-back confirmed Vercel Authentication enabled for `all` deployments; Node was set to `24.x`.
+- `npm ci`, `npm run check`, `npm run build` (4 routes), and `npm run test:e2e` (40 passed) succeeded on the exact source. A 17-file / 603,739-byte built artifact was uploaded. The API unexpectedly classified the deployment as `production` and ran `astro build` against the artifact; it failed with `ENOENT` / exit 127 before serving the app. The project remains `live: false` and protected; no custom domain was attached.
+- Unauthenticated requests to the failed deployment URL's root and font path returned HTTP 302 to Vercel SSO; the project alias returned 404. No authenticated app test or hosted screenshot was possible. No bypass link was created. A Preview-only deployment mechanism remains unresolved; see `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md`.
+- Repository source and dependencies are unchanged. The site remains private, `noindex`, undeployed as a successful application, and **NOT READY** for release.
+
 ## Milestones and release gate
 
-M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction.
+M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction → M7D protected preview attempt (blocked).
 
-The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C and M7C-R1 recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow. None approves publication or deployment. The site remains private, non-indexable, and unreleased. See `RELEASE_READINESS.md` for outstanding prerequisites.
+The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C, M7C-R1 and M7D recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow; M7D confirms project-level all-deployment protection but does not establish a successful Preview. The site remains private, non-indexable and unreleased. See `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md` for outstanding prerequisites.
