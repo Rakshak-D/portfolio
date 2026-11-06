@@ -145,6 +145,134 @@ test('featured artwork releases into the Work field and project selection focuse
   expect(errors).toEqual([]);
 });
 
+test('poster ink registers on Work entry and responds to hover and keyboard focus without changing selection behavior', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await waitForHydration(page);
+
+  await page.evaluate(() => {
+    const targetWindow = window as typeof window & {
+      __atlasInkRegistrationEvents: Array<{ poster: string; plate: string; x: number; y: number; at: number }>;
+    };
+    targetWindow.__atlasInkRegistrationEvents = [];
+    document.addEventListener('animationstart', (event) => {
+      const plate = event.target;
+      if (!(plate instanceof SVGElement) || !plate.hasAttribute('data-ink-plate')) return;
+      const poster = plate.closest('.portfolio__poster');
+      const posterClass = poster && Array.from(poster.classList).find((name) => name.startsWith('portfolio__poster--'));
+      const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
+      if (!posterClass) return;
+      targetWindow.__atlasInkRegistrationEvents.push({
+        poster: posterClass,
+        plate: plate.getAttribute('data-ink-plate') ?? '',
+        x: transform.m41,
+        y: transform.m42,
+        at: performance.now(),
+      });
+    }, true);
+  });
+
+  const scene = page.locator('.portfolio__scene');
+  const ragPoster = page.locator('.portfolio__poster--rag-pdf');
+  await ragPoster.click();
+  await expect(scene).toHaveAttribute('data-state', 'work');
+
+  await expect.poll(() => page.evaluate(() => (
+    window as typeof window & { __atlasInkRegistrationEvents: unknown[] }
+  ).__atlasInkRegistrationEvents.length)).toBe(12);
+
+  const registration = await page.evaluate(() => (
+    window as typeof window & {
+      __atlasInkRegistrationEvents: Array<{ poster: string; plate: string; x: number; y: number; at: number }>;
+    }
+  ).__atlasInkRegistrationEvents);
+  expect(new Set(registration.map((sample) => sample.poster))).toEqual(new Set([
+    'portfolio__poster--rag-pdf',
+    'portfolio__poster--sentinel',
+    'portfolio__poster--seo-sensei',
+  ]));
+  expect(new Set(registration.map((sample) => sample.plate)).size).toBe(12);
+  expect(registration.every((sample) => Math.hypot(sample.x, sample.y) > 2)).toBe(true);
+  const firstStartByPoster = Array.from(new Set(registration.map((sample) => sample.poster)))
+    .map((poster) => Math.min(...registration.filter((sample) => sample.poster === poster).map((sample) => sample.at)));
+  expect(Math.max(...firstStartByPoster) - Math.min(...firstStartByPoster)).toBeGreaterThanOrEqual(40);
+
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('.poster-plate')).every((plate) => (
+    plate.getAnimations().filter((animation) => animation instanceof CSSAnimation && animation.animationName === 'atlas-ink-registration')
+      .every((animation) => animation.playState === 'finished')
+  )));
+  const settled = await page.locator('.poster-plate').evaluateAll((plates) => plates.map((plate) => {
+    const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
+    return Math.hypot(transform.m41, transform.m42);
+  }));
+  expect(settled.every((distance) => distance < 0.01)).toBe(true);
+
+  for (const [projectId, plateId] of [
+    ['rag-pdf', 'rag-coral'],
+    ['sentinel', 'sentinel-lilac'],
+    ['seo-sensei', 'seo-lilac'],
+  ]) {
+    await page.locator('.portfolio__poster--' + projectId).hover();
+    await expect.poll(() => page.locator('[data-ink-plate="' + plateId + '"]').evaluate((plate) => {
+      const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
+      return Math.hypot(transform.m41, transform.m42);
+    })).toBeGreaterThan(0.5);
+  }
+
+  const sentinelPoster = page.locator('.portfolio__poster--sentinel');
+  await page.keyboard.press('Tab');
+  await expect(sentinelPoster).toBeFocused();
+  await expect.poll(() => sentinelPoster.locator('[data-ink-plate="sentinel-lilac"]').evaluate((plate) => {
+    const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
+    return Math.hypot(transform.m41, transform.m42);
+  })).toBeGreaterThan(0.5);
+  await page.keyboard.press('Enter');
+  await expect(scene).toHaveAttribute('data-state', 'project');
+  await expect(sentinelPoster).toHaveAttribute('data-current', 'true');
+  await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(scene).toHaveAttribute('data-state', 'work');
+  await expect(sentinelPoster).toBeFocused();
+});
+
+test('poster registration pauses during pointer exploration without selecting the dragged artwork', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await waitForHydration(page);
+  await page.locator('.portfolio__poster--rag-pdf').click();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await page.waitForFunction(() => {
+    const plate = document.querySelector('[data-ink-plate="seo-coral"]');
+    return plate?.getAnimations().some((animation) => (
+      animation instanceof CSSAnimation
+      && animation.animationName === 'atlas-ink-registration'
+      && animation.playState === 'running'
+    )) ?? false;
+  });
+
+  const poster = page.locator('.portfolio__poster--seo-sensei');
+  const bounds = await poster.boundingBox();
+  expect(bounds).toBeTruthy();
+  const x = bounds!.x + bounds!.width / 2;
+  const y = bounds!.y + bounds!.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 40, y + 14, { steps: 3 });
+  await expect(poster).toHaveAttribute('data-exploring', 'true');
+  await expect.poll(() => poster.locator('.poster-plate').evaluateAll((plates) => {
+    const active = plates.flatMap((plate) => plate.getAnimations()).filter((animation) => (
+      animation instanceof CSSAnimation
+      && animation.animationName === 'atlas-ink-registration'
+      && animation.playState !== 'finished'
+    ));
+    return active.length > 0 && active.every((animation) => animation.playState === 'paused');
+  })).toBe(true);
+
+  await page.mouse.up();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(poster).toHaveAttribute('data-exploring', 'false');
+});
+
 test('homepage controls work with keyboard and touch without dragging', async ({ browser }) => {
   for (const width of [390, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
@@ -448,6 +576,15 @@ test('reduced motion removes the release transition while preserving project nav
   await expect(aperture).toHaveCSS('transition-duration', '0s');
   await aperture.click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(page.locator('.poster-plate')).toHaveCount(12);
+  const plateMotion = await page.locator('.poster-plate').evaluateAll((plates) => plates.map((plate) => {
+    const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
+    return {
+      distance: Math.hypot(transform.m41, transform.m42),
+      active: plate.getAnimations().some((animation) => animation instanceof CSSAnimation && animation.animationName === 'atlas-ink-registration'),
+    };
+  }));
+  expect(plateMotion.every(({ distance, active }) => distance < 0.01 && !active)).toBe(true);
   await page.locator('.portfolio__work-index').getByRole('link', { name: /RAG-PDF/ }).click();
   await expect(page.getByRole('region', { name: 'RAG-PDF project introduction' })).toBeVisible();
   await expect(page.locator('.portfolio__poster--rag-pdf')).toHaveCSS('transition-duration', '0s');
