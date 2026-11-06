@@ -30,7 +30,8 @@ async function expectProjectIntroductionInFlow(page: Page) {
   const introduction = page.locator('.portfolio__project-introduction');
   const bounds = await introduction.boundingBox();
   expect(scene && bounds).toBeTruthy();
-  expect(bounds!.y).toBeGreaterThanOrEqual(scene!.y + scene!.height - 1.5);
+  // Allow fractional grid/font metrics to round differently across browser platforms.
+  expect(bounds!.y).toBeGreaterThanOrEqual(scene!.y + scene!.height - 2.5);
   const layout = await introduction.evaluate((element) => ({
     height: element.getBoundingClientRect().height,
     scrollHeight: element.scrollHeight,
