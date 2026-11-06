@@ -45,7 +45,7 @@ export default function PortfolioHome() {
   const [view, setView] = useState<View>('identity');
   const [selectedId, setSelectedId] = useState<ProjectId>('rag-pdf');
   const apertureRef = useRef<HTMLAnchorElement>(null);
-  const firstProjectRef = useRef<HTMLAnchorElement>(null);
+  const selectedIndexRef = useRef<HTMLAnchorElement>(null);
   const focusRef = useRef<HTMLElement>(null);
   const activeTriggerRef = useRef<HTMLElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -60,6 +60,15 @@ export default function PortfolioHome() {
   }, []);
 
   useEffect(() => {
+    const requestedProjectId = new URLSearchParams(window.location.search).get('project');
+    const requestedProject = homepageProjects.find((project) => project.id === requestedProjectId);
+
+    if (requestedProject) {
+      setSelectedId(requestedProject.id);
+      setView('work');
+      return;
+    }
+
     if (window.location.hash === '#work' || window.location.hash === '#work-index') setView('work');
   }, []);
 
@@ -71,7 +80,7 @@ export default function PortfolioHome() {
     } else if (target) {
       target.focus();
     } else if (view === 'work') {
-      firstProjectRef.current?.focus({ preventScroll: true });
+      selectedIndexRef.current?.focus();
     }
   }, [view]);
 
@@ -243,7 +252,7 @@ export default function PortfolioHome() {
               return (
                 <a
                   key={project.id}
-                  ref={isAperture ? apertureRef : isCurrent ? firstProjectRef : undefined}
+                  ref={isAperture ? apertureRef : undefined}
                   className={`portfolio__poster portfolio__poster--${project.id}`}
                   href={`#project-${project.id}`}
                   aria-label={view === 'identity' && isAperture
@@ -331,6 +340,7 @@ export default function PortfolioHome() {
                 <li key={project.id}>
                   <a
                     href={`#project-${project.id}`}
+                    ref={selectedId === project.id ? selectedIndexRef : undefined}
                     aria-current={selectedId === project.id ? 'true' : undefined}
                     onClick={(event) => selectProject(event, project)}
                   >
@@ -342,15 +352,6 @@ export default function PortfolioHome() {
               ))}
             </ol>
           </nav>
-        </section>
-
-        <section className="portfolio__static" aria-label="Project introductions">
-          {homepageProjects.map((project) => (
-            <article key={project.id} id={`project-${project.id}`}>
-              <h2>{project.title}</h2>
-              <ProjectCopy project={project} />
-            </article>
-          ))}
         </section>
 
         <section className="portfolio__about" id="about" aria-labelledby="about-heading">

@@ -2,15 +2,29 @@
 
 **Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private and no host or deployment has been configured. Cleanup and passing CI do not constitute publication approval.
 
+## M7C — final UX corrections and verification
+
+- **Base:** `feat/m7b-release-candidate` at `857840834f8a47e11bbf09dec3bd5b1e5669a831`. Work is isolated on `feat/m7c-final-verification`.
+- **Return context:** Case-study Work links now carry `/?project=<validated-id>#work-index`. The homepage accepts only an ID found in its project data, returns to the Work field without opening a project introduction, preserves the selected marker in the permanent index, and focuses the matching index link. Invalid IDs are ignored and use the RAG-PDF default. Browser back/forward, direct URLs, keyboard selection/Escape, and no-JavaScript navigation were checked.
+- **No-JavaScript fallback and CLS:** The static project-introduction fallback now lives in a `<noscript>` block outside the hydrated island. The former in-flow duplicate shifted About on hydration. Repeated M7A-profile runs reproduced CLS `0.097205`; after the change, all three runs recorded CLS `0.000000` and no layout-shift rows. The no-JavaScript route and project links remain covered.
+- **Active navigation:** No current-section marker was added. The main navigation remains direct section links; a scroll-tracked marker risks stale `aria-current`. Project selection continues to use `aria-current` on the selected project index item.
+- **Validation:** `npm ci` passed (278 packages installed, 0 reported vulnerabilities; the first attempt hit a Windows file lock from the running local preview, then passed after that process was stopped). `npm run check` passed with 19 Astro files and 0 errors, warnings, or hints. `npm run build` emitted exactly four static routes. `npm run test:e2e` passed all 36 Chromium tests, including the new project-return, direct/invalid URL, history, and keyboard regressions. `git diff --check` passed on the final diff.
+- **Cross-browser:** Playwright Chromium `156.0.8078.4`, Firefox `157.0`, and WebKit `27.2` each checked all four production routes at 1440×900, 768×1024, 390×844 and 320×844 (16 route/viewport checks per engine). Poster selection, Escape/focus return, case-study Work navigation and reduced motion passed with zero observed page/console errors.
+- **Manual accessibility:** Keyboard/focus behavior, no-JavaScript content, reduced motion and responsive reading were checked. Sampled solid-color text pairs measured paper/ink 14.53:1, coral/ink 6.32:1, lilac/ink 9.03:1, mint/ink 12.44:1, purple-heading/paper 5.76:1 and muted-coral/paper 4.97:1. These samples do not cover every diagram/artwork layer. A 200% root-font-size enlargement at 320px exposed clipped oversized headings/navigation across the homepage and case studies, despite document overflow being clipped. Browser-native zoom and screen-reader traversal were not tested. No WCAG conformance claim is made.
+- **Content/source preflight:** RAG-PDF and SEO-Sensei `main` remain at their pinned evidence commits. Sentinel `main` advanced to `335b3e53c81ed98e783edf663cc0bcc7df7043d6`; two intervening commits change documentation only. The bounded CR1 audit is `READY_FOR_OWNER_APPROVAL`, while CR1/F13 remain `IN_PROGRESS`, owner approval is absent, and no release/tag/promotion occurred. The four routes retain `noindex, nofollow, noarchive`; no host-specific canonical, sitemap, or social-image URL was added.
+- **Evidence:** Actual-browser captures are under `docs/portfolio/evidence/m7c/`: homepage arrival, selected Work returns, keyboard focus, three representative case-study routes and reduced motion.
+
+The final local production build contained `index.html` and exactly `work/rag-pdf/index.html`, `work/sentinel/index.html`, and `work/seo-sensei/index.html`; the production-preview suite confirmed that all five former `/lab/` routes remain absent. No screen reader or browser-native zoom test was available. Local simulated-mobile Lighthouse results are described below; host-level performance and security remain unmeasured.
+
 ## Audit basis
 
-- Repository: `Rakshak-D/portfolio`; private visibility was confirmed with GitHub CLI at the M7B baseline. The M7A starting branch was `feat/m7a-quality-audit` at `790769e9f08d426eee7f5b78a97ed5166b718463`; M7B is isolated on `feat/m7b-release-candidate`.
+- Repository: `Rakshak-D/portfolio`; private visibility was confirmed with GitHub CLI at the M7B baseline. M7A was `feat/m7a-quality-audit` at `790769e9f08d426eee7f5b78a97ed5166b718463`, M7B at `857840834f8a47e11bbf09dec3bd5b1e5669a831`, and this audit continues on `feat/m7c-final-verification`.
 - Environment: Windows, Node `v24.14.0`, npm `11.12.1`, Astro `7.4.5`, React `19.3.1`, TypeScript `6.0.3`, Playwright `1.64.1`; static output.
-- M7A had reviewed the site across Chromium, Firefox and WebKit and captured Lighthouse `13.6.0` laboratory measurements. M7B re-ran the retained Chromium production suite after route cleanup; Firefox, WebKit and Lighthouse were not rerun in this milestone.
+- M7A captured Lighthouse `13.6.0` laboratory measurements. M7C reran three-browser route/interaction checks and repeated simulated-mobile Lighthouse measurements against the local production build.
 
 ## Routes, behavior and release isolation
 
-The release-candidate build contains exactly four HTML routes: `/`, `/work/rag-pdf`, `/work/sentinel`, and `/work/seo-sensei`. The homepage's identity-to-Work transition, bounded poster exploration, keyboard/touch selection, focused project introductions, Escape/focus return, About/Contact anchors, case-study navigation and no-JavaScript content remain covered by the production browser suite. Direct case-study navigation and existing source links remain present.
+The release-candidate build contains exactly four HTML routes: `/`, `/work/rag-pdf`, `/work/sentinel`, and `/work/seo-sensei`. The homepage's identity-to-Work transition, bounded poster exploration, keyboard/touch selection, focused project introductions, Escape/focus return, About/Contact anchors, case-study navigation and no-JavaScript content remain covered by the production browser suite. Case-study Work return URLs restore the originating project selection and focus its index link. Direct case-study navigation and existing source links remain present.
 
 The five `/lab/` pages, proof-only components/styles/data/tests, recording scripts, and historical M1–M6 evidence files have been removed from this branch. A production-preview test requests every former lab path and confirms it is not served. Tests assert the exact static HTML route inventory and the robots directives on each of the four routes. Generated test screenshots go to ignored `test-results/`, preserving tracked review evidence.
 
@@ -27,19 +41,21 @@ Prior milestone branches and their evidence were present on `origin` before dele
 
 ## Accessibility, responsive behavior and cross-browser scope
 
-The M7A audit found no automated axe violations across the production pages and review widths, confirmed keyboard focus restoration, reduced-motion layouts, no-JavaScript reading, 200% text enlargement at 320 CSS pixels, and no horizontal overflow. It also explicitly left physical screen-reader traversal and manual contrast review of layered artwork/diagrams outstanding. M7B preserves that production implementation and reruns Chromium coverage at 1440×900, 768×1024, 390×844 and 320×844; the M7B screenshot set includes the homepage, focused Work state and all three case studies at desktop/mobile/narrow-mobile widths, plus reduced-motion focused Work.
+The M7A audit reported no automated axe violations and no overflow in its 200% text-enlargement check. M7C manually repeated route/keyboard/reduced-motion checks; sampled solid-color text contrasts are listed in the M7C section above. Its 200% root-font-size check at 320px found oversized headings/navigation extending beyond their clipped containers on the homepage and case studies. This is not browser-native zoom, which remains untested. M7A's layered artwork/diagram contrast review and physical screen-reader traversal also remain outstanding.
 
-M7A's Firefox and WebKit checks covered the four production routes and core navigation, clipping, focus and reduced-motion interactions. They were not rerun after M7B source removal and the corrected Sentinel freshness note; cross-browser revalidation remains a release-review task. No physical-device touch test or assistive-technology user test is claimed.
+M7C reran Chromium, Firefox and WebKit against each of the four routes at all four review widths, plus poster selection, return focus, case-study navigation and reduced motion. All three engines produced zero observed page/console exceptions. Playwright touch coverage passed in Chromium. No physical-device touch test or assistive-technology user test is claimed.
 
 ## Performance measurements
 
-M7A's local Lighthouse `13.6.0` simulated-mobile runs measured `/` at 0.98 performance, 1.00 accessibility, 1.00 best practices, 0.8s LCP, 0.097 CLS, 0ms TBT and 292,623 bytes transferred over 11 requests. `/work/seo-sensei` measured 1.00 / 1.00 / 1.00, 0.9s LCP, 0 CLS, 0ms TBT and 219,895 bytes. These are laboratory measurements from the M7A build, not real-user/Core Web Vitals data. Lighthouse was not rerun against M7B. The homepage's 0.097 CLS remains worth checking against the eventual host; no defining asset or interaction was removed for a score.
+M7A's local Lighthouse `13.6.0` simulated-mobile runs measured `/` at 0.98 performance, 0.8s LCP and 0.097 CLS. M7C first reproduced the homepage shift on its pre-fix production build in three runs: performance 0.98, CLS `0.097205`, LCP 764–829ms, TBT 0–3.5ms, and 291,048 transferred bytes over 8 requests. Lighthouse's trace identified the About section shifting when the hydrated client hid duplicate in-flow no-JavaScript project content. After moving that fallback into `<noscript>`, three repeated runs measured performance 1.00, CLS `0.000000`, LCP 759–774ms, TBT 0–16.54ms, and 290,983 bytes over 8 requests, with zero layout-shift rows. Conditions: Lighthouse 13.6.0, headless Playwright Chromium 156.0.8078.4, simulated-mobile profile (150ms RTT, 1,638.4Kbps throughput, 4× CPU), local production preview. These are lab results, not field/Core Web Vitals data; repeat on the eventual host.
 
 ## Content integrity, source freshness and privacy
 
 The three project narratives remain bounded by the pinned source evidence in `PROJECT_EVIDENCE.md`; individual feature authorship, achievements, performance outcomes, deployment and publication are not inferred. A read-only upstream recheck on 2026-11-06 found `rag-pdf/main` unchanged at `7e9522618296af6a7f25652cc8161009d9a92685`, `SEO-Sensei/main` unchanged at `eefd2393cb3447d15e4068159b5c1bdd6dd1605c`, and `sentinel/main` advanced to `b5f31dd990f6d12ff301cc21456ad364dd66de5e`. The Sentinel advance changed documentation only; its independent scope review reclassifies bounded CR1 exit rows but leaves F13 in progress and a separate release decision open. The Sentinel page and evidence inventory were updated to avoid a stale matrix-status statement; its implementation/test claims remain pinned to their examined code revision.
 
-The repository was private at the verified baseline; this milestone did not change visibility. The static output retains `noindex, nofollow, noarchive`, but this is not access control. The site has no backend or contact form. GitHub is the only verified professional contact destination. No résumé asset, email, phone, private contact data, credential or private key was added. Fonts include their SIL Open Font License texts; illustrations are original site-authored SVG/CSS.
+M7C rechecked the upstream heads read-only on 2026-11-06. RAG-PDF remains `7e9522618296af6a7f25652cc8161009d9a92685`; SEO-Sensei remains `eefd2393cb3447d15e4068159b5c1bdd6dd1605c`; Sentinel is now `335b3e53c81ed98e783edf663cc0bcc7df7043d6`, two documentation-only commits beyond the M7B recheck. Sentinel's current CR1-X note recommends owner approval for a bounded offline core but explicitly says the scope interpretation is proposed, owner approval absent, CR1/F13 still in progress, and no release promoted or tagged. No case-study implementation claim changed.
+
+`gh repo view Rakshak-D/portfolio --json nameWithOwner,isPrivate,url` returned `isPrivate: true` during M7C; this milestone did not change visibility. The static output retains `noindex, nofollow, noarchive`, but this is not access control. The site has no backend or contact form. GitHub is the only verified professional contact destination. No résumé asset, email, phone, private contact data, credential or private key was added. Fonts include their SIL Open Font License texts; illustrations are original site-authored SVG/CSS.
 
 ## Corrections and remaining issues
 
@@ -60,21 +76,21 @@ The repository was private at the verified baseline; this milestone did not chan
 - Obtain explicit publication approval for the personal content and project narratives.
 - Select a host/domain, configure deployment, HTTPS, security headers, redirects and error behavior, then verify them on that host.
 - Remove `noindex` only after explicit release approval. Do not treat it, or repository privacy, as a substitute for access control.
-- Complete manual assistive-technology and contrast review; recheck upstream source freshness and cross-browser behavior at release.
+- Correct the documented 200% root-font text clipping before release, then verify actual browser zoom and reflow.
+- Complete manual screen-reader and layered-artwork/diagram contrast review; recheck upstream source freshness and host behavior at release.
 
 **P2 — resolve or explicitly accept:**
 
 - No verified résumé asset or publication approval exists. No résumé link or dummy asset is present.
 - GitHub is the only verified professional contact channel; no direct email or other contact channel was supplied and approved.
-- Returning from a case study resets the Work selection to RAG-PDF; this was observed in M7A and remains a low-impact context loss.
-- Navigation does not announce an active section with `aria-current`.
-- Homepage CLS was 0.097 in the earlier M7A lab run; remeasure in the final deployment environment.
-- Manual screen-reader traversal, layered-artwork contrast review, physical-device touch, and host behavior remain unverified.
+- No active-section marker is provided in main navigation by deliberate choice; it remains a simple link set, while project selection has a current item.
+- Homepage CLS measured 0 in three M7C local lab runs after a hydration-shift fix; field CLS remains unmeasured until hosting exists.
+- Physical-device touch behavior and host-specific rendering/security remain unverified.
 
 ## Publication prerequisites
 
 1. Confirm publication intent for the identity, About copy and all project material; supply and approve a real résumé only if it should be published.
 2. Decide whether GitHub remains the appropriate public contact destination or provide another approved channel.
-3. Choose and configure hosting, domain, HTTPS, headers, redirects, monitoring and error behavior; verify on the deployed candidate before release.
+3. Choose and configure hosting/domain, HTTPS, headers, redirects, monitoring and error behavior; once the hostname is known, add truthful canonical and absolute social metadata plus sitemap/robots policy, then verify the deployed candidate before release.
 4. Repeat cross-browser, manual accessibility, source freshness and performance checks against that candidate.
 5. Keep the repository private and noindex until release decisions are complete. The current site is **not ready** for public release.

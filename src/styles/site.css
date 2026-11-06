@@ -564,6 +564,7 @@ body:has(.portfolio-home) {
   font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
+  scroll-margin-block: .75rem;
 }
 
 .portfolio__work-index a::after {
@@ -597,8 +598,6 @@ body:has(.portfolio-home) {
 .portfolio__static h2 { margin: 0; font: 700 1.1rem/1.4 'IBM Plex Sans', Arial, sans-serif; }
 .portfolio__static .portfolio__project-copy { grid-template-columns: minmax(0, 1.45fr) minmax(14rem, .8fr); }
 .portfolio__static .portfolio__project-summary { font-size: 1.15rem; }
-html[data-portfolio-hydrated="true"] .portfolio__static { display: none; }
-
 .portfolio__about {
   position: relative;
   display: grid;

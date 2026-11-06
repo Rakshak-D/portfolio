@@ -10,6 +10,7 @@ if (!project) throw new Error('RAG-PDF content is missing from the project index
 const sourceBase = 'https://github.com/Rakshak-D/rag-pdf';
 const sourceCommit = '7e9522618296af6a7f25652cc8161009d9a92685';
 const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
+const workReturnUrl = `/?project=${project.id}#work-index`;
 const description = 'A source-grounded account of the RAG-PDF notebook experiment: page-aware PDF text and image extraction, separate retrieval paths, and local Ollama generation.';
 ---
 
@@ -20,7 +21,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
     <header class="portfolio__header rag-study__header">
       <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
       <nav class="portfolio__navigation" aria-label="RAG-PDF case study navigation">
-        <a href="/#work-index">Work</a>
+        <a href={workReturnUrl}>Work</a>
         <a href="#page-model">Page model</a>
         <a href="#retrieval">Retrieval</a>
         <a href="#evidence">Evidence</a>
@@ -275,7 +276,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
 
       <section class="rag-study__closing" aria-label="Return to Work">
         <p>RAG-PDF</p>
-        <a href="/#work-index">Return to Work <span aria-hidden="true">↗</span></a>
+        <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
         <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source repository <span aria-hidden="true">↗</span></a>
       </section>
     </main>

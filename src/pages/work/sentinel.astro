@@ -12,6 +12,7 @@ const sourceCommit = '63b8e3450e7837be02a77dc10bdf036487753d29';
 const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
 const latestSourceCommit = 'b5f31dd990f6d12ff301cc21456ad364dd66de5e';
 const latestSourceAt = `${sourceBase}/blob/${latestSourceCommit}`;
+const workReturnUrl = `/?project=${project.id}#work-index`;
 const description = 'A source-grounded case study of Sentinel’s in-progress local-first Python CLI: manual tasks, fixture-backed evidence, explicit local-note checks, and demo-only gateway contracts.';
 ---
 
@@ -22,7 +23,7 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
     <header class="portfolio__header sentinel-study__header">
       <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
       <nav class="portfolio__navigation" aria-label="Sentinel case study navigation">
-        <a href="/#work-index">Work</a>
+        <a href={workReturnUrl}>Work</a>
         <a href="#operations">Local operations</a>
         <a href="#boundaries">Boundaries</a>
       </nav>
@@ -258,7 +259,7 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
 
       <section class="sentinel-study__closing" aria-label="Return to Work">
         <p>Sentinel</p>
-        <a href="/#work-index">Return to Work <span aria-hidden="true">↗</span></a>
+        <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
         <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source repository <span aria-hidden="true">↗</span></a>
       </section>
     </main>

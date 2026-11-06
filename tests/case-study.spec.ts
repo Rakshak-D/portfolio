@@ -42,7 +42,7 @@ test('SEO-Sensei case study is direct-loadable, source-linked, and readable at r
     const response = await page.goto('/work/seo-sensei');
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Case study navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#work-index');
+    await expect(page.getByRole('navigation', { name: 'Case study navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/?project=seo-sensei#work-index');
     await expect(page.getByRole('heading', { name: 'From URL to an inspectable result.' })).toBeVisible();
     await expect(page.locator('.seo-study__artwork svg')).toHaveCount(1);
     await expect(page.locator('#seo-study-artwork-caption')).toHaveText(/Title-inspired poster artwork.*not an application screenshot/);
@@ -102,7 +102,7 @@ test('SEO-Sensei case-study link is real, and Work navigation returns to the spa
   await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Case study navigation' }).getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/#work-index$/);
+  await expect(page).toHaveURL(/\/\?project=seo-sensei#work-index$/);
   await waitForHydration(page);
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await expect(page.locator('.portfolio__poster--rag-pdf')).toBeVisible();
@@ -123,11 +123,11 @@ test('case-study content and navigation remain available without JavaScript', as
   await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The fetcher is narrow on purpose.' })).toBeVisible();
   await expect(page.getByRole('table', { name: /Category weights/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/#work-index');
+  await expect(page.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/?project=seo-sensei#work-index');
   await expect(page.getByRole('link', { name: /Source repository/ })).toHaveAttribute('href', sourceUrl);
   await expectNoHorizontalOverflow(page);
   await page.getByRole('navigation', { name: 'Case study navigation' }).getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/#work-index$/);
+  await expect(page).toHaveURL(/\/\?project=seo-sensei#work-index$/);
   await expect(page.locator('#work-index')).toBeInViewport();
 
   const home = await context.newPage();

@@ -11,6 +11,7 @@ const sourceBase = 'https://github.com/Rakshak-D/SEO-Sensei';
 const sourceCommit = 'eefd2393cb3447d15e4068159b5c1bdd6dd1605c';
 const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
 const sourceTree = `${sourceBase}/tree/${sourceCommit}`;
+const workReturnUrl = `/?project=${project.id}#work-index`;
 const description = 'A source-grounded engineering case study of SEO-Sensei: bounded HTML fetching, deterministic page-signal analysis, weighted scoring, and optional Gemini recommendations.';
 
 const weights = [
@@ -32,7 +33,7 @@ const weights = [
     <header class="portfolio__header seo-study__header">
       <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
       <nav class="portfolio__navigation" aria-label="Case study navigation">
-        <a href="/#work-index">Work</a>
+        <a href={workReturnUrl}>Work</a>
         <a href="#system">System</a>
         <a href="#limits">Limits</a>
       </nav>
@@ -235,7 +236,7 @@ const weights = [
 
       <section class="seo-study__closing" aria-label="Return to Work">
         <p>SEO-Sensei</p>
-        <a href="/#work-index">Return to Work <span aria-hidden="true">↗</span></a>
+        <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
         <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source repository <span aria-hidden="true">↗</span></a>
       </section>
     </main>

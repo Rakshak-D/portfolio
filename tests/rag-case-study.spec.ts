@@ -44,7 +44,7 @@ test('RAG-PDF case study is source-grounded and readable at review widths', asyn
     await waitForPage(page);
 
     await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'RAG-PDF case study navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#work-index');
+    await expect(page.getByRole('navigation', { name: 'RAG-PDF case study navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/?project=rag-pdf#work-index');
     await expect(page.getByRole('heading', { name: 'A page keeps its coordinates.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'The query can follow words, images, or both.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Only then does the prompt reach Ollama.' })).toBeVisible();
@@ -68,7 +68,7 @@ test('RAG-PDF case study is source-grounded and readable at review widths', asyn
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link).toHaveAttribute('rel', /noopener noreferrer/);
     }
-    await expect(page.getByRole('link', { name: 'Work', exact: true }).last()).toHaveAttribute('href', '/#work-index');
+    await expect(page.getByRole('link', { name: 'Work', exact: true }).last()).toHaveAttribute('href', '/?project=rag-pdf#work-index');
     const navigationBounds = await page.getByRole('navigation', { name: 'RAG-PDF case study navigation' }).locator('a').evaluateAll((links) => links.map((link) => {
       const rect = link.getBoundingClientRect();
       return { left: rect.left, right: rect.right };
@@ -117,10 +117,10 @@ test('case-study reading and Work return remain available without JavaScript', a
   await expect(page.getByRole('heading', { name: 'A page keeps its coordinates.' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Accessible explanation of the page-to-context diagram' }).getByText(/related image IDs/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open source repository' })).toHaveAttribute('href', sourceUrl);
-  await expect(page.getByRole('link', { name: 'Work', exact: true }).first()).toHaveAttribute('href', '/#work-index');
+  await expect(page.getByRole('link', { name: 'Work', exact: true }).first()).toHaveAttribute('href', '/?project=rag-pdf#work-index');
   await expectNoHorizontalOverflow(page);
   await page.getByRole('navigation', { name: 'RAG-PDF case study navigation' }).getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/#work-index$/);
+  await expect(page).toHaveURL(/\/\?project=rag-pdf#work-index$/);
   await expect(page.locator('#work-index')).toBeInViewport();
 
   const home = await context.newPage();

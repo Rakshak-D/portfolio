@@ -2,7 +2,8 @@
 
 ## Repository and current application
 
-- Repository: [`Rakshak-D/portfolio`](https://github.com/Rakshak-D/portfolio), private at the M7B baseline; local checkout: `C:\RAKSHAK\MY CODE\portfolio`.
+- Repository: [`Rakshak-D/portfolio`](https://github.com/Rakshak-D/portfolio), private as confirmed with GitHub CLI during M7C; local checkout: `C:\RAKSHAK\MY CODE\portfolio`.
+- M7C continues from `feat/m7b-release-candidate` at `857840834f8a47e11bbf09dec3bd5b1e5669a831` on isolated branch `feat/m7c-final-verification`; no base branch is modified.
 - M7B starts from the reviewed M7A commit `790769e9f08d426eee7f5b78a97ed5166b718463` on `feat/m7a-quality-audit`. This release-candidate work is isolated on `feat/m7b-release-candidate`; `main`, `dev/portfolio`, M7A, and earlier milestone branches are not modified.
 - Static Astro `7.4.5` with React `19.3.1` for the interactive homepage island, TypeScript `6.0.3`, npm `11.12.1`, and Playwright `1.64.1`. Node requirement: `>=22.23.4`. Dependencies and framework are unchanged.
 - Production output is limited to `/`, `/work/rag-pdf`, `/work/sentinel`, and `/work/seo-sensei`. Each keeps `noindex, nofollow, noarchive`; the site is not deployed.
@@ -22,8 +23,19 @@
 - CI runtime warning cleanup is a separate reviewable change: `actions/checkout@v7.0.1` and `actions/setup-node@v7.1.0` use the Node 24-compatible runtime while the workflow retains its read-only permission.
 - Nineteen current browser captures are in `docs/portfolio/evidence/m7b/`: homepage arrival and focused Work at 1440×900, 390×844, and 320×844; Work field at desktop/mobile; the three full case-study routes at all three widths; and a reduced-motion focused Work state. The full release and remaining gates are in `RELEASE_READINESS.md`.
 
+## M7C — final UX corrections and verification
+
+- Case-study Work links carry the validated project ID in `/?project=<id>#work-index`. The homepage restores the matching Work selection, does not open the project introduction, and returns keyboard focus to the selected index link. Invalid IDs fall back safely; direct loads, browser back/forward, Escape, and JavaScript-disabled navigation are covered.
+- Moved duplicate no-JavaScript project introductions into a `<noscript>` fallback. This removed the measured hydration shift while preserving no-JavaScript project and case-study links.
+- Main navigation remains a direct link set without an active-section marker. The selected project index retains accurate `aria-current` state.
+- Validation: `npm ci` passed (278 packages, 0 reported vulnerabilities; after stopping the local preview that held the Windows Astro compiler file); `npm run check` passed (19 Astro files, 0 diagnostics); `npm run build` emitted exactly four production routes; `npm run test:e2e` passed 36 Chromium tests; `git diff --check` passed. GitHub Actions is checked after push.
+- Cross-browser review covered Chromium 156.0.8078.4, Firefox 157.0, and WebKit 27.2, all four routes at 1440×900, 768×1024, 390×844 and 320×844, plus core poster/keyboard/return/reduced-motion behavior. No browser exceptions were observed.
+- Three repeated simulated-mobile Lighthouse runs measured CLS 0 after the fallback correction (pre-fix M7C reproduction: 0.097205). No field/Core Web Vitals result is claimed.
+- Upstream RAG-PDF and SEO-Sensei heads were unchanged; Sentinel advanced to `335b3e53c81ed98e783edf663cc0bcc7df7043d6` in two documentation-only commits. Implementation claims remain tied to pinned evidence.
+- Fresh M7C screenshots are under `docs/portfolio/evidence/m7c/`. Manual root-font enlargement exposed clipped oversized text at 320px; this, screen-reader traversal, layered-graphic contrast, publication approval, résumé/contact choices, hosting and host-specific metadata remain open. The site stays private, non-indexable, undeployed and **NOT READY**.
+
 ## Milestones and release gate
 
-M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation.
+M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification.
 
-The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A recommended **NOT READY** for release. M7B removes experiment-only routes and documents the source tree; it does not approve publication or deployment. The site remains private, non-indexable, and unreleased. See `RELEASE_READINESS.md` for outstanding prerequisites.
+The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A and M7C recommend **NOT READY** for release. M7B removes experiment-only routes and M7C verifies final local UX corrections; neither approves publication or deployment. The site remains private, non-indexable, and unreleased. See `RELEASE_READINESS.md` for outstanding prerequisites.
