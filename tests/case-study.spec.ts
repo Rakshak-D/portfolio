@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
-const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm5a');
+const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'seo-sensei');
 const sourceUrl = 'https://github.com/Rakshak-D/SEO-Sensei';
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },

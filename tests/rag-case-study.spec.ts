@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
-const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm5b');
+const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'rag-pdf');
 const sourceUrl = 'https://github.com/Rakshak-D/rag-pdf';
 const sourceCommit = '7e9522618296af6a7f25652cc8161009d9a92685';
 const viewports = [

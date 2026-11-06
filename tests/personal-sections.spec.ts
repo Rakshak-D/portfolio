@@ -3,7 +3,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { homepageContent, homepageProjects } from '../src/data/homepage';
 
-const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm6a');
+const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'personal-sections');
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '768x1024', width: 768, height: 1024 },

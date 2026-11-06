@@ -1,10 +1,9 @@
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { homepageProjects } from '../src/data/homepage';
 
-const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm4a');
-const m4bEvidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm4b');
+const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'homepage');
 const reviewViewports = [
   { label: '1440x900', width: 1440, height: 900 },
   { label: '768x1024', width: 768, height: 1024 },
@@ -203,27 +202,21 @@ test('keyboard selection opens the matching evidence-backed project introduction
 
 test('desktop poster exploration is bounded, suppresses drag clicks, and preserves field context', async ({ browser }) => {
   test.setTimeout(60_000);
-  await mkdir(m4bEvidenceDirectory, { recursive: true });
-  const videoDirectory = path.join(m4bEvidenceDirectory, '.recording-temp');
-  await mkdir(videoDirectory, { recursive: true });
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    recordVideo: { dir: videoDirectory, size: { width: 1440, height: 900 } },
-  });
+  await mkdir(evidenceDirectory, { recursive: true });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  const video = page.video();
   const errors = collectBrowserErrors(page);
   await page.goto('http://127.0.0.1:4321/');
   await waitForHydration(page);
   await page.locator('.portfolio__poster--rag-pdf').click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await page.waitForTimeout(850);
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-initial-1440x900.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'work-initial-1440x900.png') });
 
   const sentinelPoster = page.locator('.portfolio__poster--sentinel');
   await sentinelPoster.hover();
   await expect.poll(() => sentinelPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-hover-1440x900.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'work-hover-1440x900.png') });
 
   const seoPoster = page.locator('.portfolio__poster--seo-sensei');
   const posterStart = await seoPoster.boundingBox();
@@ -234,9 +227,9 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
   await page.mouse.move(pointerX, pointerY);
   await page.mouse.down();
   await page.mouse.move(pointerX + 34, pointerY + 12, { steps: 3 });
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'exploration-frame-01.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'exploration-frame-01.png') });
   await page.mouse.move(pointerX + 96, pointerY + 26, { steps: 5 });
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'exploration-frame-02.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'exploration-frame-02.png') });
   await page.mouse.up();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   const movedPoster = await seoPoster.boundingBox();
@@ -247,7 +240,7 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
   expect(movedPoster!.x + movedPoster!.width).toBeLessThanOrEqual(movedScene!.x + movedScene!.width - 10);
   expect(movedPoster!.y).toBeGreaterThanOrEqual(movedScene!.y + 10);
   expect(movedPoster!.y + movedPoster!.height).toBeLessThanOrEqual(movedScene!.y + movedScene!.height - 10);
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-explored-1440x900.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'work-explored-1440x900.png') });
   const preservedOffset = await seoPoster.evaluate((element) => [
     (element as HTMLElement).style.getPropertyValue('--poster-offset-x'),
     (element as HTMLElement).style.getPropertyValue('--poster-offset-y'),
@@ -257,7 +250,7 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
   await expect(page.locator('.portfolio__poster--seo-sensei')).toHaveAttribute('data-current', 'true');
   await page.waitForTimeout(850);
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'project-seo-sensei-1440x900.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'project-seo-sensei-1440x900.png') });
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await expect(seoPoster).toBeFocused();
@@ -266,7 +259,7 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
     (element as HTMLElement).style.getPropertyValue('--poster-offset-x'),
     (element as HTMLElement).style.getPropertyValue('--poster-offset-y'),
   ])).toEqual(preservedOffset);
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-return-context-1440x900.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'work-return-context-1440x900.png') });
 
   const sentinelIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
   await sentinelIndex.click();
@@ -320,18 +313,11 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
   expect(errors).toEqual([]);
 
   await context.close();
-  if (video) {
-    const recordingPath = path.join(m4bEvidenceDirectory, 'work-exploration-walkthrough.webm');
-    const generatedVideoPath = await video.path();
-    await video.saveAs(recordingPath);
-    await rm(generatedVideoPath, { force: true });
-  }
-  await rm(videoDirectory, { recursive: true, force: true });
 });
 
 test('focused project notes remain discoverable on mobile, tablet, and with reduced motion', async ({ page }) => {
   test.setTimeout(60_000);
-  await mkdir(m4bEvidenceDirectory, { recursive: true });
+  await mkdir(evidenceDirectory, { recursive: true });
   for (const width of [390, 320]) {
     for (const project of homepageProjects) {
       await page.setViewportSize({ width, height: 844 });
@@ -348,7 +334,7 @@ test('focused project notes remain discoverable on mobile, tablet, and with redu
       expect(sceneHeight).toBeLessThanOrEqual(470);
       await expectProjectIntroductionInFlow(page);
       if (project.id === 'rag-pdf') {
-        await page.screenshot({ path: path.join(m4bEvidenceDirectory, `focused-rag-pdf-${width}x844.png`) });
+        await page.screenshot({ path: path.join(evidenceDirectory, `focused-rag-pdf-${width}x844.png`) });
       }
       await expectNoHorizontalOverflow(page);
     }
@@ -361,7 +347,7 @@ test('focused project notes remain discoverable on mobile, tablet, and with redu
   await page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ }).click();
   await expect(page.getByRole('region', { name: 'Sentinel project introduction' })).toBeVisible();
   await expectFocusedArtworkLayout(page, 'sentinel');
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'focused-sentinel-768x1024.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'focused-sentinel-768x1024.png') });
   await expectNoHorizontalOverflow(page);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -371,11 +357,11 @@ test('focused project notes remain discoverable on mobile, tablet, and with redu
   await page.locator('.portfolio__poster--rag-pdf').click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await expect(page.locator('.portfolio__poster--sentinel')).toHaveCSS('transition-duration', '0s');
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'work-390x844-reduced-motion.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'work-390x844-reduced-motion.png') });
   await page.locator('.portfolio__work-index').getByRole('link', { name: /SEO-Sensei/ }).click();
   await expect(page.locator('.portfolio__poster--seo-sensei')).toHaveCSS('transition-duration', '0s');
   await expect(page.locator('.portfolio__project-introduction .portfolio__project-summary')).toBeInViewport({ ratio: 0.85 });
-  await page.screenshot({ path: path.join(m4bEvidenceDirectory, 'focused-seo-sensei-390x844-reduced-motion.png') });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'focused-seo-sensei-390x844-reduced-motion.png') });
   await expectNoHorizontalOverflow(page);
 });
 

@@ -10,7 +10,7 @@ if (!project) throw new Error('Sentinel content is missing from the project inde
 const sourceBase = 'https://github.com/Rakshak-D/sentinel';
 const sourceCommit = '63b8e3450e7837be02a77dc10bdf036487753d29';
 const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
-const latestSourceCommit = '2c044aaf3fd8fe334bbf6875a51dfc0843a58084';
+const latestSourceCommit = 'b5f31dd990f6d12ff301cc21456ad364dd66de5e';
 const latestSourceAt = `${sourceBase}/blob/${latestSourceCommit}`;
 const description = 'A source-grounded case study of Sentinel’s in-progress local-first Python CLI: manual tasks, fixture-backed evidence, explicit local-note checks, and demo-only gateway contracts.';
 ---
@@ -226,10 +226,11 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
           </p>
           <p>
             At the pinned revision, CR1 was <strong>in progress</strong> and audit row D was partial: it had no
-            model-mediated triage path. Upstream has since added deterministic, source-bound triage and evaluation over
-            fictional cases; the latest matrix still marks row D partial because the PRIVATE-to-model path remains gated.
-            This case study stays tied to the source revision cited below. Its focused tests establish bounded code
-            behavior, not an end-to-end assistant evaluation or a security certification.
+            model-mediated triage path. Later source changes are documentation-only: an independent scope review now
+            classifies 18 bounded CR1 exit rows as passing and recommends a separate release decision. F13 remains in
+            progress, and private model execution remains gated. This case study stays tied to the source revision
+            cited below. Its focused tests establish bounded code behavior, not an end-to-end assistant evaluation or
+            a security certification.
           </p>
           <div class="sentinel-study__test-record">
             <strong>141 focused upstream tests passed</strong>

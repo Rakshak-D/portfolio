@@ -12,12 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test:e2e": "npm run build && playwright test",
-    "record:evidence": "node scripts/record-interaction.mjs",
-    "record:m2a": "node scripts/record-unified.mjs",
-    "record:m2b": "node scripts/record-unified-m2b.mjs",
-    "record:m2c": "node scripts/record-unified-m2c.mjs",
-    "record:m3a": "node scripts/record-homepage-m3a.mjs"
+    "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "@astrojs/react": "7.1.2",

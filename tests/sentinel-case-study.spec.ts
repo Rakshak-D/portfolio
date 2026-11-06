@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
-const evidenceDirectory = path.join(process.cwd(), 'docs', 'portfolio', 'evidence', 'm5c');
+const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'sentinel');
 const sourceUrl = 'https://github.com/Rakshak-D/sentinel';
 const sourceCommit = '63b8e3450e7837be02a77dc10bdf036487753d29';
 const viewports = [
@@ -53,8 +53,8 @@ test('Sentinel case study is direct-loadable, source-pinned, and readable at rev
     await expect(page.locator('.sentinel-study__map-equivalent li')).toHaveCount(3);
     await expect(page.getByText(/141 focused upstream tests passed/)).toBeVisible();
     await expect(page.getByText(/CR1.*in progress/i)).toBeVisible();
-    await expect(page.getByText(/Upstream has since added deterministic, source-bound triage and evaluation/)).toBeVisible();
-    await expect(page.getByRole('link', { name: /Latest CR1 matrix/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel/blob/2c044aaf3fd8fe334bbf6875a51dfc0843a58084/docs/audit/cr1-release-exit-matrix.md');
+    await expect(page.getByText(/Later source changes are documentation-only/)).toBeVisible();
+    await expect(page.getByRole('link', { name: /Latest CR1 matrix/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel/blob/b5f31dd990f6d12ff301cc21456ad364dd66de5e/docs/audit/cr1-release-exit-matrix.md');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
     await expect(page.locator('h1')).toHaveCount(1);
 
