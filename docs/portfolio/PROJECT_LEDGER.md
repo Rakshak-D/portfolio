@@ -32,10 +32,20 @@
 - Cross-browser review covered Chromium 156.0.8078.4, Firefox 157.0, and WebKit 27.2, all four routes at 1440×900, 768×1024, 390×844 and 320×844, plus core poster/keyboard/return/reduced-motion behavior. No browser exceptions were observed.
 - Three repeated simulated-mobile Lighthouse runs measured CLS 0 after the fallback correction (pre-fix M7C reproduction: 0.097205). No field/Core Web Vitals result is claimed.
 - Upstream RAG-PDF and SEO-Sensei heads were unchanged; Sentinel advanced to `335b3e53c81ed98e783edf663cc0bcc7df7043d6` in two documentation-only commits. Implementation claims remain tied to pinned evidence.
-- Fresh M7C screenshots are under `docs/portfolio/evidence/m7c/`. Manual root-font enlargement exposed clipped oversized text at 320px; this, screen-reader traversal, layered-graphic contrast, publication approval, résumé/contact choices, hosting and host-specific metadata remain open. The site stays private, non-indexable, undeployed and **NOT READY**.
+- Fresh M7C screenshots are under `docs/portfolio/evidence/m7c/`. Manual root-font enlargement exposed clipping at 320px; M7C-R1 records the correction and new evidence. Screen-reader traversal, layered-graphic contrast, publication approval, résumé/contact choices, hosting and host-specific metadata remain open. The site stays private, non-indexable, undeployed and **NOT READY**.
+
+## M7C-R1 — text enlargement and reflow correction
+
+- Continued on `feat/m7c-final-verification` from `a45361b54c7e06097215902817141f6ec1b7fcd7`.
+- Reproduced the 200% root-font defects at 320px. Fixed the homepage fixed-height/clipped mobile scene and absolute identity text; corrected whole-word identity sizing, navigation, case-study grid sizing and opening overflow; wrapped Sentinel links; and moved the mobile focused-project band into normal flow with a visible poster/title/return layout and sticky-header-aware focus scrolling.
+- Added rendered text-range and geometry regressions for all four routes, including homepage identity, index, About/Contact and case-study reading/diagrams. Keyboard, touch, reduced motion, no-JavaScript reading and focused-scene visibility are included.
+- Chromium, Firefox and WebKit checked the four production routes at 1440×900, 768×1024, 390×844 and 320×844; 200% root text was checked at 320×844 and 390×844. Native browser zoom remains unverified; screen-reader traversal and complete layered-artwork contrast review remain open.
+- Final validation: `npm ci` passed (278 packages, 0 vulnerabilities); `npm run check` had 0 diagnostics; `npm run build` emitted 4 routes; `npm run test:e2e` passed 40 Chromium tests (36 retained plus 4 reflow tests); `git diff --check` passed.
+- Fresh actual-browser captures are in `docs/portfolio/evidence/m7c-reflow/`. The old M7C failure captures remain unchanged under `docs/portfolio/evidence/m7c/` for comparison.
+- The focused correction does not approve publication. The site remains private, non-indexable, undeployed and **NOT READY**. See `RELEASE_READINESS.md` for the remaining gates.
 
 ## Milestones and release gate
 
-M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification.
+M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction.
 
-The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A and M7C recommend **NOT READY** for release. M7B removes experiment-only routes and M7C verifies final local UX corrections; neither approves publication or deployment. The site remains private, non-indexable, and unreleased. See `RELEASE_READINESS.md` for outstanding prerequisites.
+The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C and M7C-R1 recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow. None approves publication or deployment. The site remains private, non-indexable, and unreleased. See `RELEASE_READINESS.md` for outstanding prerequisites.

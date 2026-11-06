@@ -14,6 +14,17 @@
 - **Content/source preflight:** RAG-PDF and SEO-Sensei `main` remain at their pinned evidence commits. Sentinel `main` advanced to `335b3e53c81ed98e783edf663cc0bcc7df7043d6`; two intervening commits change documentation only. The bounded CR1 audit is `READY_FOR_OWNER_APPROVAL`, while CR1/F13 remain `IN_PROGRESS`, owner approval is absent, and no release/tag/promotion occurred. The four routes retain `noindex, nofollow, noarchive`; no host-specific canonical, sitemap, or social-image URL was added.
 - **Evidence:** Actual-browser captures are under `docs/portfolio/evidence/m7c/`: homepage arrival, selected Work returns, keyboard focus, three representative case-study routes and reduced motion.
 
+## M7C-R1 — text enlargement and reflow correction
+
+- **Base:** `feat/m7c-final-verification` at `a45361b54c7e06097215902817141f6ec1b7fcd7`; continued on the same feature branch.
+- **Reproduced root causes:** At 320 CSS px and a 200% root font, the homepage's fixed-height, overflow-hidden scene combined with absolutely positioned identity text and oversized no-wrap display type. The case-study openings allowed intrinsic grid/flex widths and oversized navigation/headings to extend outside clipped containers. Sentinel's inline-flex links also kept their text wider than the tap target. The mobile focused-project region was overlaid on the artwork and its keyboard focus could put the band beneath the sticky header.
+- **Corrections:** The mobile homepage scene now grows in normal flow; identity/descriptor and navigation wrap without splitting names; mobile Work identity/descriptor use separate rows. Case-study content grids can shrink, opening containers no longer clip reading text, and narrow study navigation stacks whole labels. Sentinel links wrap inside their targets. The mobile project focus region now follows the poster field in the scene, uses a compact fluid title, and scrolls the complete focused scene below the enlarged sticky header. Normal desktop compositions remain unchanged.
+- **Validation method:** Playwright applied `html { font-size: 200% }` to the built pages at 320×844 and 390×844 CSS px. Geometry checks measured selected text ranges against their boxes, viewport bounds and clipping ancestors, including navigation, homepage identity/descriptor/aperture, project index, About/Contact, case-study titles, links and reading/diagram text. Touch selection, keyboard focus, Escape/return, reduced motion and JavaScript-disabled reading were checked. This is root-font enlargement, not browser-native zoom.
+- **Cross-browser:** Chromium `156.0.8078.4`, Firefox `157.0` and WebKit `27.2` each checked all four production routes at 1440×900, 768×1024, 390×844 and 320×844, plus 200% root text at 320px and 390px, poster selection/Escape and reduced motion. No horizontal layout failures or console/page exceptions were observed in those runs. Chromium touch emulation passed.
+- **Validation:** `npm ci` passed (278 packages installed, 0 vulnerabilities); `npm run check` passed (20 Astro files, 0 diagnostics); `npm run build` emitted exactly 4 routes; `npm run test:e2e` passed all 40 Chromium tests, retaining the 36-test M7C suite and adding 4 reflow tests; `git diff --check` passed.
+- **Evidence:** Before captures remain at `docs/portfolio/evidence/m7c/text-enlargement-home-200pct-320x844.png` and `text-enlargement-seo-200pct-320x844.png`. New Chromium captures are in `docs/portfolio/evidence/m7c-reflow/`, including enlarged homepage identity/Work/focus/Contact, all three enlarged case-study openings, reduced motion, and ordinary desktop/mobile route regressions.
+- **Limitations:** Native browser zoom was not verified. Screen-reader traversal, complete layered-artwork/diagram contrast review, physical-device touch, host behavior, publication approval and hosting remain open. These checks do not establish WCAG conformance. The site remains private, non-indexable and undeployed; recommendation remains **NOT READY**.
+
 The final local production build contained `index.html` and exactly `work/rag-pdf/index.html`, `work/sentinel/index.html`, and `work/seo-sensei/index.html`; the production-preview suite confirmed that all five former `/lab/` routes remain absent. No screen reader or browser-native zoom test was available. Local simulated-mobile Lighthouse results are described below; host-level performance and security remain unmeasured.
 
 ## Audit basis
@@ -41,7 +52,7 @@ Prior milestone branches and their evidence were present on `origin` before dele
 
 ## Accessibility, responsive behavior and cross-browser scope
 
-The M7A audit reported no automated axe violations and no overflow in its 200% text-enlargement check. M7C manually repeated route/keyboard/reduced-motion checks; sampled solid-color text contrasts are listed in the M7C section above. Its 200% root-font-size check at 320px found oversized headings/navigation extending beyond their clipped containers on the homepage and case studies. This is not browser-native zoom, which remains untested. M7A's layered artwork/diagram contrast review and physical screen-reader traversal also remain outstanding.
+The M7A audit reported no automated axe violations and no overflow in its 200% text-enlargement check. M7C manually repeated route/keyboard/reduced-motion checks; sampled solid-color text contrasts are listed in the M7C section above. M7C-R1 reproduced and corrected the 200% root-font-size clipping at 320px, then checked text geometry at 320px and 390px in Chromium, Firefox and WebKit. This is not browser-native zoom, which remains untested. M7A's layered artwork/diagram contrast review and physical screen-reader traversal also remain outstanding.
 
 M7C reran Chromium, Firefox and WebKit against each of the four routes at all four review widths, plus poster selection, return focus, case-study navigation and reduced motion. All three engines produced zero observed page/console exceptions. Playwright touch coverage passed in Chromium. No physical-device touch test or assistive-technology user test is claimed.
 
@@ -76,7 +87,7 @@ M7C rechecked the upstream heads read-only on 2026-11-06. RAG-PDF remains `7e952
 - Obtain explicit publication approval for the personal content and project narratives.
 - Select a host/domain, configure deployment, HTTPS, security headers, redirects and error behavior, then verify them on that host.
 - Remove `noindex` only after explicit release approval. Do not treat it, or repository privacy, as a substitute for access control.
-- Correct the documented 200% root-font text clipping before release, then verify actual browser zoom and reflow.
+- Verify native browser zoom/reflow on the target browser and device; root-font 200% reflow is covered by M7C-R1 but is not a substitute for native zoom.
 - Complete manual screen-reader and layered-artwork/diagram contrast review; recheck upstream source freshness and host behavior at release.
 
 **P2 — resolve or explicitly accept:**

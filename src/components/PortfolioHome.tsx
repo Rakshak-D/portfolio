@@ -76,7 +76,13 @@ export default function PortfolioHome() {
     const target = restoreFocusRef.current;
     restoreFocusRef.current = null;
     if (view === 'project') {
-      focusRef.current?.focus();
+      const focusRegion = focusRef.current;
+      if (window.matchMedia('(max-width: 700px)').matches) {
+        focusRegion?.focus({ preventScroll: true });
+        focusRegion?.closest('.portfolio__scene')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      } else {
+        focusRegion?.focus();
+      }
     } else if (target) {
       target.focus();
     } else if (view === 'work') {

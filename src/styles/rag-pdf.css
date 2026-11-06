@@ -37,7 +37,7 @@ body:has(.rag-study) {
   width: min(100%, 1680px);
   margin: 0 auto;
   padding: clamp(1.1rem, 3vw, 2.25rem) clamp(1rem, 5vw, 5rem) clamp(1.3rem, 3.4vw, 3rem);
-  overflow: hidden;
+  overflow: visible;
   background: var(--site-paper);
   color: var(--site-ink);
 }
@@ -395,6 +395,14 @@ body:has(.rag-study) {
 .rag-study__closing a { display: inline-flex; min-height: 48px; align-items: center; color: var(--site-paper); font-weight: 650; text-decoration-color: var(--site-coral); }
 .rag-study__closing a:hover { color: var(--site-coral); }
 
+@media (max-width: 700px) {
+  .rag-study :is(h1, h2, h3, p, li, a, figcaption, code, pre) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 900px) {
   .rag-study__opening h1 { font-size: clamp(5rem, 17vw, 9rem); }
   .rag-study__opening-body { grid-template-columns: minmax(0, 1.1fr) minmax(12rem, .72fr); gap: 1.5rem; }
@@ -410,18 +418,19 @@ body:has(.rag-study) {
 
 @media (max-width: 620px) {
   .rag-study__header { min-height: 62px; gap: .35rem; padding: .4rem .7rem; }
-  .rag-study__header .portfolio__navigation { max-width: calc(100% - 3rem); flex-wrap: wrap; justify-content: flex-end; gap: .1rem .42rem; }
-  .rag-study__header .portfolio__navigation a { min-height: 40px; font-size: .78rem; white-space: nowrap; }
+  .rag-study__header .portfolio__navigation { width: 100%; max-width: 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-end; gap: .1rem .42rem; }
+  .rag-study__header .portfolio__navigation a { min-height: 40px; max-width: 100%; font-size: .78rem; line-height: 1.25; overflow-wrap: normal; word-break: normal; white-space: normal; }
   .rag-study__opening { padding: 1.2rem .95rem 1.5rem; }
   .rag-study__opening::before { inset: .55rem; }
-  .rag-study__opening-rail { margin: 0 0 1.3rem; font-size: .78rem; }
-  .rag-study__opening h1 { margin-bottom: 1.2rem; font-size: clamp(3.45rem, 15vw, 5rem); }
+  .rag-study__opening-rail { min-width: 0; flex-wrap: wrap; margin: 0 0 1.3rem; font-size: .78rem; overflow-wrap: anywhere; }
+  .rag-study__opening h1 { min-width: 0; max-width: 100%; flex-wrap: wrap; margin-bottom: 1.2rem; font-size: clamp(2rem, 18vw, 3.45rem); line-height: .9; overflow-wrap: anywhere; white-space: normal; }
   .rag-study__opening-body { grid-template-columns: 1fr; gap: 1.15rem; padding-top: 1rem; }
-  .rag-study__deck { max-width: 28rem; margin-bottom: .7rem; font-size: clamp(1.65rem, 7.5vw, 2.2rem); }
+  .rag-study__opening-copy { width: 100%; min-width: 0; }
+  .rag-study__deck { max-width: 100%; margin-bottom: .7rem; font-size: clamp(1.65rem, 7.5vw, 2.2rem); }
   .rag-study__lead { font-size: 1rem; line-height: 1.62; }
   .rag-study__scope { margin-top: .75rem; font-size: .94rem; }
-  .rag-study__opening-links { gap: .1rem .9rem; margin-top: .6rem; }
-  .rag-study__opening-links a { min-height: 44px; font-size: .92rem; }
+  .rag-study__opening-links { min-width: 0; gap: .1rem .9rem; margin-top: .6rem; }
+  .rag-study__opening-links a { min-height: 44px; font-size: .92rem; line-height: 1.3; }
   .rag-study__poster { width: min(72vw, 255px); }
   .rag-study__poster figcaption { font-size: .82rem; }
   .rag-study__opening-foot { margin-top: 1.1rem; font-size: .82rem; }
@@ -466,9 +475,9 @@ body:has(.rag-study) {
 
 @media (max-width: 350px) {
   .rag-study__header { min-height: 84px; align-items: center; }
-  .rag-study__header .portfolio__navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .15rem; }
-  .rag-study__header .portfolio__navigation a { min-height: 36px; justify-content: flex-end; font-size: .78rem; }
-  .rag-study__opening h1 { font-size: 3.25rem; }
+  .rag-study__header .portfolio__navigation { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rag-study__header .portfolio__navigation a { min-width: 0; min-height: 36px; justify-content: flex-end; font-size: .78rem; text-align: right; }
+  .rag-study__opening h1 { font-size: clamp(2rem, 18vw, 3.25rem); }
   .rag-study__opening-rail { font-size: .72rem; }
   .rag-study__notebook-record ul { grid-template-columns: 1fr; }
 }

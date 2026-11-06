@@ -451,6 +451,15 @@ body:has(.seo-study) {
 .seo-study__closing a { display: inline-flex; min-height: 48px; align-items: center; font-weight: 650; }
 .seo-study__closing a:hover { color: var(--site-coral); }
 
+@media (max-width: 700px) {
+  .seo-study :is(h1, h2, h3, p, li, a, figcaption, pre, th, td) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .seo-study :is(section, article, nav, figure, ul, ol, table, div) { min-width: 0; }
+}
+
 @media (max-width: 900px) {
   .seo-study__hero {
     min-height: 760px;
@@ -541,7 +550,7 @@ body:has(.seo-study) {
   .seo-study__section-heading h2,
   .seo-study__section-heading > p:last-child { grid-column: 1; }
   .seo-study__kicker { margin-top: 0; }
-  .seo-study__section-heading h2 { font-size: clamp(2.5rem, 12vw, 3.6rem); }
+  .seo-study__section-heading h2 { max-width: 100%; font-size: clamp(2.5rem, 12vw, 3.6rem); }
   .seo-study__section-heading > p:last-child { margin-top: .2rem; font-size: 1rem; line-height: 1.6; }
   .seo-study__flow-steps { grid-template-columns: 1fr; }
   .seo-study__flow-steps li,
