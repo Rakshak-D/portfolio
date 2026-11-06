@@ -60,13 +60,14 @@
 
 ## Milestones and release gate
 
-## M7D-R2 — authentication recheck
+## M7D-R2 — authentication and preflight gate
 
-- `npx --yes vercel@65.12.1 whoami --format json` in the approved-source worktree returned `loggedIn: false`, `linkedProject: null` (exit code 1). The isolated source remains clean at `bf5a197172324d836368d0a71676aaccc20772af`; no `.vercel` link, project link or deployment was created.
-- No credentials were requested or exposed. The original failed deployment remains unchanged; M7D is still blocked pending authenticated CLI access.
+- The first CLI check returned unauthenticated. On 2026-11-06, after login, `whoami` succeeded for team `31rakshak-1370` (`team_bshlk83MUpxCCdXcELx6QhqS`). CLI project inspection and Vercel read-back confirmed project `rakshak-portfolio-preview` (`prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L`) and SSO protection for `all` deployments. CLI 65.12.1 explicitly supports `--environment preview`.
+- At approved application SHA `bf5a197172324d836368d0a71676aaccc20772af`, `npm ci`, `npm run check` (20 files, 0 diagnostics), and `npm run build` (four routes) passed. `npm run test:e2e` failed with 37 passed and 3 timeouts: SEO-Sensei source-link `rel` checking, homepage keyboard/touch context close, and project-selection scene state.
+- No project link or deployment was attempted after the failing browser suite. The source worktree remains clean and detached; `.vercel` is absent. The prior failed Production deployment is unchanged, and M7D remains blocked before hosting verification.
 
 ## Milestones and release gate
 
-M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction → M7D protected preview attempt (blocked) → M7D-R1 authenticated CLI gate (blocked) → M7D-R2 authentication recheck (blocked).
+M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction → M7D protected preview attempt (blocked) → M7D-R1 authenticated CLI gate (blocked) → M7D-R2 authenticated preflight retry (blocked by browser tests).
 
-The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C, M7C-R1, M7D, M7D-R1 and M7D-R2 recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow; M7D confirms project-level all-deployment protection but does not establish a successful Preview; M7D-R1 confirms the CLI supports Preview; M7D-R2 confirms the CLI is still unauthenticated. The site remains private, non-indexable and unreleased. See `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md` for outstanding prerequisites.
+The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C, M7C-R1, M7D, M7D-R1 and M7D-R2 recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow; M7D confirms project-level all-deployment protection but does not establish a successful Preview; M7D-R2 verifies authenticated project access and Preview targeting, but stops at three local browser-test failures before linking or deploying. The site remains private, non-indexable and unreleased. See `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md` for outstanding prerequisites.

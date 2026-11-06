@@ -1,6 +1,6 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. M7D-R2 reconfirmed that the local CLI is unauthenticated, so no new deployment was attempted.
+**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. The authenticated M7D-R2 retry verified the existing project, All Deployments protection, and explicit Preview targeting, but its local browser suite failed three tests; no project link or deployment was attempted.
 
 ## M7C — final UX corrections and verification
 
@@ -50,6 +50,13 @@ The final local production build contained `index.html` and exactly `work/rag-pd
 
 - In the isolated approved-source worktree, `npx --yes vercel@65.12.1 whoami --format json` returned `loggedIn: false`, `cliVersion: 65.12.1`, and `linkedProject: null` (exit code 1). No Vercel link or deployment command was run.
 - The worktree remains clean at `bf5a197172324d836368d0a71676aaccc20772af`; `.vercel` is absent. No deployment record changed. A successful protected Preview, authenticated application checks, and host-level security/performance measurements remain unresolved.
+
+### Authenticated retry and validation gate
+
+- On 2026-11-06 the same CLI succeeded as team `31rakshak-1370` (`team_bshlk83MUpxCCdXcELx6QhqS`). CLI project inspection confirmed `rakshak-portfolio-preview` (`prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L`), owned by that team, with Astro and Node `24.x`. Vercel read-back confirmed SSO protection enabled for `all` deployments.
+- CLI `deploy --help` explicitly offers `--environment preview`. `npm ci`, `npm run check` (20 files, zero diagnostics), and `npm run build` (four routes) passed at approved source SHA `bf5a197172324d836368d0a71676aaccc20772af`.
+- `npm run test:e2e` failed: 37 passed, 3 failed. SEO-Sensei source-link checking timed out on `rel`; the homepage keyboard/touch test timed out during context close; and project-data selection timed out waiting for `.portfolio__scene[data-state="project"]`. The run was not retried or debugged.
+- No project link or deployment was attempted after the failed suite. `.vercel` is absent; no hosted application, routes, headers, or authenticated browser behavior have been verified. Recommendation remains **NOT READY**.
 
 ## Audit basis
 

@@ -1,6 +1,6 @@
 # M7D hosted preview status
 
-**Status: BLOCKED — no successful Preview deployment.** M7D-R2 repeated the authenticated CLI check under the same Windows account and Vercel CLI 65.12.1; it still reports `loggedIn: false`. The project was not linked and no Preview deployment was attempted. The portfolio remains private, non-indexable and not approved for release.
+**Status: BLOCKED — no successful Preview deployment.** The M7D-R2 authenticated retry verified the existing project, All Deployments protection, and the CLI's explicit Preview selector. The required local Playwright suite then failed three tests, so the project was not linked and no deployment was attempted. The portfolio remains private, non-indexable and not approved for release.
 
 ## Source and account
 
@@ -52,3 +52,12 @@ The site remains `noindex, nofollow, noarchive`. Publication approval, a success
 - Ran `npx --yes vercel@65.12.1 whoami --format json` from `C:\RAKSHAK\MY CODE\portfolio-m7d-r1` in the current Windows account. It exited 1 and returned `{"loggedIn":false,"cliVersion":"65.12.1","linkedProject":null}`.
 - The source worktree remains detached and clean at `bf5a197172324d836368d0a71676aaccc20772af`; `.vercel` is absent. Since CLI authentication is unavailable, team/project access could not be verified through the CLI, the existing project was not linked, and no deployment command was run. No deployment record was created or changed by M7D-R2.
 - No tokens were requested, printed, exported or persisted. The prior M7D failed Production-target deployment remains the only deployment record; the hosted-preview objective remains blocked.
+
+## M7D-R2 — authenticated preflight retry
+
+- On 2026-11-06, `npx --yes vercel@65.12.1 whoami --format json` succeeded in the approved source worktree. It identified account/team slug `31rakshak-1370` and team ID `team_bshlk83MUpxCCdXcELx6QhqS` (Hobby plan); no credentials were exposed.
+- `vercel project inspect prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L --json --scope 31rakshak-1370` returned the expected `rakshak-portfolio-preview` project ID, owner/team, Astro framework and Node `24.x`. Vercel project read-back confirmed `ssoProtection.enabled: true` and `deploymentType: all`; password protection is disabled. The existing failed Production deployment remains `dpl_9kyy8yEhYrepYa2qGi4f8Kf5pWfD` in `ERROR` state.
+- CLI 65.12.1 `deploy --help` explicitly supports `--environment preview`; no environment-variable selector was used as a deployment-target substitute.
+- Source SHA `bf5a197172324d836368d0a71676aaccc20772af`: `npm ci` passed (278 packages), `npm run check` passed (20 files, no diagnostics), and `npm run build` emitted exactly the four production routes. `npm run test:e2e` failed with 37 passed and 3 failed: the SEO-Sensei source-link check timed out checking `rel`; the homepage keyboard/touch test timed out during context close; and the project-data test timed out waiting for the selected scene state. No retry or diagnosis was performed.
+- **Stop:** no `vercel link` or deployment command was run after the browser suite failed. `.vercel` remains absent; the source worktree is detached at the approved SHA with no tracked modifications. No new deployment ID or URL exists, and hosted application checks were not performed.
+- GitHub Actions [run 42215365510](https://github.com/Rakshak-D/portfolio/actions/runs/42215365510) passed on documentation commit `5e4e5832e7376af7b0d8928761a951115d0e520a`; it validates the documentation branch, not a hosted application.
