@@ -1012,7 +1012,7 @@ body:has(.portfolio-home) {
   .portfolio__scene[data-state="work"] .portfolio__poster--seo-sensei { top: 53%; left: 29%; width: 45%; transform: rotate(-2deg); }
   .portfolio__return-identity { position: relative; bottom: auto; left: auto; grid-column: 1 / -1; grid-row: 4; justify-self: start; min-height: 44px; }
 
-  .portfolio__scene[data-state="project"] { min-height: 0; grid-template-rows: auto auto minmax(240px, 1fr) auto; }
+  .portfolio__scene[data-state="project"] { min-height: 0; grid-template-rows: auto auto minmax(240px, 1fr) auto; gap: .65rem; }
   .portfolio__scene[data-state="project"] .portfolio__art-field { grid-column: 1 / -1; grid-row: 3; min-height: 240px; }
   .portfolio__scene[data-state="project"] .portfolio__poster[data-current="true"] { top: 14%; left: 5%; width: 44%; }
   .portfolio__scene[data-state="project"] .portfolio__focus {
