@@ -1,6 +1,6 @@
 # M7D hosted preview status
 
-**Status: BLOCKED — no successful Preview deployment.** M7D-R1 confirmed that the local Vercel CLI is unauthenticated, so the existing project cannot be safely linked and the Preview deployment was not attempted. The portfolio remains private, non-indexable and not approved for release.
+**Status: BLOCKED — no successful Preview deployment.** M7D-R2 repeated the authenticated CLI check under the same Windows account and Vercel CLI 65.12.1; it still reports `loggedIn: false`. The project was not linked and no Preview deployment was attempted. The portfolio remains private, non-indexable and not approved for release.
 
 ## Source and account
 
@@ -46,3 +46,9 @@ The site remains `noindex, nofollow, noarchive`. Publication approval, a success
 - **Vercel read-back:** the existing project remains `rakshak-portfolio-preview` (`prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L`) in team `31rakshak-1370`, framework `astro`, Node `24.x`, no Git connection, with Vercel Authentication `deploymentType: all`. The previous failed deployment remains unchanged; no new deployment was created.
 - **Source validation:** in the isolated worktree, `npm ci` passed (278 packages; zero vulnerabilities reported), `npm run check` passed (20 files; zero diagnostics), `npm run build` emitted exactly the four production routes, and `npm run test:e2e` passed all 40 Chromium tests. The source checkout remains detached at the approved SHA; only generated ignored build/test files and `node_modules/` were added by validation.
 - **Stop:** no CLI link or deployment was attempted after `whoami` reported unauthenticated. The Preview target is supported, but the mandatory authenticated project-link check failed. Do not use the API deployment path or proceed until authenticated Vercel CLI access is available and the linked `.vercel/project.json` can be checked against the expected team/project IDs.
+
+## M7D-R2 — authentication recheck
+
+- Ran `npx --yes vercel@65.12.1 whoami --format json` from `C:\RAKSHAK\MY CODE\portfolio-m7d-r1` in the current Windows account. It exited 1 and returned `{"loggedIn":false,"cliVersion":"65.12.1","linkedProject":null}`.
+- The source worktree remains detached and clean at `bf5a197172324d836368d0a71676aaccc20772af`; `.vercel` is absent. Since CLI authentication is unavailable, team/project access could not be verified through the CLI, the existing project was not linked, and no deployment command was run. No deployment record was created or changed by M7D-R2.
+- No tokens were requested, printed, exported or persisted. The prior M7D failed Production-target deployment remains the only deployment record; the hosted-preview objective remains blocked.

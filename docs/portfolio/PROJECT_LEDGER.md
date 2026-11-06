@@ -60,6 +60,13 @@
 
 ## Milestones and release gate
 
-M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction → M7D protected preview attempt (blocked) → M7D-R1 authenticated CLI gate (blocked).
+## M7D-R2 — authentication recheck
 
-The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C, M7C-R1, M7D and M7D-R1 recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow; M7D confirms project-level all-deployment protection but does not establish a successful Preview; M7D-R1 confirms the CLI supports Preview but is unauthenticated. The site remains private, non-indexable and unreleased. See `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md` for outstanding prerequisites.
+- `npx --yes vercel@65.12.1 whoami --format json` in the approved-source worktree returned `loggedIn: false`, `linkedProject: null` (exit code 1). The isolated source remains clean at `bf5a197172324d836368d0a71676aaccc20772af`; no `.vercel` link, project link or deployment was created.
+- No credentials were requested or exposed. The original failed deployment remains unchanged; M7D is still blocked pending authenticated CLI access.
+
+## Milestones and release gate
+
+M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction → M7D protected preview attempt (blocked) → M7D-R1 authenticated CLI gate (blocked) → M7D-R2 authentication recheck (blocked).
+
+The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C, M7C-R1, M7D, M7D-R1 and M7D-R2 recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow; M7D confirms project-level all-deployment protection but does not establish a successful Preview; M7D-R1 confirms the CLI supports Preview; M7D-R2 confirms the CLI is still unauthenticated. The site remains private, non-indexable and unreleased. See `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md` for outstanding prerequisites.

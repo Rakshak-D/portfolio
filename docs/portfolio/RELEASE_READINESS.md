@@ -1,6 +1,6 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. M7D-R1 confirmed the CLI supports Preview but is not authenticated, so no second deployment was attempted.
+**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. M7D-R2 reconfirmed that the local CLI is unauthenticated, so no new deployment was attempted.
 
 ## M7C — final UX corrections and verification
 
@@ -45,6 +45,11 @@ The final local production build contained `index.html` and exactly `work/rag-pd
 - Vercel CLI `65.12.1`, run through `npx` because the executable is not installed on PATH, documents `--environment preview`. However, `whoami --format json` returned `loggedIn: false`, and there was no `.vercel/project.json`. Therefore the required authenticated link and CLI-side project/auto-deployment checks could not be completed. No new deployment or project link was attempted.
 - The existing project's Vercel API read-back still shows Astro, Node `24.x`, the expected project/team IDs, no Git connection, and `ssoProtection.enabled: true`, `deploymentType: all`. The M7D failed Production-target deployment remains unchanged.
 - No application-source or dependency change was needed. This remains a deployment-authentication blocker; the site is not hosted successfully and is **NOT READY** for release.
+
+## M7D-R2 — authentication recheck
+
+- In the isolated approved-source worktree, `npx --yes vercel@65.12.1 whoami --format json` returned `loggedIn: false`, `cliVersion: 65.12.1`, and `linkedProject: null` (exit code 1). No Vercel link or deployment command was run.
+- The worktree remains clean at `bf5a197172324d836368d0a71676aaccc20772af`; `.vercel` is absent. No deployment record changed. A successful protected Preview, authenticated application checks, and host-level security/performance measurements remain unresolved.
 
 ## Audit basis
 
