@@ -23,7 +23,7 @@ Prior milestone branches and their evidence were present on `origin` before dele
 - `npm run build` — passed; exactly 4 static routes emitted.
 - `npm run test:e2e` — passed; 34 Chromium tests. This is the retained production coverage after removing the proof-only suite; 20 lab-specific test cases were removed. It includes the new generated-route inventory and failed-preview-response assertions for `/lab/` routes.
 - `git diff --check` — passed on the reviewed M7B diff.
-- GitHub Actions workflow — retains minimal `contents: read` permission and runs install, check, build and Chromium tests; its action runtime versions are updated in a separate CI-only commit. The final pushed run is reported in the M7B completion report.
+- GitHub Actions workflow — retains minimal `contents: read` permission and runs install, check, build and Chromium tests. The checkout and setup-node steps use verified Node 24-compatible releases `actions/checkout@v7.0.1` and `actions/setup-node@v7.1.0`; permissions and build behavior are unchanged. The final pushed run is reported in the M7B completion report.
 
 ## Accessibility, responsive behavior and cross-browser scope
 
