@@ -34,6 +34,6 @@ Environment: Windows, Node `v24.14.0`, npm `11.12.1`.
 
 ## Outcome and next gate
 
-The protection requirement passed, but the hosted-preview objective did not. The unexpected Production classification and Astro build selection must be resolved before another deployment attempt. Until a Preview-only workflow is confirmed, do not treat the generated deployment URL as a hosted preview. The failed API deployment has no GitHub Actions run; the documentation branch's workflow result will be recorded after push.
+The protection requirement passed, but the hosted-preview objective did not. The unexpected Production classification and Astro build selection must be resolved before another deployment attempt. Until a Preview-only workflow is confirmed, do not treat the generated deployment URL as a hosted preview. GitHub Actions [run 42209942200](https://github.com/Rakshak-D/portfolio/actions/runs/42209942200) passed on documentation commit `4d12389052ac38e17d103b58993fb3c8fbc4f3e9`; it validates the repository checks, not a hosted application.
 
 The site remains `noindex, nofollow, noarchive`. Publication approval, a successful protected Preview, host behavior and headers, authenticated route testing, browser-native zoom, screen-reader traversal, résumé/contact decisions, and a hostname-specific release plan remain unresolved. Release recommendation: **NOT READY**.
