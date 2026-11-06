@@ -52,8 +52,14 @@
 - Unauthenticated requests to the failed deployment URL's root and font path returned HTTP 302 to Vercel SSO; the project alias returned 404. No authenticated app test or hosted screenshot was possible. No bypass link was created. A Preview-only deployment mechanism remains unresolved; see `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md`.
 - Repository source and dependencies are unchanged. The site remains private, `noindex`, undeployed as a successful application, and **NOT READY** for release.
 
+## M7D-R1 — authenticated CLI gate
+
+- Created detached worktree `C:\RAKSHAK\MY CODE\portfolio-m7d-r1` at approved application SHA `bf5a197172324d836368d0a71676aaccc20772af`; verified its 96 tracked source files, Astro config, package lock, source, fonts/licenses and tests.
+- Vercel CLI `65.12.1` supports explicit Preview via `--environment preview`, but `whoami --format json` returned `loggedIn: false`; no CLI project link or deployment was attempted. Existing Vercel API read-back still confirms the expected Astro project, Node `24.x`, no Git connection, and `all` authentication protection.
+- On the isolated source worktree, `npm ci`, `npm run check`, `npm run build` (four routes), and `npm run test:e2e` (40 tests) passed. No production source or dependencies changed; hosted preview remains blocked pending authenticated CLI access.
+
 ## Milestones and release gate
 
-M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction → M7D protected preview attempt (blocked).
+M0 baseline → M1 comparative proofs → M2 unified visual foundation → M3 homepage → M4 evidence-backed Work experience → M5 three case studies → M6 About/Contact foundation → M7A quality audit → M7B release-candidate source isolation → M7C final UX verification → M7C-R1 text enlargement and reflow correction → M7D protected preview attempt (blocked) → M7D-R1 authenticated CLI gate (blocked).
 
-The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C, M7C-R1 and M7D recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow; M7D confirms project-level all-deployment protection but does not establish a successful Preview. The site remains private, non-indexable and unreleased. See `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md` for outstanding prerequisites.
+The Atlas-led spatial editorial direction with Framebreak-inspired typography and transformations was approved for this portfolio. M7A, M7C, M7C-R1, M7D and M7D-R1 recommend **NOT READY** for release. M7B removes experiment-only routes; M7C resolves return-context and hydration/CLS issues; M7C-R1 corrects root-font enlargement reflow; M7D confirms project-level all-deployment protection but does not establish a successful Preview; M7D-R1 confirms the CLI supports Preview but is unauthenticated. The site remains private, non-indexable and unreleased. See `RELEASE_READINESS.md` and `HOSTED_PREVIEW.md` for outstanding prerequisites.

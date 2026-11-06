@@ -1,6 +1,6 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. Cleanup and passing CI do not constitute publication approval.
+**Recommendation: NOT READY.** M7B isolates the intended production routes and retains their review gate. The repository remains private. M7D created a protected Vercel project, but no successful application deployment exists; the first API attempt was classified as Production and failed before serving the site. M7D-R1 confirmed the CLI supports Preview but is not authenticated, so no second deployment was attempted.
 
 ## M7C — final UX corrections and verification
 
@@ -38,6 +38,13 @@ The final local production build contained `index.html` and exactly `work/rag-pd
 - **Exposure check:** unauthenticated GET requests to the failed deployment URL's `/` and a font asset both returned HTTP 302 to Vercel SSO. This confirms the configured access gate on those requests, but does not verify an application because the build failed. The project alias returned HTTP 404. No authenticated application test or hosted screenshot is available; the CLI is not installed, and no shareable bypass was generated.
 - **Stop condition:** no retry was made because the API selected Production instead of the required Preview environment. Do not treat this failed attempt as a hosted preview or public release. A safe Preview-only deployment path must be established before another upload/deployment attempt.
 - **Repository state:** this milestone changes documentation only; application source, dependencies, route count and `noindex` directives are unchanged. GitHub Actions [run 42209942200](https://github.com/Rakshak-D/portfolio/actions/runs/42209942200) passed on documentation commit `4d12389052ac38e17d103b58993fb3c8fbc4f3e9`; it does not establish hosted application success.
+
+## M7D-R1 — authenticated CLI stop
+
+- The approved source SHA `bf5a197172324d836368d0a71676aaccc20772af` was checked in a detached, isolated worktree. `npm ci`, `npm run check`, `npm run build` (four static routes), and `npm run test:e2e` (40 Chromium tests) passed there.
+- Vercel CLI `65.12.1`, run through `npx` because the executable is not installed on PATH, documents `--environment preview`. However, `whoami --format json` returned `loggedIn: false`, and there was no `.vercel/project.json`. Therefore the required authenticated link and CLI-side project/auto-deployment checks could not be completed. No new deployment or project link was attempted.
+- The existing project's Vercel API read-back still shows Astro, Node `24.x`, the expected project/team IDs, no Git connection, and `ssoProtection.enabled: true`, `deploymentType: all`. The M7D failed Production-target deployment remains unchanged.
+- No application-source or dependency change was needed. This remains a deployment-authentication blocker; the site is not hosted successfully and is **NOT READY** for release.
 
 ## Audit basis
 

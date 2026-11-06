@@ -1,6 +1,6 @@
 # M7D hosted preview status
 
-**Status: BLOCKED — no successful Preview deployment.** The only deployment attempt failed before serving the application. The portfolio remains private, non-indexable and not approved for release.
+**Status: BLOCKED — no successful Preview deployment.** M7D-R1 confirmed that the local Vercel CLI is unauthenticated, so the existing project cannot be safely linked and the Preview deployment was not attempted. The portfolio remains private, non-indexable and not approved for release.
 
 ## Source and account
 
@@ -37,3 +37,12 @@ Environment: Windows, Node `v24.14.0`, npm `11.12.1`.
 The protection requirement passed, but the hosted-preview objective did not. The unexpected Production classification and Astro build selection must be resolved before another deployment attempt. Until a Preview-only workflow is confirmed, do not treat the generated deployment URL as a hosted preview. GitHub Actions [run 42209942200](https://github.com/Rakshak-D/portfolio/actions/runs/42209942200) passed on documentation commit `4d12389052ac38e17d103b58993fb3c8fbc4f3e9`; it validates the repository checks, not a hosted application.
 
 The site remains `noindex, nofollow, noarchive`. Publication approval, a successful protected Preview, host behavior and headers, authenticated route testing, browser-native zoom, screen-reader traversal, résumé/contact decisions, and a hostname-specific release plan remain unresolved. Release recommendation: **NOT READY**.
+
+## M7D-R1 — authenticated CLI gate
+
+- **Source checkout:** a detached Git worktree at `C:\RAKSHAK\MY CODE\portfolio-m7d-r1` was created at approved source SHA `bf5a197172324d836368d0a71676aaccc20772af`. It contains 96 tracked files, including Astro config, `package.json`, `package-lock.json`, `src/`, `public/fonts/` and licenses, Playwright config and tests. No `.vercel` link, `dist/`, or `node_modules/` existed at creation; no credential-named tracked files were found.
+- **CLI:** `vercel` is not installed on PATH. `npx --yes vercel@latest --version` resolved Vercel CLI `65.12.1`; `vercel deploy --help` explicitly lists `--environment` values `production`, `preview`, and custom environments. The required preview option is therefore available as `--environment preview`.
+- **Authentication/link gate:** `npx --yes vercel@latest whoami --format json` returned `loggedIn: false` and `linkedProject: null`. The directory has no `.vercel/project.json`; without CLI authentication, it was not linked, and neither project identity nor absence of Git auto-deployment could be verified through the CLI. No credentials were requested, read or exposed.
+- **Vercel read-back:** the existing project remains `rakshak-portfolio-preview` (`prj_ral3cc2MmTlMxA2aSc4ScfJbdR9L`) in team `31rakshak-1370`, framework `astro`, Node `24.x`, no Git connection, with Vercel Authentication `deploymentType: all`. The previous failed deployment remains unchanged; no new deployment was created.
+- **Source validation:** in the isolated worktree, `npm ci` passed (278 packages; zero vulnerabilities reported), `npm run check` passed (20 files; zero diagnostics), `npm run build` emitted exactly the four production routes, and `npm run test:e2e` passed all 40 Chromium tests. The source checkout remains detached at the approved SHA; only generated ignored build/test files and `node_modules/` were added by validation.
+- **Stop:** no CLI link or deployment was attempted after `whoami` reported unauthenticated. The Preview target is supported, but the mandatory authenticated project-link check failed. Do not use the API deployment path or proceed until authenticated Vercel CLI access is available and the linked `.vercel/project.json` can be checked against the expected team/project IDs.
