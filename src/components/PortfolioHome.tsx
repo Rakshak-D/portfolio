@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { homepageContent, homepageProjects } from '../data/homepage';
 import ProjectPosterArtwork from './ProjectPosterArtwork';
 
@@ -43,6 +43,7 @@ function ProjectCopy({ project, summaryId }: { project: Project; summaryId?: str
 
 export default function PortfolioHome() {
   const [view, setView] = useState<View>('identity');
+  const [handoffActive, setHandoffActive] = useState(false);
   const [selectedId, setSelectedId] = useState<ProjectId>('rag-pdf');
   const apertureRef = useRef<HTMLAnchorElement>(null);
   const selectedIndexRef = useRef<HTMLAnchorElement>(null);
@@ -58,6 +59,15 @@ export default function PortfolioHome() {
 
   useEffect(() => {
     document.documentElement.dataset.portfolioHydrated = 'true';
+  }, []);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clearHandoffForReducedMotion = () => {
+      if (reducedMotion.matches) setHandoffActive(false);
+    };
+    reducedMotion.addEventListener('change', clearHandoffForReducedMotion);
+    return () => reducedMotion.removeEventListener('change', clearHandoffForReducedMotion);
   }, []);
 
   useEffect(() => {
@@ -109,6 +119,7 @@ export default function PortfolioHome() {
         setView(returnStateRef.current);
       } else {
         restoreFocusRef.current = apertureRef.current;
+        setHandoffActive(false);
         setView('identity');
       }
     };
@@ -202,11 +213,13 @@ export default function PortfolioHome() {
     event.preventDefault();
     activeTriggerRef.current = event.currentTarget;
     restoreFocusRef.current = event.currentTarget;
+    setHandoffActive(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     setView('work');
   };
 
   const showWorkFromNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
     restoreFocusRef.current = event.currentTarget;
+    setHandoffActive(view === 'identity' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     setView('work');
   };
 
@@ -215,22 +228,29 @@ export default function PortfolioHome() {
     activeTriggerRef.current = event.currentTarget;
     returnStateRef.current = view === 'identity' ? 'identity' : 'work';
     restoreFocusRef.current = null;
+    setHandoffActive(false);
     setSelectedId(project.id);
     setView('project');
   };
 
   const returnFromProject = () => {
     restoreFocusRef.current = activeTriggerRef.current;
+    setHandoffActive(false);
     setView(returnStateRef.current);
   };
 
   const returnToIdentity = () => {
     restoreFocusRef.current = apertureRef.current;
+    setHandoffActive(false);
     setView('identity');
   };
 
+  const finishHandoff = (event: ReactAnimationEvent<SVGSVGElement>) => {
+    if (event.animationName === 'framebreak-handoff-cut') setHandoffActive(false);
+  };
+
   return (
-    <div className="portfolio-home">
+    <div className="portfolio-home" data-handoff={handoffActive ? 'active' : undefined}>
       <a className="portfolio__skip" href="#main">Skip to content</a>
 
       <header className="portfolio__header">
@@ -250,6 +270,20 @@ export default function PortfolioHome() {
           aria-labelledby="home-name"
           aria-label={view === 'identity' ? 'Identity and featured work' : view === 'work' ? 'Work preview' : `${selectedProject.title} artwork`}
         >
+          {handoffActive && view === 'work' && (
+            <svg
+              className="portfolio__framebreak-cut"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+              onAnimationEnd={finishHandoff}
+            >
+              <path className="portfolio__framebreak-cut-desktop" pathLength="1" d="M 59 35 L 64 31 L 68 17 L 82 17 L 82 88 L 18 88" />
+              <path className="portfolio__framebreak-cut-tablet" pathLength="1" d="M 26 7 L 62 30 L 88 22 L 88 88 L 18 88" />
+              <path className="portfolio__framebreak-cut-mobile" pathLength="1" d="M 39 18 L 52 23 L 96 23 L 96 82 L 10 82" />
+            </svg>
+          )}
           <div className="portfolio__identity" id="home">
             <h1 className="portfolio__name" id="home-name" aria-label={homepageContent.name}>
               <span>Rakshak</span><span className="portfolio__initial">D</span>

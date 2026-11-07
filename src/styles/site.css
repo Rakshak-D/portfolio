@@ -107,6 +107,50 @@ body:has(.portfolio-home) {
   user-select: none;
 }
 
+.portfolio__framebreak-cut {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.portfolio__framebreak-cut-tablet,
+.portfolio__framebreak-cut-mobile { display: none; }
+
+.portfolio__framebreak-cut path {
+  fill: none;
+  stroke: var(--site-coral);
+  stroke-width: 10px;
+  stroke-linecap: square;
+  stroke-linejoin: bevel;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: framebreak-handoff-cut 860ms cubic-bezier(.2,.7,.15,1) both;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes framebreak-handoff-cut {
+  0%, 18% { stroke-dashoffset: 1; opacity: 0; }
+  25% { stroke-dashoffset: .92; opacity: .92; }
+  70% { stroke-dashoffset: 0; opacity: .9; }
+  84% { stroke-dashoffset: 0; opacity: .56; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes framebreak-index-register {
+  0% { transform: scaleX(0); }
+  54% { transform: scaleX(.18); }
+  100% { transform: scaleX(1); }
+}
+
+.portfolio-home[data-handoff="active"] .portfolio__work-index a[aria-current="true"]::after {
+  animation: framebreak-index-register 320ms cubic-bezier(.2,.75,.2,1) 540ms both;
+}
+
 .portfolio__scene::before {
   position: absolute;
   z-index: 20;
@@ -905,7 +949,18 @@ body:has(.portfolio-home) {
   .portfolio__about-work-intro h3 { max-width: 32ch; }
 }
 
+@media (min-width: 701px) and (max-width: 900px) {
+  .portfolio__framebreak-cut-desktop { display: none; }
+  .portfolio__framebreak-cut-tablet { display: initial; }
+  .portfolio__framebreak-cut path { stroke-width: 10px; }
+}
+
 @media (max-width: 700px) {
+  .portfolio__framebreak-cut-desktop { display: none; }
+  .portfolio__framebreak-cut-tablet { display: none; }
+  .portfolio__framebreak-cut-mobile { display: initial; }
+  .portfolio__framebreak-cut path { stroke-width: 7px; }
+
   .portfolio__scene { scroll-margin-top: calc(3.7rem + .25rem); }
   .portfolio__header {
     display: grid;
@@ -1162,6 +1217,8 @@ body:has(.portfolio-home) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .portfolio__framebreak-cut { display: none; }
+
   .portfolio__name,
   .portfolio__descriptor,
   .portfolio__poster,

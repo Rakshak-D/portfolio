@@ -145,6 +145,125 @@ test('featured artwork releases into the Work field and project selection focuse
   expect(errors).toEqual([]);
 });
 
+test('Framebreak handoff traces the featured cut into Work and settles safely when interrupted', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await waitForHydration(page);
+
+  const scene = page.locator('.portfolio__scene');
+  const home = page.locator('.portfolio-home');
+  const aperture = page.locator('.portfolio__poster--rag-pdf');
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+  await expect(scene.locator('.portfolio__framebreak-cut')).toHaveCount(0);
+
+  await aperture.click();
+  await expect(scene).toHaveAttribute('data-state', 'work');
+  await expect(home).toHaveAttribute('data-handoff', 'active');
+  const cutPath = scene.locator('.portfolio__framebreak-cut-desktop');
+  await expect(cutPath).toBeVisible();
+  await page.waitForFunction(() => {
+    const path = document.querySelector<SVGPathElement>('.portfolio__framebreak-cut-desktop');
+    const animation = path?.getAnimations().find((candidate) => candidate instanceof CSSAnimation && candidate.animationName === 'framebreak-handoff-cut');
+    return Boolean(animation && animation.currentTime !== null && Number(animation.currentTime) >= 210);
+  });
+  const drawProgress = await cutPath.evaluate((path) => Number.parseFloat(getComputedStyle(path).strokeDashoffset));
+  expect(drawProgress).toBeLessThan(1);
+  expect(drawProgress).toBeGreaterThanOrEqual(0);
+
+  // The static index remains usable during the cut; selecting there cancels the transient layer.
+  const sentinelIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
+  await sentinelIndex.click();
+  await expect(scene).toHaveAttribute('data-state', 'project');
+  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+  await expect(scene.locator('.portfolio__framebreak-cut')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(scene).toHaveAttribute('data-state', 'work');
+  await expect(sentinelIndex).toBeFocused();
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+
+  await page.keyboard.press('Escape');
+  await expect(scene).toHaveAttribute('data-state', 'identity');
+  await expect(aperture).toBeFocused();
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+
+  await aperture.click();
+  await expect(scene).toHaveAttribute('data-state', 'work');
+  await expect(home).toHaveAttribute('data-handoff', 'active');
+  await expect(aperture).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(scene).toHaveAttribute('data-state', 'identity');
+  await expect(aperture).toBeFocused();
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+
+  const workNavigation = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' });
+  const staticLayoutBefore = await page.evaluate(() => {
+    const sceneElement = document.querySelector<HTMLElement>('.portfolio__scene');
+    const indexElement = document.querySelector<HTMLElement>('.portfolio__work-index');
+    return {
+      sceneHeight: sceneElement?.offsetHeight,
+      indexTop: indexElement?.offsetTop,
+      indexHeight: indexElement?.offsetHeight,
+      documentHeight: document.body.scrollHeight,
+    };
+  });
+  await workNavigation.click();
+  await expect(scene).toHaveAttribute('data-state', 'work');
+  await expect(home).toHaveAttribute('data-handoff', 'active');
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+  await expect(scene.locator('.portfolio__framebreak-cut')).toHaveCount(0);
+  const staticLayoutAfter = await page.evaluate(() => {
+    const sceneElement = document.querySelector<HTMLElement>('.portfolio__scene');
+    const indexElement = document.querySelector<HTMLElement>('.portfolio__work-index');
+    return {
+      sceneHeight: sceneElement?.offsetHeight,
+      indexTop: indexElement?.offsetTop,
+      indexHeight: indexElement?.offsetHeight,
+      documentHeight: document.body.scrollHeight,
+    };
+  });
+  expect(staticLayoutAfter).toEqual(staticLayoutBefore);
+
+  // Re-entering the current Work state and direct URL-derived returns do not replay the handoff.
+  await workNavigation.click();
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+  await page.goto('/?project=sentinel#work-index');
+  await expect(scene).toHaveAttribute('data-state', 'work');
+  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+});
+
+test('Framebreak handoff adapts to mobile and resolves immediately for reduced motion', async ({ page }) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await waitForHydration(page);
+    await page.locator('.portfolio__poster--rag-pdf').click();
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+    await expect(page.locator('.portfolio__framebreak-cut-mobile')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  }
+
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/');
+  await waitForHydration(page);
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
+  await expect(page.locator('.portfolio__framebreak-cut-tablet')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await waitForHydration(page);
+  const home = page.locator('.portfolio-home');
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(home).not.toHaveAttribute('data-handoff', 'active');
+  await expect(page.locator('.portfolio__framebreak-cut')).toHaveCount(0);
+  await expect(page.locator('.portfolio__poster--rag-pdf')).toHaveCSS('transition-duration', '0s');
+  await expectNoHorizontalOverflow(page);
+});
+
 test('poster ink registers on Work entry and responds to hover and keyboard focus without changing selection behavior', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
