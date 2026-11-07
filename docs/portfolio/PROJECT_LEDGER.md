@@ -11,7 +11,7 @@
 
 ## Content and assets
 
-- Public identity: Rakshak D; final-year B.E. AI/ML student. The verified GitHub profile is the available professional contact destination. No résumé asset, direct email, phone, or other contact channel was verified or approved in the scoped project materials.
+- Public-facing identity remains Rakshak D, final-year B.E. AI/ML student. M8C-A implements the user-supplied college, email, and LinkedIn details for private review; email and LinkedIn still need explicit approval for public use. GitHub remains the previously verified public profile. No public-facing résumé PDF is approved; no phone number is included.
 - Project descriptions and technical claims are bounded by the pinned source evidence in `PROJECT_EVIDENCE.md`. Repository ownership does not establish individual contribution. Unverified achievements, deployment, adoption, metrics, and publication claims are excluded.
 - Poster graphics are original site-authored SVG/CSS. Local Bricolage Grotesque, Fraunces, and IBM Plex Sans fonts include SIL Open Font License texts. No repo-wide source license is declared.
 
@@ -95,3 +95,10 @@ The Atlas-led spatial editorial direction with Framebreak-inspired typography an
 - No dependencies, routes, project claims, personal details, or indexing directives changed. The site remains private, noindex, and undeployed from this branch.
 - Validation on Node 24.14.0 / npm 11.12.1: npm ci (278 packages, 0 vulnerabilities); npm run check (20 files, 0 diagnostics); npm run build (four static routes); npm run test:e2e -- --workers=2 --retries=0 (42 Chromium tests passed); git diff --check passed.
 - Before/after screenshots, real transition frames, and a Chromium interaction recording are in docs/portfolio/evidence/m8a/. The recording shows Work entry, all three poster interactions, keyboard selection, and Escape return. Independent review is pending.
+
+## M8C-A — About and professional contact integration
+
+- Based on `feat/m8b-framebreak-handoff` at `c07a30bdd04efe99625d475829ba05458378a7bd`; implementation is isolated on `feat/m8c-a-professional-content`.
+- About now states the confirmed Malnad College of Engineering, Hassan B.E. program and interests in retrieval systems, local language-model applications, and practical AI tools. Contact provides functional email, LinkedIn, and GitHub destinations in a ruled editorial layout. Their project-data values are the user-supplied details from the previously reviewed master résumé; the email and LinkedIn still require explicit public-release approval.
+- No private résumé, phone number, résumé link, dummy asset, or external contact service was added. No route, dependency, artwork, or indexing directive changed. The site remains private, `noindex`, and NOT READY for public release.
+- Actual before/after About and Contact captures, keyboard-focus evidence, and 320px root-font enlargement captures are in `docs/portfolio/evidence/m8c-a/`. Local validation: `npm ci` passed with 0 reported vulnerabilities; `npm run check` passed with 0 diagnostics; `npm run build` emitted four static routes; the full Chromium suite passed 46 tests with two workers and zero retries; `git diff --check` passed. The final branch CI result is reported in the handoff.

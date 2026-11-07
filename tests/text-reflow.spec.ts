@@ -151,9 +151,19 @@ test('homepage navigation, identity, work and personal sections reflow at 200% r
     await contact.click();
     await expect(page).toHaveURL(/#contact$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Contact' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Open GitHub profile/ })).toBeVisible();
-    await expectTextGeometry(page, '.portfolio__contact h2, .portfolio__contact p, .portfolio__contact a');
-    await expectWordsStayIntact(page.locator('.portfolio__contact-handle strong'), ['Rakshak-D']);
+    const contactLinks = page.getByRole('navigation', { name: 'Professional contact links' }).getByRole('link');
+    await expect(contactLinks).toHaveCount(3);
+    await expect(contactLinks.nth(0)).toHaveAttribute('href', 'mailto:rakshakmce@gmail.com');
+    await expect(contactLinks.nth(1)).toHaveAttribute('href', 'https://www.linkedin.com/in/rakshak-d');
+    await expect(contactLinks.nth(2)).toHaveAttribute('href', 'https://github.com/Rakshak-D');
+    await expectTextGeometry(page, '.portfolio__contact h2, .portfolio__contact p, .portfolio__contact a, .portfolio__contact-destination');
+    for (const link of await contactLinks.all()) {
+      const box = await link.boundingBox();
+      expect(box).toBeTruthy();
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+    }
   }
 });
 
@@ -268,6 +278,14 @@ test('enlarged technical reading and navigation remain present without JavaScrip
   await page.waitForLoadState('load');
   await page.waitForTimeout(150);
   await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
+  const about = page.locator('#about');
+  await expect(about.getByText(/Malnad College of Engineering in Hassan/)).toBeVisible();
+  await expect(about.getByText(/retrieval systems, local language-model applications and practical AI tools/)).toBeVisible();
+  await expectTextGeometry(page, '#about h2, #about h3, #about p, #about a');
+  const contact = page.locator('#contact');
+  for (const href of ['mailto:rakshakmce@gmail.com', 'https://www.linkedin.com/in/rakshak-d', 'https://github.com/Rakshak-D']) {
+    await expect(contact.locator(`a[href="${href}"]`)).toBeVisible();
+  }
   for (const project of [
     { id: 'rag-pdf', title: 'RAG-PDF' },
     { id: 'sentinel', title: 'Sentinel' },

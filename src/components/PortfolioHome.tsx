@@ -414,8 +414,8 @@ export default function PortfolioHome() {
 
           <div className="portfolio__about-body">
             <section className="portfolio__about-interests" aria-labelledby="about-interests-heading">
-              <p className="portfolio__section-label">Technical interests</p>
-              <h3 id="about-interests-heading">What I keep exploring</h3>
+              <p className="portfolio__section-label">Study & interests</p>
+              <h3 id="about-interests-heading">Questions I return to</h3>
               <p>{homepageContent.about}</p>
             </section>
 
@@ -444,12 +444,25 @@ export default function PortfolioHome() {
           <div className="portfolio__contact-intro">
             <p className="portfolio__section-label">Contact</p>
             <h2 id="contact-heading">Contact</h2>
-            <p>For professional contact, open my public GitHub profile.</p>
+            <p>Email is the most direct way to reach me.</p>
           </div>
-          <a className="portfolio__contact-link" href={homepageContent.githubUrl} target="_blank" rel="noopener noreferrer">
-            <span className="portfolio__contact-handle">github.com/<strong>Rakshak-D</strong></span>
-            <span className="portfolio__contact-action">Open GitHub profile <span aria-hidden="true">↗</span></span>
-          </a>
+          <nav className="portfolio__contact-links" aria-label="Professional contact links">
+            <a className="portfolio__contact-link portfolio__contact-link--email" href={homepageContent.emailUrl}>
+              <span className="portfolio__contact-kind">Email</span>
+              <strong className="portfolio__contact-destination">{homepageContent.emailAddress}</strong>
+              <span className="portfolio__contact-action">Send an email <span aria-hidden="true">↗</span></span>
+            </a>
+            <a className="portfolio__contact-link" href={homepageContent.linkedinUrl} target="_blank" rel="noopener noreferrer">
+              <span className="portfolio__contact-kind">LinkedIn</span>
+              <strong className="portfolio__contact-destination">linkedin.com/in/rakshak-d</strong>
+              <span className="portfolio__contact-action">Open profile <span aria-hidden="true">↗</span></span>
+            </a>
+            <a className="portfolio__contact-link" href={homepageContent.githubUrl} target="_blank" rel="noopener noreferrer">
+              <span className="portfolio__contact-kind">GitHub</span>
+              <strong className="portfolio__contact-destination">github.com/Rakshak-D</strong>
+              <span className="portfolio__contact-action">Open profile <span aria-hidden="true">↗</span></span>
+            </a>
+          </nav>
         </section>
       </main>
 

@@ -855,32 +855,58 @@ body:has(.portfolio-home) {
   line-height: 1.55;
 }
 
+.portfolio__contact-links {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  border-top: 1px solid rgba(241,236,228,.3);
+}
+
 .portfolio__contact-link {
   position: relative;
   display: grid;
-  min-height: 190px;
-  align-content: space-between;
-  gap: 1.5rem;
-  padding: clamp(1.3rem, 3vw, 2.5rem);
-  border-left: 6px solid var(--site-coral);
-  background: var(--site-paper);
-  color: var(--site-ink);
-  clip-path: polygon(0 0,100% 0,100% calc(100% - 1.1rem),calc(100% - 1.1rem) 100%,0 100%);
+  min-width: 0;
+  min-height: 112px;
+  grid-template-columns: minmax(7rem, .6fr) minmax(0, 1.6fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: .4rem 1rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid rgba(241,236,228,.3);
+  color: var(--site-paper);
   text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color .2s ease, color .2s ease;
 }
 
-.portfolio__contact-handle {
-  display: block;
-  font-size: clamp(1.15rem, 2.5vw, 1.8rem);
+.portfolio__contact-link--email {
+  min-height: 156px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 1.35rem;
+  border-left: 5px solid var(--site-coral);
+}
+
+.portfolio__contact-kind {
+  grid-column: 1;
+  color: var(--site-mint);
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.portfolio__contact-destination {
+  min-width: 0;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(1.1rem, 1.75vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.portfolio__contact-handle strong {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: clamp(2.6rem, 6vw, 5rem);
-  font-weight: 800;
-  letter-spacing: -.075em;
-}
+.portfolio__contact-link--email .portfolio__contact-destination { font-size: clamp(1.3rem, 2.35vw, 2.15rem); }
+.portfolio__contact-link--email .portfolio__contact-kind { grid-column: 1 / -1; }
 
 .portfolio__contact-action {
   display: flex;
@@ -888,14 +914,17 @@ body:has(.portfolio-home) {
   align-items: center;
   justify-content: space-between;
   gap: .7rem;
-  padding-top: .8rem;
-  border-top: 1px solid rgba(36,22,46,.32);
-  font-size: 1rem;
+  color: var(--site-lilac);
+  font-size: .95rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.portfolio__contact-action span { color: #a84540; }
-.portfolio__contact-link:hover .portfolio__contact-action { color: #a84540; }
+.portfolio__contact-action span { color: var(--site-coral); }
+.portfolio__contact-link:hover,
+.portfolio__contact-link:focus-visible { background: rgba(241,236,228,.08); color: var(--site-paper); }
+.portfolio__contact-link:hover .portfolio__contact-action,
+.portfolio__contact-link:focus-visible .portfolio__contact-action { color: var(--site-paper); }
 
 .portfolio__footer {
   display: flex;
@@ -939,6 +968,7 @@ body:has(.portfolio-home) {
   .portfolio__about-work-intro,
   .portfolio__about-work nav { grid-column: 1; }
   .portfolio__about-work-intro h3 { max-width: 32ch; }
+  .portfolio__contact { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 
 @media (min-width: 701px) and (max-width: 900px) {
@@ -1170,9 +1200,14 @@ body:has(.portfolio-home) {
   .portfolio__about-link-action { max-width: 100%; font-size: .86rem; overflow-wrap: anywhere; white-space: normal; }
   .portfolio__contact { gap: 1.5rem; padding-block: 2.75rem; }
   .portfolio__contact-intro h2 { margin: .35rem 0 .55rem; font-size: 2rem; }
-  .portfolio__contact-link { min-width: 0; max-width: 100%; min-height: 158px; gap: 1.25rem; padding: 1.25rem; overflow-wrap: anywhere; }
-  .portfolio__contact-handle { font-size: 1.05rem; }
-  .portfolio__contact-handle strong { font-size: clamp(1.2rem, 11vw, 3.6rem); overflow-wrap: normal; word-break: normal; }
+  .portfolio__contact-links { grid-template-columns: minmax(0, 1fr); }
+  .portfolio__contact-link,
+  .portfolio__contact-link--email { min-height: 88px; grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: .35rem .75rem; padding: .8rem .75rem; }
+  .portfolio__contact-link--email { min-height: 116px; padding-left: 1rem; }
+  .portfolio__contact-kind { font-size: .9rem; }
+  .portfolio__contact-destination { font-size: clamp(1rem, 4.5vw, 1.15rem); }
+  .portfolio__contact-link--email .portfolio__contact-destination { font-size: clamp(1.15rem, 5.1vw, 1.45rem); }
+  .portfolio__contact-action { font-size: .9rem; }
   .portfolio__footer { min-height: 66px; }
 }
 
@@ -1194,9 +1229,10 @@ body:has(.portfolio-home) {
   .portfolio__about-name { font-size: clamp(1rem, 13vw, 3rem); }
   .portfolio__about-work a { align-items: flex-start; flex-direction: column; justify-content: center; gap: .05rem; }
   .portfolio__contact { padding-inline: .85rem; }
-  .portfolio__contact-link { padding: 1rem; }
-  .portfolio__contact-handle { display: grid; gap: .1rem; }
-  .portfolio__contact-handle strong { font-size: clamp(1.2rem, 12.5vw, 2.75rem); overflow-wrap: normal; word-break: normal; }
+  .portfolio__contact-link,
+  .portfolio__contact-link--email { grid-template-columns: minmax(0, 1fr); padding-inline: .65rem; }
+  .portfolio__contact-kind { grid-column: 1; }
+  .portfolio__contact-action { justify-content: flex-start; }
 }
 
 @media (hover: none), (max-width: 700px) {

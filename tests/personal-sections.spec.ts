@@ -48,7 +48,7 @@ test('About distinguishes verified identity, interests, and the three evidence-b
     await expect(about.getByRole('heading', { level: 2, name: 'About' })).toBeVisible();
     await expect(about.getByText(homepageContent.name, { exact: true })).toBeVisible();
     await expect(about.getByText(homepageContent.descriptor, { exact: true })).toBeVisible();
-    await expect(about.getByRole('heading', { level: 3, name: 'What I keep exploring' })).toBeVisible();
+    await expect(about.getByRole('heading', { level: 3, name: 'Questions I return to' })).toBeVisible();
     await expect(about.getByText(homepageContent.about, { exact: true })).toBeVisible();
 
     const caseStudyNav = about.getByRole('navigation', { name: 'Engineering case studies' });
@@ -65,19 +65,31 @@ test('About distinguishes verified identity, interests, and the three evidence-b
   expect(errors).toEqual([]);
 });
 
-test('Contact offers the verified GitHub profile and no résumé or invented contact links', async ({ page }) => {
+test('Contact exposes only the verified email, LinkedIn, and GitHub destinations', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await waitForHydration(page);
 
   const contact = page.locator('#contact');
   await expect(contact.getByRole('heading', { level: 2, name: 'Contact' })).toBeVisible();
-  await expect(contact.getByText('For professional contact, open my public GitHub profile.')).toBeVisible();
-  const profile = contact.getByRole('link', { name: /Open GitHub profile/ });
-  await expect(profile).toHaveAttribute('href', homepageContent.githubUrl);
-  await expect(profile).toHaveAttribute('target', '_blank');
-  await expect(profile).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(page.locator('a[href*="resume" i], a[href*="cv" i], a[href^="mailto:"], a[href^="tel:"], a[href*="linkedin.com"]')).toHaveCount(0);
+  await expect(contact.getByText('Email is the most direct way to reach me.')).toBeVisible();
+
+  const email = contact.getByRole('link', { name: /Email.*rakshakmce@gmail\.com.*Send an email/ });
+  await expect(email).toHaveAttribute('href', homepageContent.emailUrl);
+  await expect(email).not.toHaveAttribute('target');
+
+  const linkedin = contact.getByRole('link', { name: /LinkedIn.*linkedin\.com\/in\/rakshak-d/ });
+  await expect(linkedin).toHaveAttribute('href', homepageContent.linkedinUrl);
+  await expect(linkedin).toHaveAttribute('target', '_blank');
+  await expect(linkedin).toHaveAttribute('rel', 'noopener noreferrer');
+
+  const github = contact.getByRole('link', { name: /GitHub.*github\.com\/Rakshak-D/ });
+  await expect(github).toHaveAttribute('href', homepageContent.githubUrl);
+  await expect(github).toHaveAttribute('target', '_blank');
+  await expect(github).toHaveAttribute('rel', 'noopener noreferrer');
+
+  await expect(contact.locator('a[href*="resume" i], a[href*="cv" i], a[href^="tel:"]')).toHaveCount(0);
+  expect(await contact.innerText()).not.toMatch(/\+?\d[\d\s().-]{7,}/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
 });
 
@@ -92,7 +104,10 @@ test('About, Contact and case-study links work without JavaScript', async ({ bro
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#contact')).toBeVisible();
   await expect(page.locator('#about').getByRole('navigation', { name: 'Engineering case studies' }).getByRole('link')).toHaveCount(3);
-  await expect(page.locator('#contact').getByRole('link', { name: /Open GitHub profile/ })).toHaveAttribute('href', homepageContent.githubUrl);
+  const contact = page.locator('#contact');
+  await expect(contact.getByRole('link', { name: /Email.*rakshakmce@gmail\.com/ })).toHaveAttribute('href', homepageContent.emailUrl);
+  await expect(contact.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', homepageContent.linkedinUrl);
+  await expect(contact.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', homepageContent.githubUrl);
 
   await nav.getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/#about$/);
@@ -103,6 +118,42 @@ test('About, Contact and case-study links work without JavaScript', async ({ bro
   await expect(page.getByRole('heading', { level: 2, name: 'Contact' })).toBeVisible();
   await expect(page.locator('#contact')).toBeInViewport();
   await expectNoHorizontalOverflow(page);
+  await context.close();
+});
+
+test('contact links retain visible keyboard focus and a real touch path', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await waitForHydration(page);
+
+  const email = page.locator('#contact').getByRole('link', { name: /Email.*rakshakmce@gmail\.com/ });
+  const contactNavigation = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' });
+  await contactNavigation.focus();
+  let emailReachedByKeyboard = false;
+  for (let index = 0; index < 16; index += 1) {
+    await page.keyboard.press('Tab');
+    if (await email.evaluate((element) => document.activeElement === element)) {
+      emailReachedByKeyboard = true;
+      break;
+    }
+  }
+  expect(emailReachedByKeyboard).toBe(true);
+  await expect(email).toBeFocused();
+  await expect(email).toHaveCSS('outline-style', 'solid');
+  await expect(email).toHaveCSS('outline-width', '3px');
+  const emailBounds = await email.boundingBox();
+  expect(emailBounds && emailBounds.height).toBeGreaterThanOrEqual(44);
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const touchPage = await context.newPage();
+  await touchPage.goto('http://127.0.0.1:4321/');
+  const linkedIn = touchPage.locator('#contact').getByRole('link', { name: /LinkedIn/ });
+  const [popup] = await Promise.all([
+    touchPage.waitForEvent('popup'),
+    linkedIn.tap(),
+  ]);
+  expect(popup.url()).toBe(homepageContent.linkedinUrl);
+  await popup.close();
   await context.close();
 });
 

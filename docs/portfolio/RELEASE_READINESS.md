@@ -1,6 +1,6 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the four intended production routes. M7D-R3 created one authenticated Vercel Preview from the approved source and verified the hosted visitor journey. M7E pins future builds to Node 24.x and verifies source-upload exclusions without redeploying. The site remains private, non-indexable, and unreleased. Publication, personal-content, credential-revocation, native-zoom/screen-reader, and production-host gates remain open.
+**Recommendation: NOT READY.** M7B isolates the four intended production routes. M7D-R3 created one authenticated Vercel Preview from the approved source and verified the hosted visitor journey. M7E pins future builds to Node 24.x and verifies source-upload exclusions without redeploying. M8C-A adds user-supplied About, email, and LinkedIn details to a private feature branch; public approval for those contact values and a public résumé PDF remain unresolved. The site remains private, non-indexable, and unreleased. Publication, credential-revocation, native-zoom/screen-reader, and production-host gates remain open.
 
 ## M7C — final UX corrections and verification
 
@@ -123,16 +123,16 @@ M7C rechecked the upstream heads read-only on 2026-11-06. RAG-PDF remains `7e952
 
 **P2 — resolve or explicitly accept:**
 
-- No verified résumé asset or publication approval exists. No résumé link or dummy asset is present.
-- GitHub is the only verified professional contact channel; no direct email or other contact channel was supplied and approved.
+- No public-facing résumé PDF or publication approval exists. No résumé link or dummy asset is present.
+- Email (`rakshakmce@gmail.com`) and LinkedIn (`linkedin.com/in/rakshak-d`) were supplied for private implementation based on the previously reviewed master résumé. Explicit approval to publish either value is still required. GitHub remains the previously verified public profile.
 - No active-section marker is provided in main navigation by deliberate choice; it remains a simple link set, while project selection has a current item.
 - Homepage CLS measured 0 in three M7C local lab runs after a hydration-shift fix; field CLS remains unmeasured until hosting exists.
 - Physical-device touch behavior and host-specific rendering/security remain unverified.
 
 ## Publication prerequisites
 
-1. Confirm publication intent for the identity, About copy and all project material; supply and approve a real résumé only if it should be published.
-2. Decide whether GitHub remains the appropriate public contact destination or provide another approved channel.
+1. Confirm publication intent for the identity, About copy, and project material. Explicitly approve or remove the supplied email and LinkedIn destinations before public release.
+2. Approve GitHub as a public contact destination. Add a résumé only if Rakshak supplies and approves a real public-facing PDF; the private master résumé is not a website asset.
 3. Choose and configure hosting/domain, HTTPS, headers, redirects, monitoring and error behavior; once the hostname is known, add truthful canonical and absolute social metadata plus sitemap/robots policy, then verify the deployed candidate before release.
 4. Repeat cross-browser, manual accessibility, source freshness and performance checks against that candidate.
 5. Keep the repository private and noindex until release decisions are complete. The current site is **not ready** for public release.
@@ -169,3 +169,10 @@ M7C rechecked the upstream heads read-only on 2026-11-06. RAG-PDF remains `7e952
 6. **Rollback:** retain the last known-good source SHA and deployment record. If a production deployment is later authorized and fails, restore the previous known-good deployment/alias using the hosting rollback procedure, then recheck all routes and protections. No production alias currently exists, so there is nothing to roll back today.
 
 The automation bypass remains a pre-release hygiene item until its masked entry is removed with user confirmation. Public release remains **NOT READY**.
+
+## M8C-A — private About and Contact integration (2026-11-07)
+
+- Implemented the confirmed college/program introduction and user-supplied email/LinkedIn values on private branch `feat/m8c-a-professional-content`. The email and LinkedIn are functional for private review but are not approved for public publication. No résumé PDF was added; the private master résumé is not a website asset, and no phone number is present.
+- Updated the About and Contact presentation without changing the homepage interaction, project content, dependencies, routes, or release indexing directives. All four generated routes still carry `noindex, nofollow, noarchive`; no deployment or Vercel configuration change was made.
+- Local checks: `npm ci` passed with 0 reported vulnerabilities; `npm run check` reported 0 errors/warnings/hints; `npm run build` emitted the four intended routes; `npm run test:e2e -- --workers=2 --retries=0` passed 46 Chromium tests; `git diff --check` passed. Contact destination/security attributes, keyboard and touch access, no-JavaScript links, and 200% root-text reflow at 320px and 390px are covered.
+- Before/after captures are stored in `docs/portfolio/evidence/m8c-a/`. The site remains private, non-indexable, undeployed from this branch, and **NOT READY** until publication approvals and other release gates are resolved.

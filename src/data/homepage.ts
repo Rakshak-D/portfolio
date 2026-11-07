@@ -3,7 +3,10 @@ import type { ProjectArtworkId } from './project-artwork';
 export const homepageContent = {
   name: 'Rakshak D',
   descriptor: 'Final-year B.E. AI/ML student',
-  about: 'I am interested in retrieval systems, language models and agents.',
+  about: 'At Malnad College of Engineering in Hassan, I’m completing a B.E. in Artificial Intelligence & Machine Learning. I’m curious about retrieval systems, local language-model applications and practical AI tools.',
+  emailUrl: 'mailto:rakshakmce@gmail.com',
+  emailAddress: 'rakshakmce@gmail.com',
+  linkedinUrl: 'https://www.linkedin.com/in/rakshak-d',
   githubUrl: 'https://github.com/Rakshak-D',
 } as const;
 

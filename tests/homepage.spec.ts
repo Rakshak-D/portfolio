@@ -96,7 +96,7 @@ test('homepage identity, content, navigation, and SEO shell are truthful at all 
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '#work');
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#about');
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
-    await expect(page.getByRole('link', { name: /Open GitHub profile/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D');
+    await expect(page.getByRole('navigation', { name: 'Professional contact links' }).getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
     await expect(page).toHaveTitle('Rakshak D — AI/ML student');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
