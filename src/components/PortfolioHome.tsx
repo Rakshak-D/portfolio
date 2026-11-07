@@ -279,9 +279,10 @@ export default function PortfolioHome() {
               focusable="false"
               onAnimationEnd={finishHandoff}
             >
-              <path className="portfolio__framebreak-cut-desktop" pathLength="1" d="M 59 35 L 64 31 L 68 17 L 82 17 L 82 88 L 18 88" />
-              <path className="portfolio__framebreak-cut-tablet" pathLength="1" d="M 26 7 L 62 30 L 88 22 L 88 88 L 18 88" />
-              <path className="portfolio__framebreak-cut-mobile" pathLength="1" d="M 39 18 L 52 23 L 96 23 L 96 82 L 10 82" />
+              <path className="portfolio__framebreak-cut-desktop" pathLength="1" d="M 21.5 8.2 C 22.8 8.4 24.2 9.2 25.8 10.8" />
+              <path className="portfolio__framebreak-cut-tablet" pathLength="1" d="M 24.2 5.8 C 26.3 7.3 28.6 10.3 30.5 13.4" />
+              <path className="portfolio__framebreak-cut-mobile" pathLength="1" d="M 38 4.5 C 56 1.5 66 7 53.3 27" />
+              <path className="portfolio__framebreak-cut-narrow" pathLength="1" d="M 40.5 4.2 C 70 1 82 8 53.2 26" />
             </svg>
           )}
           <div className="portfolio__identity" id="home">

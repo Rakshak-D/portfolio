@@ -16,6 +16,14 @@ async function waitForHydration(page: Page) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
 }
 
+async function waitForVisibleHandoffCut(page: Page) {
+  await page.waitForFunction(() => [...document.querySelectorAll('.portfolio__framebreak-cut path')].some((path) => {
+    const style = getComputedStyle(path);
+    const animation = path.getAnimations().find((candidate) => candidate instanceof CSSAnimation && candidate.animationName === 'framebreak-handoff-cut');
+    return style.display !== 'none' && Number.parseFloat(style.opacity) > 0 && Number.parseFloat(style.strokeDashoffset) < 1 && animation?.playState === 'running';
+  }));
+}
+
 async function expectNoHorizontalOverflow(page: Page) {
   const widths = await page.evaluate(() => ({
     viewport: window.innerWidth,
@@ -164,7 +172,7 @@ test('Framebreak handoff traces the featured cut into Work and settles safely wh
   await page.waitForFunction(() => {
     const path = document.querySelector<SVGPathElement>('.portfolio__framebreak-cut-desktop');
     const animation = path?.getAnimations().find((candidate) => candidate instanceof CSSAnimation && candidate.animationName === 'framebreak-handoff-cut');
-    return Boolean(animation && animation.currentTime !== null && Number(animation.currentTime) >= 210);
+    return Boolean(animation && animation.currentTime !== null && Number(animation.currentTime) >= 440);
   });
   const drawProgress = await cutPath.evaluate((path) => Number.parseFloat(getComputedStyle(path).strokeDashoffset));
   expect(drawProgress).toBeLessThan(1);
@@ -240,7 +248,8 @@ test('Framebreak handoff adapts to mobile and resolves immediately for reduced m
     await waitForHydration(page);
     await page.locator('.portfolio__poster--rag-pdf').click();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(page.locator('.portfolio__framebreak-cut-mobile')).toBeVisible();
+    await waitForVisibleHandoffCut(page);
+    await expect(page.locator(width < 371 ? '.portfolio__framebreak-cut-narrow' : '.portfolio__framebreak-cut-mobile')).toBeVisible();
     await expectNoHorizontalOverflow(page);
   }
 
@@ -248,6 +257,7 @@ test('Framebreak handoff adapts to mobile and resolves immediately for reduced m
   await page.goto('/');
   await waitForHydration(page);
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
+  await waitForVisibleHandoffCut(page);
   await expect(page.locator('.portfolio__framebreak-cut-tablet')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
@@ -262,6 +272,110 @@ test('Framebreak handoff adapts to mobile and resolves immediately for reduced m
   await expect(page.locator('.portfolio__framebreak-cut')).toHaveCount(0);
   await expect(page.locator('.portfolio__poster--rag-pdf')).toHaveCSS('transition-duration', '0s');
   await expectNoHorizontalOverflow(page);
+});
+
+test('Framebreak incision connects the settled D to the poster field without clipping its descriptor', async ({ page }) => {
+  for (const viewport of reviewViewports) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/');
+    await waitForHydration(page);
+
+    const nameTransition = page.evaluate(() => new Promise<void>((resolve) => {
+      const name = document.querySelector('.portfolio__name');
+      if (!name) throw new Error('Identity wordmark is missing');
+      const onTransitionEnd = (event: Event) => {
+        if ((event as TransitionEvent).propertyName !== 'font-size') return;
+        name.removeEventListener('transitionend', onTransitionEnd);
+        resolve();
+      };
+      name.addEventListener('transitionend', onTransitionEnd);
+    }));
+
+    await page.locator('.portfolio__poster--rag-pdf').click();
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+    await nameTransition;
+
+    const geometry = await page.evaluate(() => {
+      const scene = document.querySelector('.portfolio__scene');
+      const svg = document.querySelector('.portfolio__framebreak-cut');
+      const path = [...document.querySelectorAll('.portfolio__framebreak-cut path')]
+        .find((candidate) => getComputedStyle(candidate).display !== 'none');
+      const identityD = document.querySelector('.portfolio__initial');
+      const descriptor = document.querySelector('.portfolio__descriptor');
+      const sentinel = document.querySelector('.portfolio__poster--sentinel');
+      const index = document.querySelector('.portfolio__work-index a[aria-current="true"]');
+      if (!(scene && svg && path instanceof SVGPathElement && identityD && descriptor && sentinel && index)) {
+        throw new Error('Framebreak handoff geometry is incomplete');
+      }
+      const handoffAnimation = path.getAnimations().find((candidate) => candidate instanceof CSSAnimation && candidate.animationName === 'framebreak-handoff-cut');
+      if (handoffAnimation) {
+        handoffAnimation.pause();
+        handoffAnimation.currentTime = 620;
+      }
+      const transform = path.getScreenCTM();
+      if (!transform) throw new Error('Framebreak path has no screen transform');
+      const pathLength = path.getTotalLength();
+      const toScreen = (fraction: number) => {
+        const point = path.getPointAtLength(pathLength * fraction);
+        const screenPoint = new DOMPoint(point.x, point.y).matrixTransform(transform);
+        return { x: screenPoint.x, y: screenPoint.y };
+      };
+      const sceneBounds = scene.getBoundingClientRect();
+      const dBounds = identityD.getBoundingClientRect();
+      const descriptorBounds = descriptor.getBoundingClientRect();
+      const descriptorRange = document.createRange();
+      descriptorRange.selectNodeContents(descriptor);
+      const descriptorText = [...descriptorRange.getClientRects()].map((rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }));
+      path.style.pointerEvents = 'stroke';
+      const paintedSamples = Array.from({ length: 17 }, (_, index) => {
+        const point = toScreen((index + 1) / 18);
+        return document.elementsFromPoint(point.x, point.y).includes(path);
+      });
+      path.style.pointerEvents = 'none';
+      const sentinelBounds = sentinel.getBoundingClientRect();
+      const posterBounds = [...document.querySelectorAll('.portfolio__poster')].map((poster) => {
+        const bounds = poster.getBoundingClientRect();
+        return { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom };
+      });
+      return {
+        scene: { left: sceneBounds.left, right: sceneBounds.right, top: sceneBounds.top, bottom: sceneBounds.bottom },
+        sceneOverflow: getComputedStyle(scene).overflow,
+        d: { left: dBounds.left, right: dBounds.right, top: dBounds.top, bottom: dBounds.bottom },
+        descriptor: { left: descriptorBounds.left, right: descriptorBounds.right, top: descriptorBounds.top, bottom: descriptorBounds.bottom },
+        descriptorText,
+        sentinel: { left: sentinelBounds.left, right: sentinelBounds.right, top: sentinelBounds.top, bottom: sentinelBounds.bottom },
+        posters: posterBounds,
+        start: toScreen(0),
+        end: toScreen(1),
+        samples: [.25, .5, .75, 1].map(toScreen),
+        paintedSamples,
+        descriptorSamples: Array.from({ length: 101 }, (_, index) => toScreen(index / 100)),
+      };
+    });
+    expect(geometry.start.x).toBeGreaterThanOrEqual(geometry.d.left - 5);
+    expect(geometry.start.x).toBeLessThanOrEqual(geometry.d.right + 5);
+    expect(geometry.start.y).toBeGreaterThanOrEqual(geometry.d.top - 5);
+    expect(geometry.start.y).toBeLessThanOrEqual(geometry.d.bottom + 5);
+    expect(geometry.samples.some((point) => geometry.posters.some((poster) =>
+      point.x >= poster.left && point.x <= poster.right && point.y >= poster.top && point.y <= poster.bottom,
+    ))).toBeTruthy();
+    expect(geometry.end.x).toBeGreaterThanOrEqual(geometry.sentinel.left - 8);
+    expect(geometry.end.x).toBeLessThanOrEqual(geometry.sentinel.right + 8);
+    expect(geometry.end.y).toBeGreaterThanOrEqual(geometry.sentinel.top - 8);
+    expect(geometry.end.y).toBeLessThanOrEqual(geometry.sentinel.bottom + 8);
+    expect(geometry.end.y).toBeLessThan(geometry.scene.bottom - 8);
+    expect(geometry.sceneOverflow).toBe(viewport.width <= 700 ? 'visible' : 'hidden');
+
+    if (viewport.width <= 700) {
+      expect(geometry.descriptorSamples.every((point) => geometry.descriptorText.every((line) => point.x < line.left - 4
+        || point.x > line.right + 4
+        || point.y < line.top - 4
+        || point.y > line.bottom + 4))).toBeTruthy();
+      expect(geometry.paintedSamples.every(Boolean)).toBeTruthy();
+    }
+
+    await expectNoHorizontalOverflow(page);
+  }
 });
 
 test('poster ink registers on Work entry and responds to hover and keyboard focus without changing selection behavior', async ({ page }) => {
