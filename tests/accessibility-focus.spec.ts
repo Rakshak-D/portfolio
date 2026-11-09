@@ -47,6 +47,37 @@ test('poster labels are concise and project-specific in the Work field', async (
   }
 });
 
+test('moving focus during deferred Work entry prevents stale focus restoration', async ({ page }) => {
+  await page.addInitScript(() => {
+    const heldFrames: Array<FrameRequestCallback | null> = [];
+    Object.assign(window, { __m8dHeldFrames: heldFrames });
+    window.requestAnimationFrame = (callback) => {
+      heldFrames.push(callback);
+      return heldFrames.length;
+    };
+    window.cancelAnimationFrame = (handle) => {
+      heldFrames[handle - 1] = null;
+    };
+  });
+
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
+  await page.locator('.portfolio__poster--rag-pdf').evaluate((element) => (element as HTMLAnchorElement).click());
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+
+  const seoPoster = page.locator('.portfolio__poster--seo-sensei');
+  await seoPoster.focus();
+  await page.evaluate(() => {
+    const heldFrames = (window as unknown as Window & { __m8dHeldFrames: Array<FrameRequestCallback | null> }).__m8dHeldFrames;
+    for (const callback of heldFrames.splice(0)) callback?.(performance.now());
+  });
+
+  await expect(seoPoster).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+  await expect(seoPoster).toHaveAttribute('data-current', 'true');
+});
+
 test('Escape returns keyboard focus to the project selection trigger', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 

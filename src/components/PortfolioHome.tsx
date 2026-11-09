@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type FocusEvent as ReactFocusEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { homepageContent, homepageProjects } from '../data/homepage';
 import ProjectPosterArtwork from './ProjectPosterArtwork';
 
@@ -52,6 +52,7 @@ export default function PortfolioHome() {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const restoreProjectFocusAfterLayoutRef = useRef(false);
   const focusGenerationRef = useRef(0);
+  const pendingFocusTargetRef = useRef<HTMLElement | null>(null);
   const returnStateRef = useRef<View>('work');
   const explorationRef = useRef<ExplorationGesture | null>(null);
   const suppressClickRef = useRef(false);
@@ -98,8 +99,10 @@ export default function PortfolioHome() {
       }
     } else if (target) {
       const focusGeneration = ++focusGenerationRef.current;
+      pendingFocusTargetRef.current = target;
       const frame = window.requestAnimationFrame(() => {
         if (focusGenerationRef.current !== focusGeneration || !target.isConnected) return;
+        pendingFocusTargetRef.current = null;
         const targetBounds = target.getBoundingClientRect();
         const header = document.querySelector<HTMLElement>('.portfolio__header');
         const alreadyVisible = Boolean(
@@ -120,6 +123,7 @@ export default function PortfolioHome() {
       });
       return () => {
         window.cancelAnimationFrame(frame);
+        if (pendingFocusTargetRef.current === target) pendingFocusTargetRef.current = null;
         if (focusGenerationRef.current === focusGeneration) focusGenerationRef.current += 1;
       };
     } else if (view === 'work') {
@@ -290,8 +294,15 @@ export default function PortfolioHome() {
     if (event.animationName === 'framebreak-handoff-cut') setHandoffActive(false);
   };
 
+  const cancelStaleFocusRestoration = (event: ReactFocusEvent<HTMLDivElement>) => {
+    const pendingTarget = pendingFocusTargetRef.current;
+    if (!pendingTarget || event.target === pendingTarget) return;
+    pendingFocusTargetRef.current = null;
+    focusGenerationRef.current += 1;
+  };
+
   return (
-    <div className="portfolio-home" data-handoff={handoffActive ? 'active' : undefined}>
+    <div className="portfolio-home" data-handoff={handoffActive ? 'active' : undefined} onFocusCapture={cancelStaleFocusRestoration}>
       <a className="portfolio__skip" href="#main">Skip to content</a>
 
       <header className="portfolio__header">
