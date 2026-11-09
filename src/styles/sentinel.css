@@ -17,8 +17,9 @@ body:has(.sentinel-study) {
 }
 
 .sentinel-study :focus-visible {
-  outline: 3px solid var(--site-coral);
+  outline: 3px solid var(--site-ink);
   outline-offset: 4px;
+  box-shadow: 0 0 0 7px var(--site-paper);
 }
 
 .sentinel-study__skip {
@@ -141,8 +142,7 @@ body:has(.sentinel-study) {
   text-underline-offset: .24em;
 }
 
-.sentinel-study__cover-links a:hover,
-.sentinel-study__references a:hover { color: var(--site-coral); }
+.sentinel-study__cover-links a:hover { color: var(--site-coral); }
 
 .sentinel-study__poster {
   width: min(100%, 300px);
@@ -342,6 +342,8 @@ body:has(.sentinel-study) {
   color: var(--site-ink);
   font-size: .94rem;
 }
+
+.sentinel-study__entries .sentinel-study__references a:hover { color: #a23f3b; }
 
 .sentinel-study__limits {
   display: grid;

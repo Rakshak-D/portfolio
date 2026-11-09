@@ -19,10 +19,10 @@ export default function ProjectPosterArtwork({ artwork }: { artwork: ProjectArtw
         </g>
         <g className="poster-plate poster-plate--rag-coral" data-ink-plate="rag-coral">
           <path d="M0 292h286v134H0z" fill={coral} />
-          <path d="M286 292h134L286 426h-96z" fill={ink} />
+          <path d="M286 292h134L286 426h-80z" fill={ink} />
         </g>
         <g className="poster-plate poster-plate--rag-pdf" data-ink-plate="rag-pdf">
-          <text x="17" y="397" fill={paper} fontFamily="Bricolage Grotesque, sans-serif" fontSize="122" fontWeight="800" letterSpacing="-12">PDF</text>
+          <text x="17" y="397" fill={ink} fontFamily="Bricolage Grotesque, sans-serif" fontSize="122" fontWeight="800" letterSpacing="-12">PDF</text>
         </g>
         <path d="M22 454h282v2H22zm0 12h181v2H22z" fill={ink} />
         <path d="M22 502h130v3H22z" fill={ink} />
@@ -46,7 +46,7 @@ export default function ProjectPosterArtwork({ artwork }: { artwork: ProjectArtw
         </g>
         <g className="poster-plate poster-plate--sentinel-coral" data-ink-plate="sentinel-coral">
           <path d="M148 229h272v112H192l-44-36z" fill={coral} />
-          <text x="238" y="320" fill={paper} fontFamily="Fraunces, Georgia, serif" fontSize="92" fontStyle="italic" fontWeight="600" letterSpacing="-5">TI</text>
+          <text x="238" y="320" fill={ink} fontFamily="Fraunces, Georgia, serif" fontSize="92" fontStyle="italic" fontWeight="600" letterSpacing="-5">TI</text>
         </g>
         <path d="M148 366h230v152H148z" fill={ink} />
         <text x="152" y="485" fill={paper} fontFamily="Bricolage Grotesque, sans-serif" fontSize="112" fontWeight="800" letterSpacing="-11">NEL</text>

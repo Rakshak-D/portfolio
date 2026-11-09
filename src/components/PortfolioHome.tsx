@@ -319,8 +319,8 @@ export default function PortfolioHome() {
           className="portfolio__scene"
           id="work"
           data-state={view}
-          aria-labelledby="home-name"
-          aria-label={view === 'identity' ? 'Identity and featured work' : view === 'work' ? 'Work preview' : `${selectedProject.title} artwork`}
+          aria-labelledby={view === 'identity' ? 'home-name' : undefined}
+          aria-label={view === 'identity' ? undefined : view === 'work' ? 'Work preview' : `${selectedProject.title} project view`}
         >
           {handoffActive && view === 'work' && (
             <svg

@@ -13,8 +13,9 @@ body:has(.seo-study) {
 }
 
 .seo-study :focus-visible {
-  outline: 3px solid var(--site-coral);
+  outline: 3px solid var(--site-ink);
   outline-offset: 4px;
+  box-shadow: 0 0 0 7px var(--site-paper);
 }
 
 .seo-study a { text-decoration-thickness: 1px; text-underline-offset: .25em; }
@@ -108,9 +109,10 @@ body:has(.seo-study) {
 }
 .seo-study__hero-links a:hover,
 .seo-study__source-row a:hover,
-.seo-study__reference:hover,
-.seo-study__verification-grid a:hover,
 .seo-study__limits-copy a:hover { color: var(--site-coral); }
+
+.seo-study__reference:hover,
+.seo-study__verification-grid a:hover { color: #a23f3b; }
 .seo-study__artwork {
   position: relative;
   z-index: 1;
@@ -355,7 +357,7 @@ body:has(.seo-study) {
   overflow: hidden;
   background: rgba(36, 22, 46, .1);
 }
-.seo-study__weight-bar > span { display: block; height: 100%; background: var(--site-coral); }
+.seo-study__weight-bar > span { display: block; height: 100%; background: #a84540; }
 .seo-study__weight-table tbody tr:nth-child(2n) .seo-study__weight-bar > span { background: #6c5482; }
 .seo-study__score-note { max-width: 58rem; margin: 1.7rem 0 .4rem; font-size: 1rem; line-height: 1.6; }
 .seo-study__reference { display: flex; width: fit-content; min-height: 42px; color: #4f3657; font-size: .95rem; }
