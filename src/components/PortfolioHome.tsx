@@ -44,8 +44,10 @@ function ProjectCopy({ project, summaryId }: { project: Project; summaryId?: str
 export default function PortfolioHome() {
   const [view, setView] = useState<View>('identity');
   const [handoffActive, setHandoffActive] = useState(false);
+  const [aboutEntered, setAboutEntered] = useState(false);
   const [selectedId, setSelectedId] = useState<ProjectId>('rag-pdf');
   const apertureRef = useRef<HTMLAnchorElement>(null);
+  const aboutRef = useRef<HTMLElement>(null);
   const selectedIndexRef = useRef<HTMLAnchorElement>(null);
   const focusRef = useRef<HTMLElement>(null);
   const activeTriggerRef = useRef<HTMLElement | null>(null);
@@ -61,6 +63,21 @@ export default function PortfolioHome() {
 
   useEffect(() => {
     document.documentElement.dataset.portfolioHydrated = 'true';
+  }, []);
+
+  useEffect(() => {
+    const about = aboutRef.current;
+    if (!about || typeof IntersectionObserver === 'undefined') return;
+
+    const entryInset = Math.round(window.innerHeight * 0.18);
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      setAboutEntered(true);
+      observer.disconnect();
+    }, { rootMargin: `0px 0px -${entryInset}px 0px`, threshold: 0 });
+
+    observer.observe(about);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -454,7 +471,13 @@ export default function PortfolioHome() {
           </nav>
         </section>
 
-        <section className="portfolio__about" id="about" aria-labelledby="about-heading">
+        <section
+          className="portfolio__about"
+          id="about"
+          ref={aboutRef}
+          data-about-entered={aboutEntered ? 'true' : undefined}
+          aria-labelledby="about-heading"
+        >
           <header className="portfolio__about-intro">
             <p className="portfolio__section-label">About</p>
             <h2 id="about-heading">About</h2>
