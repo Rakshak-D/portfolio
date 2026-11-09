@@ -107,7 +107,7 @@ test('homepage navigation, identity, work and personal sections reflow at 200% r
 
     const mainNavigation = page.getByRole('navigation', { name: 'Main navigation' });
     await expectNavigationUsable(page, width);
-    for (const label of ['Work', 'About', 'Contact']) {
+    for (const label of ['Home', 'Work', 'About', 'Contact']) {
       const link = mainNavigation.getByRole('link', { name: label });
       await expect(link).toBeVisible();
       await link.focus();
@@ -117,7 +117,8 @@ test('homepage navigation, identity, work and personal sections reflow at 200% r
 
     await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
     await expect(page.locator('.portfolio__descriptor')).toBeVisible();
-    await expectTextGeometry(page, '.portfolio__name, .portfolio__descriptor, .portfolio__aperture-cue');
+    await expect(page.locator('.portfolio__identity-statement')).toBeVisible();
+    await expectTextGeometry(page, '.portfolio__name, .portfolio__descriptor, .portfolio__identity-statement, .portfolio__aperture-cue');
     await expectWordsStayIntact(page.locator('.portfolio__name'), ['Rakshak']);
     const scene = await page.locator('.portfolio__scene').boundingBox();
     const identity = await page.locator('.portfolio__name').boundingBox();
@@ -129,6 +130,7 @@ test('homepage navigation, identity, work and personal sections reflow at 200% r
     expect(descriptor!.x + descriptor!.width).toBeLessThanOrEqual(scene!.x + scene!.width + 1);
     expect(aperture!.width).toBeGreaterThan(100);
     await expectNoGeometryOverlap(page, '.portfolio__descriptor', '.portfolio__poster--rag-pdf');
+    await expectNoGeometryOverlap(page, '.portfolio__identity-statement', '.portfolio__poster--rag-pdf');
 
     const apertureLink = page.locator('.portfolio__poster--rag-pdf');
     await apertureLink.focus();
@@ -194,11 +196,19 @@ test('case study navigation, titles, reading content and diagrams reflow at 200%
       await page.setViewportSize({ width, height: 844 });
       await page.goto(study.path);
       await enlargeRootText(page);
+      const nav = page.getByRole('navigation').first();
+      const workLink = nav.getByRole('link', { name: 'Work' });
+      await page.keyboard.press('Tab'); // Skip link.
+      await page.keyboard.press('Tab'); // RD home link.
+      await page.keyboard.press('Tab'); // Home navigation link.
+      await page.keyboard.press('Tab'); // Work navigation link.
+      await expect(workLink).toBeFocused();
+      expect(await workLink.evaluate((element) => element.matches(':focus-visible'))).toBe(true);
+      const technicalSummary = page.locator('details > summary').filter({ hasText: 'Technical evidence:' });
+      if (await technicalSummary.count()) await technicalSummary.click();
 
       await expect(page.getByRole('heading', { level: 1, name: study.heading })).toBeVisible();
-      const nav = page.getByRole('navigation').first();
       await expectNavigationUsable(page, width);
-      const workLink = nav.getByRole('link', { name: 'Work' });
       await expect(workLink).toBeVisible();
       const workBounds = await workLink.boundingBox();
       expect(workBounds).toBeTruthy();
@@ -211,10 +221,6 @@ test('case study navigation, titles, reading content and diagrams reflow at 200%
       }
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
 
-      await workLink.focus();
-      await expect(workLink).toBeFocused();
-      const outline = await workLink.evaluate((element) => getComputedStyle(element).outlineStyle);
-      expect(outline).not.toBe('none');
     }
   }
 });
@@ -271,6 +277,8 @@ test('enlarged technical reading and navigation remain present without JavaScrip
     await page.waitForTimeout(150);
     await expect(page.getByRole('heading', { level: 1, name: study.heading })).toBeVisible();
     await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Work' })).toHaveAttribute('href', /\?project=.*#work-index$/);
+    const technicalSummary = page.locator('details > summary').filter({ hasText: 'Technical evidence:' });
+    if (await technicalSummary.count()) await technicalSummary.click();
     for (const selector of study.required) await expect(page.locator(selector).first()).toBeVisible();
   }
 
@@ -294,7 +302,8 @@ test('enlarged technical reading and navigation remain present without JavaScrip
     const introduction = page.locator(`#project-${project.id}`);
     await expect(introduction.getByRole('heading', { name: project.title })).toBeVisible();
     await expect(introduction.locator('.portfolio__project-summary')).toBeVisible();
-    await expect(introduction.getByRole('link', { name: new RegExp(`View source on GitHub for ${project.title}`) })).toBeVisible();
+    await expect(introduction.getByRole('link', { name: /View source on GitHub/ })).toHaveCount(0);
+    await expect(introduction.getByRole('link', { name: /View case study/ })).toBeVisible();
   }
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
 

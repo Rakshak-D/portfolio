@@ -93,7 +93,7 @@ test('focus indicators retain a 3:1 palette edge on light and dark surfaces at d
     { route: '/#about', selector: '.portfolio__about-work li:first-child a' },
     { route: '/#contact', selector: '.portfolio__contact-link--email' },
     { route: '/', selector: '.portfolio__poster--rag-pdf' },
-    { route: '/work/rag-pdf', selector: '.rag-study__opening-links a[href="#page-model"]' },
+    { route: '/work/rag-pdf', selector: '.rag-study__opening-links a[href="#technical-details"]' },
     { route: '/work/sentinel', selector: '.sentinel-study__operations a' },
     { route: '/work/seo-sensei', selector: '.seo-study__reference' },
   ];
@@ -103,6 +103,10 @@ test('focus indicators retain a 3:1 palette edge on light and dark surfaces at d
     for (const scenario of cases) {
       await page.goto(scenario.route);
       if (scenario.route === '/' || scenario.route.startsWith('/#')) await waitForHydration(page);
+      if (scenario.route.startsWith('/work/')) {
+        const technicalSummary = page.locator('details > summary').filter({ hasText: 'Technical evidence:' });
+        if (await technicalSummary.count()) await technicalSummary.click();
+      }
       await page.keyboard.press('Tab');
       const target = page.locator(scenario.selector).first();
       await target.focus();
@@ -139,6 +143,14 @@ test('representative body and secondary text meet WCAG AA after foreground compo
 
   for (const sample of samples) {
     await page.goto(sample.route);
+    if (sample.route.startsWith('/work/')) {
+      const detailsSummary = page.locator('summary').filter({ hasText: 'Technical evidence:' });
+      if (await detailsSummary.count()) await detailsSummary.click();
+      const nestedEvidenceSummary = page.locator('.sentinel-study__evidence-details > summary');
+      if (sample.selector === '.sentinel-study__authorship-note' && await nestedEvidenceSummary.count()) {
+        await nestedEvidenceSummary.click();
+      }
+    }
     const locator = page.locator(sample.selector).first();
     await expect(locator).toBeVisible();
     const text = await locator.evaluate((element) => {
@@ -175,6 +187,7 @@ test('representative body and secondary text meet WCAG AA after foreground compo
 
 test('generated RAG-PDF diagram counters retain readable text contrast on paper', async ({ page }) => {
   await page.goto('/work/rag-pdf');
+  await page.locator('.rag-study__details > summary').click();
   const items = page.locator('.rag-study__map-notes li');
   await expect(items).toHaveCount(4);
 
@@ -203,6 +216,7 @@ test('diagram connectors and SEO weight bars retain non-text contrast against th
 
   for (const diagram of diagrams) {
     await page.goto(diagram.route);
+    await page.locator('summary').filter({ hasText: 'Technical evidence:' }).click();
     for (const selector of diagram.selectors) {
       const shapes = await page.locator(selector).evaluateAll((elements) => elements.map((element) => {
         const shape = element as SVGElement;
@@ -223,6 +237,7 @@ test('diagram connectors and SEO weight bars retain non-text contrast against th
   }
 
   await page.goto('/work/seo-sensei');
+  await page.locator('.seo-study__details > summary').click();
   const bars = await page.locator('.seo-study__weight-bar > span').evaluateAll((elements) => elements.map((element) => {
     const bar = element as HTMLElement;
     const track = bar.parentElement!;
@@ -298,6 +313,7 @@ test('paper-surface source links keep readable text contrast when hovered', asyn
 
   for (const sample of cases) {
     await page.goto(sample.route);
+    if (sample.route.startsWith('/work/')) await page.locator('summary').filter({ hasText: 'Technical evidence:' }).click();
     const link = page.locator(sample.selector).first();
     await expect(link).toBeVisible();
     await link.hover();

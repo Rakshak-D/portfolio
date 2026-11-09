@@ -33,9 +33,6 @@ function ProjectCopy({ project, summaryId }: { project: Project; summaryId?: str
             View case study <span aria-hidden="true">↗</span>
           </a>
         )}
-        <a className="portfolio__source-link" href={project.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`View source on GitHub for ${project.title} in a new tab`}>
-          View source on GitHub <span aria-hidden="true">↗</span>
-        </a>
       </div>
     </div>
   );
@@ -101,6 +98,26 @@ export default function PortfolioHome() {
     }
 
     if (window.location.hash === '#work' || window.location.hash === '#work-index') setView('work');
+  }, []);
+
+  useEffect(() => {
+    const synchronizeViewFromHistory = () => {
+      const hash = window.location.hash;
+      if (hash === '#work' || hash === '#work-index') {
+        setHandoffActive(false);
+        setView('work');
+      } else if (!hash || hash === '#home') {
+        setHandoffActive(false);
+        setView('identity');
+      }
+    };
+
+    window.addEventListener('popstate', synchronizeViewFromHistory);
+    window.addEventListener('hashchange', synchronizeViewFromHistory);
+    return () => {
+      window.removeEventListener('popstate', synchronizeViewFromHistory);
+      window.removeEventListener('hashchange', synchronizeViewFromHistory);
+    };
   }, []);
 
   useEffect(() => {
@@ -273,11 +290,22 @@ export default function PortfolioHome() {
   };
 
   const showWorkFromNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
     restoreProjectFocusAfterLayoutRef.current = false;
     focusGenerationRef.current += 1;
     restoreFocusRef.current = event.currentTarget;
+    if (window.location.hash !== '#work-index') window.history.pushState(null, '', '#work-index');
     setHandoffActive(view === 'identity' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     setView('work');
+    window.requestAnimationFrame(() => document.querySelector<HTMLElement>('.portfolio__scene')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  };
+
+  const showIdentityFromNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
+    restoreProjectFocusAfterLayoutRef.current = false;
+    focusGenerationRef.current += 1;
+    restoreFocusRef.current = event.currentTarget;
+    setHandoffActive(false);
+    setView('identity');
   };
 
   const selectProject = (event: MouseEvent<HTMLAnchorElement>, project: Project) => {
@@ -325,7 +353,8 @@ export default function PortfolioHome() {
       <header className="portfolio__header">
         <a className="portfolio__mark" href="#home" aria-label="RD — Rakshak D home">RD</a>
         <nav className="portfolio__navigation" aria-label="Main navigation">
-          <a href="#work" onClick={showWorkFromNavigation}>Work</a>
+          <a href="#home" onClick={showIdentityFromNavigation}>Home</a>
+          <a href="#work-index" onClick={showWorkFromNavigation}>Work</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
         </nav>
@@ -358,7 +387,10 @@ export default function PortfolioHome() {
             <h1 className="portfolio__name" id="home-name" aria-label={homepageContent.name}>
               <span>Rakshak</span><span className="portfolio__initial">D</span>
             </h1>
-            <p className="portfolio__descriptor">Final-year B.E. <em>AI/ML student</em></p>
+            <div className="portfolio__identity-copy">
+              <p className="portfolio__descriptor">Final-year B.E. <em>AI/ML student</em></p>
+              <p className="portfolio__identity-statement">I work on retrieval systems, local language-model applications, and practical AI tools.</p>
+            </div>
           </div>
 
           <div className="portfolio__art-field" role="region" aria-label="Project artwork field">

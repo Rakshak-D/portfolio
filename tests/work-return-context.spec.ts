@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 const projects = [
-  { id: 'rag-pdf', title: 'RAG-PDF', route: '/work/rag-pdf', navigation: 'RAG-PDF case study navigation' },
-  { id: 'sentinel', title: 'Sentinel', route: '/work/sentinel', navigation: 'Sentinel case study navigation' },
-  { id: 'seo-sensei', title: 'SEO-Sensei', route: '/work/seo-sensei', navigation: 'Case study navigation' },
+  { id: 'rag-pdf', title: 'RAG-PDF', route: '/work/rag-pdf' },
+  { id: 'sentinel', title: 'Sentinel', route: '/work/sentinel' },
+  { id: 'seo-sensei', title: 'SEO-Sensei', route: '/work/seo-sensei' },
 ] as const;
 
 test('case-study Work links restore the matching field selection through browser history', async ({ page }) => {
@@ -11,7 +11,7 @@ test('case-study Work links restore the matching field selection through browser
     const returnUrl = `/?project=${project.id}#work-index`;
     await page.goto(project.route);
 
-    const workLink = page.getByRole('navigation', { name: project.navigation }).getByRole('link', { name: 'Work' });
+    const workLink = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' });
     await expect(workLink).toHaveAttribute('href', returnUrl);
     await workLink.click();
 

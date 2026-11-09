@@ -42,7 +42,14 @@ test('SEO-Sensei case study is direct-loadable, source-linked, and readable at r
     const response = await page.goto('/work/seo-sensei');
     expect(response?.ok()).toBeTruthy();
     await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Case study navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/?project=seo-sensei#work-index');
+    const mainNavigation = page.getByRole('navigation', { name: 'Main navigation' });
+    await expect(mainNavigation.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    await expect(mainNavigation.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/?project=seo-sensei#work-index');
+    for (const label of ['Home', 'Work', 'About', 'Contact']) await expect(mainNavigation.getByRole('link', { name: label })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inspectable HTML signals, with the score kept in context.' })).toBeVisible();
+    await expect(page.locator('.seo-study__details')).not.toHaveAttribute('open', '');
+    await expect(page.getByText(/does not predict search rank, traffic or page quality/)).toBeVisible();
+    await page.locator('.seo-study__details > summary').click();
     await expect(page.getByRole('heading', { name: 'From URL to an inspectable result.' })).toBeVisible();
     await expect(page.locator('.seo-study__artwork svg')).toHaveCount(1);
     await expect(page.locator('#seo-study-artwork-caption')).toHaveText(/Title-inspired poster artwork.*not an application screenshot/);
@@ -101,7 +108,7 @@ test('SEO-Sensei case-study link is real, and Work navigation returns to the spa
   await expect(page).toHaveURL(/\/work\/seo-sensei$/);
   await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Case study navigation' }).getByRole('link', { name: 'Work' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
   await expect(page).toHaveURL(/\/\?project=seo-sensei#work-index$/);
   await waitForHydration(page);
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
@@ -110,9 +117,11 @@ test('SEO-Sensei case-study link is real, and Work navigation returns to the spa
 
 test('technical excerpts and relationships expose their intended group names', async ({ page }) => {
   await page.goto('/work/seo-sensei');
+  await page.locator('.seo-study__details > summary').click();
   await expect(page.getByRole('group', { name: 'Excerpt from the basic HTML test fixture' })).toContainText('Basic SEO fixture');
 
   await page.goto('/work/rag-pdf');
+  await page.locator('.rag-study__details > summary').click();
   await expect(page.getByRole('group', { name: 'Text and image candidates are brought into one context' })).toContainText('Context formatter');
 });
 
@@ -121,12 +130,14 @@ test('case-study content and navigation remain available without JavaScript', as
   const page = await context.newPage();
   await page.goto('/work/seo-sensei');
   await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inspectable HTML signals, with the score kept in context.' })).toBeVisible();
+  await page.locator('.seo-study__details > summary').click();
   await expect(page.getByRole('heading', { name: 'The fetcher is narrow on purpose.' })).toBeVisible();
   await expect(page.getByRole('table', { name: /Category weights/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Work', exact: true })).toHaveAttribute('href', '/?project=seo-sensei#work-index');
-  await expect(page.getByRole('link', { name: /Source repository/ })).toHaveAttribute('href', sourceUrl);
+  await expect(page.getByRole('link', { name: 'Open source repository' })).toHaveAttribute('href', sourceUrl);
   await expectNoHorizontalOverflow(page);
-  await page.getByRole('navigation', { name: 'Case study navigation' }).getByRole('link', { name: 'Work' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
   await expect(page).toHaveURL(/\/\?project=seo-sensei#work-index$/);
   await expect(page.locator('#work-index')).toBeInViewport();
 
@@ -162,6 +173,7 @@ test('captures actual browser evidence for the project introduction and case stu
   await page.goto('/work/seo-sensei');
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-fullpage-1440x900.png'), fullPage: true });
+  await page.locator('.seo-study__details > summary').click();
   await page.locator('.seo-study__flow').evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await page.evaluate(() => window.scrollBy(0, -96));
   await page.addStyleTag({ content: '.seo-study__header { visibility: hidden !important; }' });

@@ -167,6 +167,7 @@ test('keyboard navigation has visible focus and anchors reach the real sections'
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   const aboutLink = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' });
   await expect(aboutLink).toBeFocused();
   await expect(aboutLink).toHaveCSS('outline-style', 'solid');

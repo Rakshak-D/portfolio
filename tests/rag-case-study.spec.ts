@@ -44,7 +44,13 @@ test('RAG-PDF case study is source-grounded and readable at review widths', asyn
     await waitForPage(page);
 
     await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'RAG-PDF case study navigation' }).getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/?project=rag-pdf#work-index');
+    const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+    await expect(navigation.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/?project=rag-pdf#work-index');
+    for (const label of ['Home', 'Work', 'About', 'Contact']) await expect(navigation.getByRole('link', { name: label })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'One PDF page can leave linked text and image traces.' })).toBeVisible();
+    await expect(page.locator('.rag-study__details')).not.toHaveAttribute('open', '');
+    await expect(page.locator('.rag-study__overview-limit')).toBeVisible();
+    await page.locator('.rag-study__details > summary').click();
     await expect(page.getByRole('heading', { name: 'A page keeps its coordinates.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'The query can follow words, images, or both.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Only then does the prompt reach Ollama.' })).toBeVisible();
@@ -69,7 +75,7 @@ test('RAG-PDF case study is source-grounded and readable at review widths', asyn
       await expect(link).toHaveAttribute('rel', /noopener noreferrer/);
     }
     await expect(page.getByRole('link', { name: 'Work', exact: true }).last()).toHaveAttribute('href', '/?project=rag-pdf#work-index');
-    const navigationBounds = await page.getByRole('navigation', { name: 'RAG-PDF case study navigation' }).locator('a').evaluateAll((links) => links.map((link) => {
+    const navigationBounds = await navigation.locator('a').evaluateAll((links) => links.map((link) => {
       const rect = link.getBoundingClientRect();
       return { left: rect.left, right: rect.right };
     }));
@@ -113,13 +119,15 @@ test('case-study reading and Work return remain available without JavaScript', a
   const page = await context.newPage();
   await page.goto('/work/rag-pdf');
   await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'One PDF page can leave linked text and image traces.' })).toBeVisible();
+  await page.locator('.rag-study__details > summary').click();
   await expect(page.getByText(/extracting page text and embedded images/i)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'A page keeps its coordinates.' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Accessible explanation of the page-to-context diagram' }).getByText(/related image IDs/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open source repository' })).toHaveAttribute('href', sourceUrl);
   await expect(page.getByRole('link', { name: 'Work', exact: true }).first()).toHaveAttribute('href', '/?project=rag-pdf#work-index');
   await expectNoHorizontalOverflow(page);
-  await page.getByRole('navigation', { name: 'RAG-PDF case study navigation' }).getByRole('link', { name: 'Work' }).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
   await expect(page).toHaveURL(/\/\?project=rag-pdf#work-index$/);
   await expect(page.locator('#work-index')).toBeInViewport();
 
@@ -127,6 +135,7 @@ test('case-study reading and Work return remain available without JavaScript', a
   await home.goto('/');
   const staticRag = home.locator('.portfolio__static #project-rag-pdf');
   await expect(staticRag.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/rag-pdf');
+  await expect(staticRag.getByRole('link', { name: /View source/ })).toHaveCount(0);
   await staticRag.getByRole('link', { name: /View case study/ }).click();
   await expect(home).toHaveURL(/\/work\/rag-pdf$/);
   await expect(home.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
@@ -139,6 +148,7 @@ test('reduced motion preserves the RAG-PDF composition and readable page model',
   await page.goto('/work/rag-pdf');
   await expect(page.locator('.rag-study__poster')).toHaveCSS('transform', 'none');
   await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
+  await page.locator('.rag-study__details > summary').click();
   await expect(page.locator('.rag-study__map-notes')).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
@@ -155,6 +165,7 @@ test('captures actual RAG-PDF browser evidence', async ({ page }) => {
   await page.goto('/work/rag-pdf');
   await waitForPage(page);
   await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-fullpage-1440x900.png'), fullPage: true });
+  await page.locator('.rag-study__details > summary').click();
   await page.locator('.rag-study__map').evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await page.evaluate(() => window.scrollBy(0, -90));
   await page.addStyleTag({ content: '.rag-study__header { visibility: hidden !important; }' });

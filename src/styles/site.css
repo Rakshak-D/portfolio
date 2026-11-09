@@ -186,16 +186,24 @@ body:has(.portfolio-home) {
 
 .portfolio__initial { color: var(--site-coral); }
 
-.portfolio__descriptor {
+.portfolio__identity-copy {
   position: absolute;
-  top: 70%;
+  z-index: 6;
+  top: 65%;
   left: 8%;
-  max-width: 28rem;
+  display: grid;
+  width: min(58%, 42rem);
+  gap: .65rem;
+  pointer-events: none;
+}
+
+.portfolio__descriptor {
+  max-width: 100%;
   margin: 0;
   color: var(--site-paper);
-  font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
   line-height: 1.45;
-  transition: top .65s cubic-bezier(.2,.75,.2,1), left .65s cubic-bezier(.2,.75,.2,1), opacity .25s ease;
+  transition: opacity .25s ease;
 }
 
 .portfolio__descriptor em {
@@ -369,16 +377,32 @@ body:has(.portfolio-home) {
   line-height: 1;
 }
 
-.portfolio__scene[data-state="work"] .portfolio__descriptor,
-.portfolio__scene[data-state="project"] .portfolio__descriptor {
+.portfolio__identity-statement {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--site-paper);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(1.2rem, 2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+
+.portfolio__scene[data-state="work"] .portfolio__identity-copy,
+.portfolio__scene[data-state="project"] .portfolio__identity-copy {
   top: 4.2%;
   right: 5%;
   left: auto;
-  max-width: 24rem;
+  width: min(45%, 34rem);
   color: rgba(241,236,228,.88);
-  font-size: .98rem;
   text-align: right;
 }
+
+.portfolio__scene[data-state="work"] .portfolio__descriptor,
+.portfolio__scene[data-state="project"] .portfolio__descriptor { font-size: .98rem; }
+
+.portfolio__scene[data-state="work"] .portfolio__identity-statement,
+.portfolio__scene[data-state="project"] .portfolio__identity-statement { display: none; }
 
 .portfolio__scene[data-state="work"] .portfolio__poster--rag-pdf {
   z-index: 6;
@@ -996,7 +1020,7 @@ body:has(.portfolio-home) {
 @media (max-width: 900px) {
   .portfolio__scene { height: clamp(670px, calc(100svh - 200px), 760px); }
   .portfolio__name { top: 16%; left: 5%; font-size: clamp(5.6rem, 12.1vw, 7.6rem); }
-  .portfolio__descriptor { top: 70%; left: 7%; }
+  .portfolio__identity-copy { top: 65%; left: 7%; width: min(58%, 34rem); }
   .portfolio__poster--rag-pdf { top: 31%; left: 66%; width: 27%; }
   .portfolio__scene[data-state="work"] .portfolio__poster--rag-pdf { top: 23%; left: 6%; width: 30%; }
   .portfolio__scene[data-state="work"] .portfolio__poster--sentinel { top: 14%; left: 30%; width: 31%; }
@@ -1086,23 +1110,45 @@ body:has(.portfolio-home) {
     white-space: normal;
   }
   .portfolio__name > span:first-child { white-space: nowrap; }
+  .portfolio__identity-copy {
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: 6;
+    min-width: 0;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: stretch;
+    max-width: 100%;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: .6rem;
+    margin: 0;
+  }
   .portfolio__descriptor {
     position: relative;
     top: auto;
     right: auto;
     left: auto;
-    z-index: 6;
-    grid-column: 1;
-    grid-row: 2;
-    align-self: end;
     max-width: 100%;
-    margin: 0 0 .6rem;
+    margin: 0;
     font-size: clamp(.7rem, 7.5vw, .98rem);
     line-height: 1.45;
     overflow-wrap: normal;
     word-break: normal;
   }
   .portfolio__descriptor em { display: block; margin-top: .15rem; }
+  .portfolio__identity-statement {
+    min-width: 0;
+    max-width: 19ch;
+    font-size: .9rem;
+    letter-spacing: -.025em;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
   .portfolio__art-field {
     position: relative;
     inset: auto;
@@ -1165,6 +1211,19 @@ body:has(.portfolio-home) {
     margin: 0;
     font-size: .82rem;
     line-height: 1.25;
+    text-align: left;
+  }
+
+  .portfolio__scene[data-state="work"] .portfolio__identity-copy,
+  .portfolio__scene[data-state="project"] .portfolio__identity-copy {
+    top: auto;
+    right: auto;
+    left: auto;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: block;
+    width: auto;
+    max-width: 100%;
     text-align: left;
   }
   .portfolio__scene[data-state="work"] .portfolio__descriptor em,

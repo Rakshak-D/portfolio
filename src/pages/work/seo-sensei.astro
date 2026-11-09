@@ -32,10 +32,11 @@ const weights = [
 
     <header class="portfolio__header seo-study__header">
       <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
-      <nav class="portfolio__navigation" aria-label="Case study navigation">
+      <nav class="portfolio__navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
         <a href={workReturnUrl}>Work</a>
-        <a href="#system">System</a>
-        <a href="#limits">Limits</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </header>
 
@@ -64,6 +65,26 @@ const weights = [
         <p class="seo-study__hero-foot">Observable HTML <span aria-hidden="true">→</span> checks <span aria-hidden="true">→</span> typed analysis</p>
       </section>
 
+      <section class="seo-study__overview" id="at-a-glance" aria-labelledby="overview-title">
+        <div class="seo-study__overview-heading">
+          <p class="seo-study__kicker">At a glance</p>
+          <h2 id="overview-title">Inspectable HTML signals, with the score kept in context.</h2>
+        </div>
+        <dl class="seo-study__overview-grid">
+          <div><dt>What</dt><dd>Analyzes a fetched page's technical, metadata, heading, link, image and structured-data signals.</dd></div>
+          <div><dt>Approach</dt><dd>A bounded FastAPI fetch path feeds deterministic HTML checks and a typed result; Gemini recommendations are optional and separate.</dd></div>
+          <div><dt>Scope</dt><dd>The score is an engineering heuristic. It does not predict search rank, traffic or page quality.</dd></div>
+        </dl>
+        <p class="seo-study__overview-evidence">The examined source has parser fixtures and fetch-boundary tests. Gemini tests use a fake client; no live provider quality or deployment was verified.</p>
+        <nav class="seo-study__overview-links" aria-label="Case study sections">
+          <a href="#technical-details">Explore technical evidence <span aria-hidden="true">↓</span></a>
+          <a href="#limits">Read limitations <span aria-hidden="true">↓</span></a>
+        </nav>
+      </section>
+
+      <details class="seo-study__details">
+        <summary>Technical evidence: request path, scoring, fetch controls and tests</summary>
+        <div class="seo-study__details-content" id="technical-details">
       <section class="seo-study__section seo-study__system" id="system" aria-labelledby="system-title">
         <div class="seo-study__section-heading">
           <p class="seo-study__kicker">Request path</p>
@@ -217,6 +238,8 @@ const weights = [
         </div>
         <p class="seo-study__verification-note">The focused source test run at the examined commit passed 93 tests across these areas. Gemini behavior was mocked; no live provider quality or external deployment was tested.</p>
       </section>
+        </div>
+      </details>
 
       <section class="seo-study__section seo-study__limits" id="limits" aria-labelledby="limits-title">
         <div class="seo-study__section-heading">
@@ -227,17 +250,13 @@ const weights = [
           </p>
         </div>
         <div class="seo-study__limits-copy">
-          <p>The score does not evaluate backlinks, domain authority, query intent, topic coverage, real user experience, Core Web Vitals, or rich-result eligibility. Thresholds such as title length and visible word counts are heuristic prompts, not quality judgments.</p>
-          <p>Deployment, user adoption, measured SEO outcomes, publication history, and the scope of individual contributions are not established by the reviewed code and tests. This case study therefore describes repository behavior without claiming those outcomes or assigning unverified authorship.</p>
-          <a href={`${sourceAt}/docs/seo-scoring.md`} target="_blank" rel="noopener noreferrer">Full scoring limits ↗</a>
-          <a href={`${sourceAt}/docs/security.md`} target="_blank" rel="noopener noreferrer">Fetch-security assumptions ↗</a>
+          <p class="seo-study__limits-summary">The heuristic omits backlinks, authority, traffic, page speed, Core Web Vitals, search intent and content quality. Deployment, adoption, measured outcomes and individual contribution scope are not established by this source review.</p>
         </div>
       </section>
 
       <section class="seo-study__closing" aria-label="Return to Work">
         <p>SEO-Sensei</p>
         <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
-        <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source repository <span aria-hidden="true">↗</span></a>
       </section>
     </main>
   </div>

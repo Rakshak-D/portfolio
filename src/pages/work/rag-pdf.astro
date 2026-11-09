@@ -20,11 +20,11 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
 
     <header class="portfolio__header rag-study__header">
       <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
-      <nav class="portfolio__navigation" aria-label="RAG-PDF case study navigation">
+      <nav class="portfolio__navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
         <a href={workReturnUrl}>Work</a>
-        <a href="#page-model">Page model</a>
-        <a href="#retrieval">Retrieval</a>
-        <a href="#evidence">Evidence</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </header>
 
@@ -46,7 +46,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
             </p>
             <p class="rag-study__scope">This case study describes the public notebook repository at the examined commit. It does not describe an assumed production application.</p>
             <div class="rag-study__opening-links">
-              <a href="#page-model">Follow a page through the code <span aria-hidden="true">↓</span></a>
+              <a href="#technical-details">Explore technical evidence <span aria-hidden="true">↓</span></a>
               <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -62,6 +62,26 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
         <p class="rag-study__opening-foot">Page number <span aria-hidden="true">·</span> bounding box <span aria-hidden="true">·</span> related image IDs</p>
       </section>
 
+      <section class="rag-study__overview" id="at-a-glance" aria-labelledby="overview-title">
+        <div class="rag-study__overview-head">
+          <p class="rag-study__kicker">At a glance</p>
+          <h2 id="overview-title">One PDF page can leave linked text and image traces.</h2>
+        </div>
+        <dl class="rag-study__overview-grid">
+          <div><dt>What</dt><dd>An experimental notebook pipeline for questions over local PDFs with extractable text and embedded images.</dd></div>
+          <div><dt>Approach</dt><dd>Page and bounding-box metadata link chunks to images; separate semantic, BM25 and hybrid retrieval paths select context for a local Ollama call.</dd></div>
+          <div><dt>Evidence</dt><dd>The source defines a manual question set and six ablation configurations. Saved reports do not establish reproducible retrieval or answer quality.</dd></div>
+        </dl>
+        <p class="rag-study__overview-limit">This is a notebook experiment, not an established production application. The reviewed extraction path does not include OCR or full-page rendering for vector-only figures.</p>
+        <nav class="rag-study__overview-links" aria-label="Case study sections">
+          <a href="#technical-details">Explore the implementation <span aria-hidden="true">↓</span></a>
+          <a href="#limits">Read limitations <span aria-hidden="true">↓</span></a>
+        </nav>
+      </section>
+
+      <details class="rag-study__details">
+        <summary>Technical evidence: page model, retrieval, generation and experiments</summary>
+        <div class="rag-study__details-content" id="technical-details">
       <section class="rag-study__section rag-study__page-model" id="page-model" aria-labelledby="page-model-title">
         <div class="rag-study__section-heading">
           <p class="rag-study__kicker">The source unit</p>
@@ -235,6 +255,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
           <div>
             <h3>Visible in source</h3>
             <p>Twenty question records in the current Python file include reference answers and required pages. The ablation code defines semantic-only, BM25-only, two hybrid variants, hybrid with reranking, and a full configuration.</p>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L6039`} target="_blank" rel="noopener noreferrer">Pipeline entry point ↗</a>
             <a href={`${sourceAt}/notebooks/rag_pipeline.py#L3147`} target="_blank" rel="noopener noreferrer">Question set ↗</a>
             <a href={`${sourceAt}/notebooks/rag_pipeline.py#L6375`} target="_blank" rel="noopener noreferrer">Ablation configurations ↗</a>
           </div>
@@ -244,6 +265,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
           <div>
             <h3>Not established here</h3>
             <p>The two small evaluation sheets state different query counts: 14 and 20. No stable link from each report to its exact inputs, runtime, saved configuration and source revision was established. The metric implementations include heuristic overlap measures, not independent quality validation.</p>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L4633`} target="_blank" rel="noopener noreferrer">Heuristic metric implementation ↗</a>
             <p>The repository has no <code>tests/</code> directory. The full pipeline notebook and retrieval notebook have no saved execution outputs. Neither notebooks nor model evaluation were run for this review.</p>
           </div>
         </div>
@@ -261,23 +283,20 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
           </ul>
         </div>
 
-        <div class="rag-study__limits">
-          <p class="rag-study__kicker">Scope boundary</p>
-          <h2>A notebook pipeline, not an assumed product stack.</h2>
-          <p>This public repository supports a local, file-based experiment. It does not establish a production API, frontend, document-management system, deployment, operational service, or the architecture of work developed elsewhere.</p>
-          <p>PDF text is read from extractable page text blocks, and images are extracted from embedded image references. The inspected path does not show OCR or full-page rendering for vector-only figures.</p>
-          <div class="rag-study__reference-row">
-            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L233`} target="_blank" rel="noopener noreferrer">Extraction path ↗</a>
-            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L6039`} target="_blank" rel="noopener noreferrer">Pipeline entry point ↗</a>
-            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L4633`} target="_blank" rel="noopener noreferrer">Heuristic evaluation metric ↗</a>
-          </div>
+      </section>
         </div>
+      </details>
+
+      <section class="rag-study__limits" id="limits" aria-labelledby="limits-title">
+        <p class="rag-study__kicker">Limitations</p>
+        <h2 id="limits-title">A research notebook, not a product claim.</h2>
+        <p>This repository does not establish a production API, frontend, document-management system, deployment or operational service. It reads extractable page text and embedded images; OCR and full-page rendering are not shown in the examined path.</p>
+        <p>Evaluation artifacts use inconsistent query counts and lack a stable, reproducible configuration-to-report link. The metric code includes heuristic overlap measures; no accuracy or faithfulness result is claimed here.</p>
       </section>
 
       <section class="rag-study__closing" aria-label="Return to Work">
         <p>RAG-PDF</p>
         <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
-        <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Source repository <span aria-hidden="true">↗</span></a>
       </section>
     </main>
   </div>
