@@ -121,7 +121,7 @@ Read-only AURA pointers at the examined commit: [chat route](https://github.com/
 
 ## Escape focus reliability
 
-M8E-A recorded one intermittent CI failure in the existing Escape focus-restoration path; the successful retry and three local repetitions did not establish that it could never recur. During M8F, the directly relevant keyboard selection/Escape restoration test passed five sequential one-worker, zero-retry repetitions, and passed in the full two-worker suite. No new focus race was reproduced and no focus implementation was changed. The historical intermittent remains a low-frequency risk to monitor in CI rather than being called harmless.
+M8E-A had recorded an intermittent Escape focus-restoration failure. After M8F was pushed, GitHub Actions reproduced it on documentation commit `f5945c335d51808e5b95725cceb6432d6f1cad65`: after Escape returned to Work, the selected Sentinel poster was no longer focused (69 passed, 1 failed). This was treated as an application defect, not dismissed as runner noise. Explicit focus restoration had an additional `requestAnimationFrame` hop after the React state commit. The correction focuses a still-connected return target directly in the post-commit effect; the initial focus for URL-derived Work selection retains its frame because native fragment navigation can otherwise take focus back. After the correction, the Escape test passed 10 sequential one-worker repetitions, the focus/history files passed 18 tests across three repetitions, and the full two-worker suite passed all 70 tests locally. Final GitHub verification on the corrective commit is pending. Continue monitoring this path; the local repetitions do not prove that timing failures are impossible.
 
 ## Unchanged boundaries
 
