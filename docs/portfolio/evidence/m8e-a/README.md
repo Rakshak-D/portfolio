@@ -22,7 +22,7 @@ The before and after recordings were captured in Chromium 156.0.8078.4 from thei
 - `npm run build` — passed, exactly four production routes.
 - `npm run test:e2e -- --workers=2 --retries=0` — passed, 63 Chromium tests (57 baseline plus 6 focused tests).
 - Focused `tests/about-transition-m8e-a.spec.ts` — 6 passed.
-- `git diff --check` — to be recorded with final source review after documentation was added.
+- `git diff --check` and `git diff --cached --check` — passed after the documentation and implementation were staged.
 
 The focused checks cover final visual state without layout-height changes, one-shot entry, direct About navigation, reduced motion, no-JavaScript reading, project selection/Escape, and narrow viewport bounds. No new dependency was added. The change uses a one-shot `IntersectionObserver` and finite CSS animations; there is no idle rendering loop.
 
