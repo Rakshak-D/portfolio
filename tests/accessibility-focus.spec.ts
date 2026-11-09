@@ -47,7 +47,7 @@ test('poster labels are concise and project-specific in the Work field', async (
   }
 });
 
-test('moving focus during deferred Work entry prevents stale focus restoration', async ({ page }) => {
+test('Work entry focuses its trigger and does not steal a later focus choice', async ({ page }) => {
   await page.addInitScript(() => {
     const heldFrames: Array<FrameRequestCallback | null> = [];
     Object.assign(window, { __m8dHeldFrames: heldFrames });
@@ -64,6 +64,7 @@ test('moving focus during deferred Work entry prevents stale focus restoration',
   await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
   await page.locator('.portfolio__poster--rag-pdf').evaluate((element) => (element as HTMLAnchorElement).click());
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(page.locator('.portfolio__poster--rag-pdf')).toBeFocused();
 
   const seoPoster = page.locator('.portfolio__poster--seo-sensei');
   await seoPoster.focus();

@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { homepageContent, homepageProjects } from '../data/homepage';
 import ProjectPosterArtwork from './ProjectPosterArtwork';
 
 type View = 'identity' | 'work' | 'project';
 type Project = (typeof homepageProjects)[number];
 type ProjectId = Project['id'];
+
+const useFocusLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 type ExplorationGesture = {
   target: HTMLAnchorElement;
@@ -119,7 +121,7 @@ export default function PortfolioHome() {
     };
   }, []);
 
-  useEffect(() => {
+  useFocusLayoutEffect(() => {
     const target = restoreFocusRef.current;
     restoreFocusRef.current = null;
     if (view === 'project') {
