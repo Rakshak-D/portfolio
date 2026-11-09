@@ -51,6 +51,7 @@ export default function PortfolioHome() {
   const activeTriggerRef = useRef<HTMLElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const restoreProjectFocusAfterLayoutRef = useRef(false);
+  const focusGenerationRef = useRef(0);
   const returnStateRef = useRef<View>('work');
   const explorationRef = useRef<ExplorationGesture | null>(null);
   const suppressClickRef = useRef(false);
@@ -96,14 +97,43 @@ export default function PortfolioHome() {
         focusRegion?.focus();
       }
     } else if (target) {
-      target.focus();
+      const focusGeneration = ++focusGenerationRef.current;
+      const frame = window.requestAnimationFrame(() => {
+        if (focusGenerationRef.current !== focusGeneration || !target.isConnected) return;
+        const targetBounds = target.getBoundingClientRect();
+        const header = document.querySelector<HTMLElement>('.portfolio__header');
+        const alreadyVisible = Boolean(
+          header?.contains(target)
+          || (
+            targetBounds.width > 0
+            && targetBounds.height > 0
+            && targetBounds.left >= 0
+            && targetBounds.right <= window.innerWidth
+            && targetBounds.top >= (header?.getBoundingClientRect().bottom ?? 0)
+            && targetBounds.bottom <= window.innerHeight
+          )
+        );
+        if (!alreadyVisible) {
+          target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        }
+        target.focus({ preventScroll: true });
+      });
+      return () => {
+        window.cancelAnimationFrame(frame);
+        if (focusGenerationRef.current === focusGeneration) focusGenerationRef.current += 1;
+      };
     } else if (view === 'work') {
       if (restoreProjectFocusAfterLayoutRef.current) {
+        const focusGeneration = ++focusGenerationRef.current;
         const frame = window.requestAnimationFrame(() => {
+          if (focusGenerationRef.current !== focusGeneration) return;
           restoreProjectFocusAfterLayoutRef.current = false;
           selectedIndexRef.current?.focus({ preventScroll: true });
         });
-        return () => window.cancelAnimationFrame(frame);
+        return () => {
+          window.cancelAnimationFrame(frame);
+          if (focusGenerationRef.current === focusGeneration) focusGenerationRef.current += 1;
+        };
       }
       selectedIndexRef.current?.focus();
     }
@@ -114,6 +144,8 @@ export default function PortfolioHome() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
+      restoreProjectFocusAfterLayoutRef.current = false;
+      focusGenerationRef.current += 1;
       if (view === 'project') {
         restoreFocusRef.current = activeTriggerRef.current;
         setView(returnStateRef.current);
@@ -211,6 +243,8 @@ export default function PortfolioHome() {
 
   const enterWork = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
+    restoreProjectFocusAfterLayoutRef.current = false;
+    focusGenerationRef.current += 1;
     activeTriggerRef.current = event.currentTarget;
     restoreFocusRef.current = event.currentTarget;
     setHandoffActive(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -218,6 +252,8 @@ export default function PortfolioHome() {
   };
 
   const showWorkFromNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
+    restoreProjectFocusAfterLayoutRef.current = false;
+    focusGenerationRef.current += 1;
     restoreFocusRef.current = event.currentTarget;
     setHandoffActive(view === 'identity' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     setView('work');
@@ -225,6 +261,8 @@ export default function PortfolioHome() {
 
   const selectProject = (event: MouseEvent<HTMLAnchorElement>, project: Project) => {
     event.preventDefault();
+    restoreProjectFocusAfterLayoutRef.current = false;
+    focusGenerationRef.current += 1;
     activeTriggerRef.current = event.currentTarget;
     returnStateRef.current = view === 'identity' ? 'identity' : 'work';
     restoreFocusRef.current = null;
@@ -234,12 +272,15 @@ export default function PortfolioHome() {
   };
 
   const returnFromProject = () => {
+    focusGenerationRef.current += 1;
     restoreFocusRef.current = activeTriggerRef.current;
     setHandoffActive(false);
     setView(returnStateRef.current);
   };
 
   const returnToIdentity = () => {
+    restoreProjectFocusAfterLayoutRef.current = false;
+    focusGenerationRef.current += 1;
     restoreFocusRef.current = apertureRef.current;
     setHandoffActive(false);
     setView('identity');
@@ -262,7 +303,7 @@ export default function PortfolioHome() {
         </nav>
       </header>
 
-      <main id="main" className="portfolio__main">
+      <main id="main" className="portfolio__main" tabIndex={-1}>
         <section
           className="portfolio__scene"
           id="work"
@@ -297,7 +338,7 @@ export default function PortfolioHome() {
               const isAperture = project.artwork === 'rag-pdf';
               const isCurrent = selectedId === project.id;
               const visible = view === 'work' || (view === 'identity' && isAperture) || (view === 'project' && isCurrent);
-              const tabIndex = view === 'work' || (view === 'identity' && isAperture) || (view === 'project' && isCurrent) ? 0 : -1;
+              const tabIndex = view === 'work' || (view === 'identity' && isAperture) ? 0 : -1;
 
               return (
                 <a
@@ -306,12 +347,10 @@ export default function PortfolioHome() {
                   className={`portfolio__poster portfolio__poster--${project.id}`}
                   href={`#project-${project.id}`}
                   aria-label={view === 'identity' && isAperture
-                    ? 'RAG PDF — Explore Work'
-                    : project.id === 'rag-pdf'
-                      ? 'RAG PDF artwork'
-                      : project.id === 'seo-sensei'
-                        ? 'SEO-SENSEI SEO S SEN SEI Sensei poster artwork'
-                        : `${project.title} artwork`}
+                    ? 'Explore Work through RAG-PDF artwork'
+                    : view === 'project' && isCurrent
+                      ? `Selected ${project.title} poster artwork`
+                      : `Open ${project.title} project introduction`}
                   aria-current={isCurrent ? 'true' : undefined}
                   aria-hidden={!visible}
                   aria-disabled={view === 'project' && isCurrent ? 'true' : undefined}

@@ -123,7 +123,7 @@ test('featured artwork releases into the Work field and project selection focuse
   const aperture = page.locator('.portfolio__poster--rag-pdf');
   const apertureSvg = aperture.locator('svg');
   await expect(apertureSvg).toHaveCount(1);
-  await expect(aperture).toHaveAttribute('aria-label', 'RAG PDF — Explore Work');
+  await expect(aperture).toHaveAccessibleName('Explore Work through RAG-PDF artwork');
   await aperture.click();
   await expect(scene).toHaveAttribute('data-state', 'work');
   await expect(aperture).toBeFocused();

@@ -53,6 +53,8 @@ test('direct Work URLs validate project IDs and keep keyboard return behavior', 
 
   await page.goto('/?project=sentinel#work-index');
   const selectedPoster = page.locator('.portfolio__poster--sentinel');
+  const selectedIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
+  await expect(selectedIndex).toBeFocused();
   await selectedPoster.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');

@@ -1,0 +1,77 @@
+import { expect, test } from '@playwright/test';
+
+const projects = [
+  { id: 'rag-pdf', title: 'RAG-PDF' },
+  { id: 'sentinel', title: 'Sentinel' },
+  { id: 'seo-sensei', title: 'SEO-Sensei' },
+] as const;
+
+test('Skip to content moves keyboard focus to the main landmark', async ({ page }) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 320, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    if (viewport.width <= 390) {
+      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    }
+
+    const skip = page.getByRole('link', { name: 'Skip to content' });
+    await page.keyboard.press('Tab');
+    await expect(skip).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL(/#main$/);
+    await expect(page.locator('main#main')).toBeFocused();
+    await expect(page.locator('.portfolio__scene')).toHaveCSS('outline-width', '3px');
+    await expect(page.locator('.portfolio__scene')).toHaveCSS('outline-color', 'rgb(255, 112, 103)');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
+
+test('poster labels are concise and project-specific in the Work field', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.portfolio__poster--rag-pdf')).toHaveAccessibleName('Explore Work through RAG-PDF artwork');
+  await page.locator('.portfolio__poster--rag-pdf').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+
+  for (const project of projects) {
+    await page.goto(`/?project=${project.id}#work-index`);
+    const poster = page.locator(`.portfolio__poster--${project.id}`);
+
+    await expect(poster).toHaveAccessibleName(`Open ${project.title} project introduction`);
+  }
+});
+
+test('Escape returns keyboard focus to the project selection trigger', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  for (const project of projects) {
+    await page.goto(`/?project=${project.id}#work-index`);
+    const poster = page.locator(`.portfolio__poster--${project.id}`);
+
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+    await poster.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
+    await expect(page.locator('.portfolio__focus')).toBeFocused();
+    await expect(poster).toHaveAttribute('aria-disabled', 'true');
+    await expect(poster).toHaveAttribute('tabindex', '-1');
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+    await expect(poster).toBeFocused();
+    await expect(poster).toBeInViewport();
+
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+    const aperture = page.locator('.portfolio__poster--rag-pdf');
+    await expect(aperture).toBeFocused();
+    await expect(aperture).toBeInViewport();
+  }
+});
