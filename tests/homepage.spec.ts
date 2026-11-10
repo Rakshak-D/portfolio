@@ -383,52 +383,58 @@ test('poster ink registers on Work entry and responds to hover and keyboard focu
   await page.goto('/');
   await waitForHydration(page);
 
-  await page.evaluate(() => {
-    const targetWindow = window as typeof window & {
-      __atlasInkRegistrationEvents: Array<{ poster: string; plate: string; x: number; y: number; at: number }>;
-    };
-    targetWindow.__atlasInkRegistrationEvents = [];
-    document.addEventListener('animationstart', (event) => {
-      const plate = event.target;
-      if (!(plate instanceof SVGElement) || !plate.hasAttribute('data-ink-plate')) return;
-      const poster = plate.closest('.portfolio__poster');
-      const posterClass = poster && Array.from(poster.classList).find((name) => name.startsWith('portfolio__poster--'));
-      const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
-      if (!posterClass) return;
-      targetWindow.__atlasInkRegistrationEvents.push({
-        poster: posterClass,
-        plate: plate.getAttribute('data-ink-plate') ?? '',
-        x: transform.m41,
-        y: transform.m42,
-        at: performance.now(),
-      });
-    }, true);
-  });
-
   const scene = page.locator('.portfolio__scene');
   const ragPoster = page.locator('.portfolio__poster--rag-pdf');
   await ragPoster.click();
   await expect(scene).toHaveAttribute('data-state', 'work');
 
-  await expect.poll(() => page.evaluate(() => (
-    window as typeof window & { __atlasInkRegistrationEvents: unknown[] }
-  ).__atlasInkRegistrationEvents.length)).toBe(14);
+  const plates = page.locator('.portfolio__scene[data-state="work"] .portfolio__poster .poster-plate');
+  await expect.poll(() => plates.evaluateAll((elements) => elements.filter((plate) => (
+    plate.getAnimations().some((animation) => (
+      animation instanceof CSSAnimation && animation.animationName === 'atlas-ink-registration'
+    ))
+  )).length), { intervals: [20, 50, 100], timeout: 3_000 }).toBe(14);
 
-  const registration = await page.evaluate(() => (
-    window as typeof window & {
-      __atlasInkRegistrationEvents: Array<{ poster: string; plate: string; x: number; y: number; at: number }>;
-    }
-  ).__atlasInkRegistrationEvents);
+  const registration = await plates.evaluateAll((elements) => elements.map((plate) => {
+    const animations = plate.getAnimations().filter((animation) => (
+      animation instanceof CSSAnimation && animation.animationName === 'atlas-ink-registration'
+    ));
+    const animation = animations[0];
+    const effect = animation?.effect instanceof KeyframeEffect ? animation.effect : null;
+    const keyframes = effect?.getKeyframes() ?? [];
+    const entryTransform = keyframes.find((frame) => frame.offset === 0)?.transform;
+    const finalTransform = keyframes.find((frame) => frame.offset === 1)?.transform;
+    const entryMatrix = new DOMMatrixReadOnly(typeof entryTransform === 'string' ? entryTransform : 'none');
+    const finalMatrix = new DOMMatrixReadOnly(typeof finalTransform === 'string' ? finalTransform : 'none');
+    const timing = effect?.getComputedTiming();
+    const poster = plate.closest('.portfolio__poster');
+    const posterClass = poster && Array.from(poster.classList).find((name) => name.startsWith('portfolio__poster--'));
+    return {
+      poster: posterClass ?? '',
+      plate: plate.getAttribute('data-ink-plate') ?? '',
+      animationCount: animations.length,
+      animationName: animation instanceof CSSAnimation ? animation.animationName : '',
+      delay: typeof timing?.delay === 'number' ? timing.delay : null,
+      duration: typeof timing?.duration === 'number' ? timing.duration : null,
+      entryX: entryMatrix.m41,
+      entryY: entryMatrix.m42,
+      finalX: finalMatrix.m41,
+      finalY: finalMatrix.m42,
+    };
+  }));
   expect(new Set(registration.map((sample) => sample.poster))).toEqual(new Set([
     'portfolio__poster--rag-pdf',
     'portfolio__poster--aura',
     'portfolio__poster--seo-sensei',
   ]));
   expect(new Set(registration.map((sample) => sample.plate)).size).toBe(14);
-  expect(registration.every((sample) => Math.hypot(sample.x, sample.y) > 2)).toBe(true);
-  const firstStartByPoster = Array.from(new Set(registration.map((sample) => sample.poster)))
-    .map((poster) => Math.min(...registration.filter((sample) => sample.poster === poster).map((sample) => sample.at)));
-  expect(Math.max(...firstStartByPoster) - Math.min(...firstStartByPoster)).toBeGreaterThanOrEqual(40);
+  expect(registration.every((sample) => sample.animationCount === 1 && sample.animationName === 'atlas-ink-registration')).toBe(true);
+  expect(registration.every((sample) => sample.delay !== null && sample.duration !== null && sample.duration > 0)).toBe(true);
+  expect(registration.every((sample) => Math.hypot(sample.entryX, sample.entryY) > 2)).toBe(true);
+  expect(registration.every((sample) => Math.hypot(sample.finalX, sample.finalY) < 0.01)).toBe(true);
+  const firstDelayByPoster = Array.from(new Set(registration.map((sample) => sample.poster)))
+    .map((poster) => Math.min(...registration.filter((sample) => sample.poster === poster).map((sample) => sample.delay ?? 0)));
+  expect(Math.max(...firstDelayByPoster) - Math.min(...firstDelayByPoster)).toBeGreaterThanOrEqual(40);
 
   await page.waitForFunction(() => Array.from(document.querySelectorAll('.poster-plate')).every((plate) => (
     plate.getAnimations().filter((animation) => animation instanceof CSSAnimation && animation.animationName === 'atlas-ink-registration')
