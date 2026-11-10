@@ -44,15 +44,14 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
             <h1 id="sentinel-study-title">Sentinel</h1>
             <p class="sentinel-study__deck">Manual work. Evidence with an address.</p>
             <p class="sentinel-study__lead">
-              Sentinel is described as a planned local-first personal automation system. At the reviewed source revision,
-              the working application is a Python CLI: task state is entered by an operator, while its evidence briefing
-              is built from packaged synthetic source data.
+              At the reviewed revision, operators manage local task records while a separate briefing reads packaged
+              synthetic sources.
             </p>
             <p class="sentinel-study__scope">
-              A broader assistant, live provider access and autonomous actions are not implemented in this revision.
+              The broader assistant, live provider integrations and autonomous actions remain unimplemented.
             </p>
             <div class="sentinel-study__cover-links">
-              <a href="#technical-details">Trace the evidence path <span aria-hidden="true">↓</span></a>
+              <a href="#at-a-glance">At a glance <span aria-hidden="true">↓</span></a>
               <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -75,14 +74,14 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
       <section class="sentinel-study__overview" id="at-a-glance" aria-labelledby="overview-title">
         <div class="sentinel-study__overview-head">
           <p class="sentinel-study__kicker">At a glance</p>
-          <h2 id="overview-title">Manual tasks and a separate, source-bound evidence path.</h2>
+          <h2 id="overview-title">Manual tasks; a separate evidence briefing.</h2>
         </div>
         <dl class="sentinel-study__overview-grid">
-          <div><dt>What</dt><dd>An in-progress local-first Python CLI for operator-managed task records and an offline fixture briefing.</dd></div>
-          <div><dt>Approach</dt><dd>Task state is written manually. Separately, synthetic source items are normalized and citations checked against exact bytes and spans.</dd></div>
+          <div><dt>What</dt><dd>A local-first Python CLI for manual task records and offline fixture briefings.</dd></div>
+          <div><dt>Approach</dt><dd>The separate briefing normalizes source items and checks citation spans against exact bytes.</dd></div>
           <div><dt>Evidence</dt><dd>141 focused tests passed across 13 selected upstream modules at the reviewed revision.</dd></div>
         </dl>
-        <p class="sentinel-study__overview-limit">Earlier source snapshot. Later main commits add CR2 policy and proposal work; this case study does not evaluate those changes.</p>
+        <p class="sentinel-study__overview-limit">Later main commits add CR2 policy and proposal work; this case study does not evaluate those changes.</p>
         <nav class="sentinel-study__overview-links" aria-label="Case study sections">
           <a href="#technical-details">Explore technical evidence <span aria-hidden="true">↓</span></a>
           <a href="#boundaries">Read limitations <span aria-hidden="true">↓</span></a>
@@ -91,11 +90,11 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
 
       <details class="sentinel-study__details">
         <summary>Technical evidence: citation map, task lifecycle and local change checks</summary>
-        <div class="sentinel-study__details-content" id="technical-details">
-      <section class="sentinel-study__workflow" id="evidence-path" aria-labelledby="workflow-title">
+        <div class="sentinel-study__details-content">
+      <section class="sentinel-study__workflow" id="evidence-path" aria-labelledby="technical-details">
         <div class="sentinel-study__section-head">
           <p class="sentinel-study__kicker">Separate local paths</p>
-          <h2 id="workflow-title">A task is a command. A citation is not.</h2>
+          <h2 id="technical-details">A task is a command. A citation is not.</h2>
           <p>
             The current code has a manual task workflow and a separate, fixture-backed evidence workflow. Source text does
             not create tasks. A typed gateway contract is not a permission system.
@@ -245,15 +244,14 @@ const description = 'A source-grounded case study of Sentinel’s in-progress lo
         <div class="sentinel-study__limits-copy">
           <h2 id="limits-title">A careful CLI is not yet an assistant.</h2>
           <p>
-            At this reviewed snapshot, the typed gateways accept only an explicitly registered DEMO context. Live Gmail,
-            Calendar and GitHub integrations, production authorization, approval of external actions and autonomous external
-            actions are not established by the cited implementation. Trust labels and hashes do not authenticate an owner or source.
+            This revision has no live Gmail, Calendar or GitHub integrations, production authorization, external-action
+            approval workflow, or autonomous external actions. Gateways accept only an explicitly registered DEMO context;
+            trust labels and hashes do not authenticate an owner or source.
           </p>
           <p>
-            At the pinned application revision, CR1 was <strong>in progress</strong> and model-mediated triage was
-            absent. A later reviewed matrix reclassified bounded exit checks, while full F13 remained in progress. The
-            current source tree has since advanced further; those changes are outside this case study's evidence review.
-            The cited tests establish bounded code behavior, not an end-to-end assistant evaluation or security certification.
+            At the pinned revision, CR1 was <strong>in progress</strong> and model-mediated triage was absent. A later
+            reviewed matrix reclassified bounded exit checks; full F13 remained in progress. The cited tests establish
+            bounded code behavior, not an end-to-end assistant evaluation or security certification.
           </p>
           <details class="sentinel-study__evidence-details">
             <summary>Focused test scope and source references</summary>

@@ -1,4 +1,5 @@
-html:has(.seo-study),
+html:has(.seo-study) { scroll-behavior: auto; }
+
 body:has(.seo-study) {
   min-width: 320px;
   background: var(--site-ink);
@@ -156,6 +157,7 @@ body:has(.seo-study) {
 .seo-study__hero-foot span { padding: 0 .35rem; color: var(--site-coral); }
 
 .seo-study__overview {
+  scroll-margin-top: 5.5rem;
   padding: clamp(2.4rem, 5vw, 4.8rem) max(1rem, calc((100vw - 1320px) / 2));
   background: var(--site-paper);
   color: var(--site-ink);
@@ -175,6 +177,7 @@ body:has(.seo-study) {
 .seo-study__details > summary { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem max(1rem, calc((100vw - 1320px) / 2)); background: #2e1f38; color: var(--site-paper); font: 650 1.08rem/1.35 'IBM Plex Sans', Arial, sans-serif; cursor: pointer; }
 .seo-study__details > summary::marker { color: var(--site-coral); }
 .seo-study__details[open] > summary { border-bottom: 2px solid var(--site-coral); }
+.seo-study__system #technical-details { scroll-margin-top: 5.5rem; }
 .seo-study__details-content > :first-child { margin-top: 0; }
 .seo-study__limits-summary { max-width: 54ch; }
 
@@ -185,7 +188,7 @@ body:has(.seo-study) {
 .seo-study__signals,
 .seo-study__verification { background: var(--site-paper); color: var(--site-ink); }
 .seo-study__fetch { background: #2e1f38; }
-.seo-study__limits { background: var(--site-ink); }
+.seo-study__limits { scroll-margin-top: 5.5rem; background: var(--site-ink); }
 .seo-study__section-heading {
   display: grid;
   grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
@@ -528,8 +531,8 @@ body:has(.seo-study) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto auto auto;
     align-items: start;
-    gap: 1rem;
-    padding: 2rem 1rem 2rem;
+    gap: .8rem;
+    padding: 1.5rem 1rem 1.1rem;
   }
   .seo-study__hero::before { inset: .5rem .55rem; }
   .seo-study__eyebrow { font-size: .82rem; }
@@ -554,15 +557,15 @@ body:has(.seo-study) {
   }
   .seo-study__artwork {
     grid-column: 1;
-    grid-row: 4;
-    width: min(100%, 17rem);
+    grid-row: 5;
+    width: min(55vw, 11.5rem);
     justify-self: end;
     margin: .15rem .35rem 0 0;
     transform: rotate(2deg);
   }
   .seo-study__hero-links {
     grid-column: 1;
-    grid-row: 5;
+    grid-row: 4;
     gap: .15rem .75rem;
     margin: .2rem 0 0;
   }

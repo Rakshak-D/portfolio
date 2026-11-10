@@ -52,7 +52,7 @@ test('SEO-Sensei case study is direct-loadable, source-linked, and readable at r
     await page.locator('.seo-study__details > summary').click();
     await expect(page.getByRole('heading', { name: 'From URL to an inspectable result.' })).toBeVisible();
     await expect(page.locator('.seo-study__artwork svg')).toHaveCount(1);
-    await expect(page.locator('#seo-study-artwork-caption')).toHaveText(/Title-inspired poster artwork.*not an application screenshot/);
+    await expect(page.locator('#seo-study-artwork-caption')).toHaveText(/Title-inspired SEO-Sensei artwork.*not an application screenshot/);
     await expect(page.locator('.seo-study__flow-steps > li')).toHaveCount(4);
     await expect(page.locator('.seo-study__weight-table tbody tr')).toHaveCount(8);
     await expect(page.getByText(/not a search-ranking prediction/i)).toBeVisible();
@@ -75,12 +75,13 @@ test('SEO-Sensei case study is direct-loadable, source-linked, and readable at r
         const lead = document.querySelector('.seo-study__lead')!.getBoundingClientRect();
         const artwork = document.querySelector('.seo-study__artwork')!.getBoundingClientRect();
         const links = document.querySelector('.seo-study__hero-links')!.getBoundingClientRect();
-        return { leadWidth: lead.width, leadBottom: lead.bottom, artworkWidth: artwork.width, artworkTop: artwork.top, artworkBottom: artwork.bottom, linksTop: links.top };
+        return { leadWidth: lead.width, leadBottom: lead.bottom, artworkWidth: artwork.width, artworkTop: artwork.top, artworkBottom: artwork.bottom, linksTop: links.top, linksBottom: links.bottom };
       });
       expect(mobileCover.leadWidth).toBeGreaterThanOrEqual(viewport.width - 40);
-      expect(mobileCover.artworkWidth).toBeGreaterThanOrEqual(240);
-      expect(mobileCover.leadBottom).toBeLessThan(mobileCover.artworkTop);
-      expect(mobileCover.linksTop).toBeGreaterThan(mobileCover.artworkBottom - 1);
+      expect(mobileCover.artworkWidth).toBeGreaterThanOrEqual(170);
+      expect(mobileCover.artworkWidth).toBeLessThanOrEqual(220);
+      expect(mobileCover.leadBottom).toBeLessThan(mobileCover.linksTop);
+      expect(mobileCover.linksBottom).toBeLessThan(mobileCover.artworkTop);
     }
     const headingEdges = await page.locator('.seo-study__section-heading h2').evaluateAll((items) => items.map((item) => {
       const rect = item.getBoundingClientRect();

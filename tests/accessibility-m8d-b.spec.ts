@@ -93,7 +93,7 @@ test('focus indicators retain a 3:1 palette edge on light and dark surfaces at d
     { route: '/#about', selector: '.portfolio__about-work li:first-child a' },
     { route: '/#contact', selector: '.portfolio__contact-link--email' },
     { route: '/', selector: '.portfolio__poster--rag-pdf' },
-    { route: '/work/rag-pdf', selector: '.rag-study__opening-links a[href="#technical-details"]' },
+    { route: '/work/rag-pdf', selector: '.rag-study__opening-links a[href="#at-a-glance"]' },
     { route: '/work/sentinel', selector: '.sentinel-study__operations a' },
     { route: '/work/seo-sensei', selector: '.seo-study__reference' },
   ];

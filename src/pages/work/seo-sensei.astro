@@ -50,7 +50,7 @@ const weights = [
             optional Gemini recommendations remain separate from its score.
           </p>
           <div class="seo-study__hero-links">
-            <a href="#system">Follow the request <span aria-hidden="true">↓</span></a>
+            <a href="#at-a-glance">At a glance <span aria-hidden="true">↓</span></a>
             <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -59,7 +59,7 @@ const weights = [
           <div class="seo-study__artwork-frame">
             <ProjectPosterArtwork artwork={project.artwork} />
           </div>
-          <figcaption id="seo-study-artwork-caption">Title-inspired poster artwork: a lilac SEO field with mint and coral bands, not an application screenshot.</figcaption>
+          <figcaption id="seo-study-artwork-caption">Title-inspired SEO-Sensei artwork, not an application screenshot.</figcaption>
         </figure>
 
         <p class="seo-study__hero-foot">Observable HTML <span aria-hidden="true">→</span> checks <span aria-hidden="true">→</span> typed analysis</p>
@@ -84,11 +84,11 @@ const weights = [
 
       <details class="seo-study__details">
         <summary>Technical evidence: request path, scoring, fetch controls and tests</summary>
-        <div class="seo-study__details-content" id="technical-details">
-      <section class="seo-study__section seo-study__system" id="system" aria-labelledby="system-title">
+        <div class="seo-study__details-content">
+      <section class="seo-study__section seo-study__system" id="system" aria-labelledby="technical-details">
         <div class="seo-study__section-heading">
           <p class="seo-study__kicker">Request path</p>
-          <h2 id="system-title">From URL to an inspectable result.</h2>
+          <h2 id="technical-details">From URL to an inspectable result.</h2>
           <p>
             The analysis endpoint delegates fetching to one bounded transport, then passes the response into a pure HTML
             analysis function. A typed response carries the resulting checks and page observations back to the caller.

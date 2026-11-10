@@ -46,7 +46,7 @@ test('Sentinel case study is direct-loadable, source-pinned, and readable at rev
     await expect(page.getByRole('heading', { level: 1, name: 'Sentinel' })).toBeVisible();
     const navigation = page.getByRole('navigation', { name: 'Main navigation' });
     for (const label of ['Home', 'Work', 'About', 'Contact']) await expect(navigation.getByRole('link', { name: label })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Manual tasks and a separate, source-bound evidence path.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Manual tasks; a separate evidence briefing.' })).toBeVisible();
     await expect(page.locator('.sentinel-study__details')).not.toHaveAttribute('open', '');
     await expect(page.locator('.sentinel-study__overview-limit')).toBeVisible();
     await page.locator('.sentinel-study__details > summary').click();
@@ -63,7 +63,7 @@ test('Sentinel case study is direct-loadable, source-pinned, and readable at rev
     await expect(page.locator('.sentinel-study__limits-copy p').nth(1)).toContainText(/later reviewed matrix reclassified bounded exit checks/);
     await expect(page.getByRole('link', { name: /CR1 matrix at reviewed revision/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel/blob/b5f31dd990f6d12ff301cc21456ad364dd66de5e/docs/audit/cr1-release-exit-matrix.md');
     await expect(page.getByRole('link', { name: /Subsequent main ledger/ })).toHaveAttribute('href', 'https://github.com/Rakshak-D/sentinel/blob/d8f6239a346d1b19baa109a752e8361b355b83b7/docs/BUILD_LEDGER.md');
-    await expect(page.locator('.sentinel-study__overview-limit')).toContainText(/Earlier source snapshot/);
+    await expect(page.locator('.sentinel-study__overview-limit')).toContainText(/Later main commits add CR2 policy and proposal work/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
     await expect(page.locator('h1')).toHaveCount(1);
 
@@ -134,7 +134,7 @@ test('Sentinel reading and Work navigation are available without JavaScript', as
   const page = await context.newPage();
   await page.goto('/work/sentinel');
   await expect(page.getByRole('heading', { level: 1, name: 'Sentinel' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Manual tasks and a separate, source-bound evidence path.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Manual tasks; a separate evidence briefing.' })).toBeVisible();
   await page.locator('.sentinel-study__details > summary').click();
   await expect(page.getByRole('list', { name: 'Text equivalent of the implementation relationship map' })).toBeVisible();
   await expect(page.getByText(/Task changes are manual and revisioned/)).toBeVisible();

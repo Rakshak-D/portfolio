@@ -46,7 +46,7 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
             </p>
             <p class="rag-study__scope">This case study describes the public notebook repository at the examined commit. It does not describe an assumed production application.</p>
             <div class="rag-study__opening-links">
-              <a href="#technical-details">Explore technical evidence <span aria-hidden="true">↓</span></a>
+              <a href="#at-a-glance">At a glance <span aria-hidden="true">↓</span></a>
               <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -81,11 +81,11 @@ const description = 'A source-grounded account of the RAG-PDF notebook experimen
 
       <details class="rag-study__details">
         <summary>Technical evidence: page model, retrieval, generation and experiments</summary>
-        <div class="rag-study__details-content" id="technical-details">
-      <section class="rag-study__section rag-study__page-model" id="page-model" aria-labelledby="page-model-title">
+        <div class="rag-study__details-content">
+      <section class="rag-study__section rag-study__page-model" id="page-model" aria-labelledby="technical-details">
         <div class="rag-study__section-heading">
           <p class="rag-study__kicker">The source unit</p>
-          <h2 id="page-model-title">A page keeps its coordinates.</h2>
+          <h2 id="technical-details">A page keeps its coordinates.</h2>
           <p>
             The loader reads text blocks and embedded image references page by page. Text blocks retain their bounding boxes;
             extracted images keep a page number and a placement box. The chunker groups nearby text under token and vertical-gap limits,
