@@ -1,0 +1,25 @@
+---
+import { homepageProjects } from '../data/homepage';
+---
+
+<section class="portfolio__static" aria-label="Project introductions">
+  {homepageProjects.map((project) => (
+    <article id={`project-${project.id}`}>
+      <h2>{project.title}</h2>
+      <div class="portfolio__project-copy">
+        <p class="portfolio__reading-label">Project notes</p>
+        <p class="portfolio__project-summary">{project.summary}</p>
+        <ul class="portfolio__project-details">
+          {project.details.map((detail) => <li>{detail}</li>)}
+        </ul>
+        <div class="portfolio__project-actions">
+          {project.caseStudyUrl && (
+            <a class="portfolio__case-study-link" href={project.caseStudyUrl}>
+              View case study <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  ))}
+</section>

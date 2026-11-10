@@ -1,0 +1,12 @@
+---
+import PortfolioHome from '../components/PortfolioHome';
+import HomepageStaticFallback from '../components/HomepageStaticFallback.astro';
+import PortfolioLayout from '../layouts/PortfolioLayout.astro';
+import { homepageContent } from '../data/homepage';
+
+const description = `Personal portfolio of ${homepageContent.name}, a final-year B.E. AI/ML student interested in retrieval systems, language models, and agents.`;
+---
+<PortfolioLayout title="Rakshak D — AI/ML student" description={description}>
+  <PortfolioHome client:load />
+  <noscript><HomepageStaticFallback /></noscript>
+</PortfolioLayout>

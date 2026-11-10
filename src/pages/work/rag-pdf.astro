@@ -1,0 +1,303 @@
+---
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import ProjectPosterArtwork from '../../components/ProjectPosterArtwork';
+import { homepageProjects } from '../../data/homepage';
+import '../../styles/rag-pdf.css';
+
+const project = homepageProjects.find((candidate) => candidate.id === 'rag-pdf');
+if (!project) throw new Error('RAG-PDF content is missing from the project index.');
+
+const sourceBase = 'https://github.com/Rakshak-D/rag-pdf';
+const sourceCommit = '7e9522618296af6a7f25652cc8161009d9a92685';
+const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
+const workReturnUrl = `/?project=${project.id}#work-index`;
+const description = 'A source-grounded account of the RAG-PDF notebook experiment: page-aware PDF text and image extraction, separate retrieval paths, and local Ollama generation.';
+---
+
+<PortfolioLayout title="RAG-PDF — Rakshak D" description={description}>
+  <div class="rag-study">
+    <a class="rag-study__skip" href="#main">Skip to case study</a>
+
+    <header class="portfolio__header rag-study__header">
+      <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
+      <nav class="portfolio__navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href={workReturnUrl}>Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="rag-study__opening" aria-labelledby="rag-study-title">
+        <div class="rag-study__opening-rail">
+          <span>RAG-PDF</span>
+          <span>Notebook experiment</span>
+        </div>
+
+        <h1 id="rag-study-title"><span>RAG</span><span class="rag-study__title-cut" aria-hidden="true">/</span><span>PDF</span></h1>
+
+        <div class="rag-study__opening-body">
+          <div class="rag-study__opening-copy">
+            <p class="rag-study__deck">One page can leave two linked traces.</p>
+            <p class="rag-study__lead">
+              This experimental notebook pipeline explores questions over local PDFs by extracting page text and embedded images,
+              indexing those forms separately, and bringing selected context to a local language model.
+            </p>
+            <p class="rag-study__scope">This case study describes the public notebook repository at the examined commit. It does not describe an assumed production application.</p>
+            <div class="rag-study__opening-links">
+              <a href="#at-a-glance">At a glance <span aria-hidden="true">↓</span></a>
+              <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <figure class="rag-study__poster" aria-labelledby="rag-study-poster-caption">
+            <div class="rag-study__poster-frame">
+              <ProjectPosterArtwork artwork={project.artwork} />
+            </div>
+            <figcaption id="rag-study-poster-caption">Title-inspired RAG-PDF artwork from the portfolio project index; it is not an application screenshot.</figcaption>
+          </figure>
+        </div>
+
+        <p class="rag-study__opening-foot">Page number <span aria-hidden="true">·</span> bounding box <span aria-hidden="true">·</span> related image IDs</p>
+      </section>
+
+      <section class="rag-study__overview" id="at-a-glance" aria-labelledby="overview-title">
+        <div class="rag-study__overview-head">
+          <p class="rag-study__kicker">At a glance</p>
+          <h2 id="overview-title">One PDF page can leave linked text and image traces.</h2>
+        </div>
+        <dl class="rag-study__overview-grid">
+          <div><dt>What</dt><dd>An experimental notebook pipeline for questions over local PDFs with extractable text and embedded images.</dd></div>
+          <div><dt>Approach</dt><dd>Page and bounding-box metadata link chunks to images; separate semantic, BM25 and hybrid retrieval paths select context for a local Ollama call.</dd></div>
+          <div><dt>Evidence</dt><dd>The source defines a manual question set and six ablation configurations. Saved reports do not establish reproducible retrieval or answer quality.</dd></div>
+        </dl>
+        <p class="rag-study__overview-limit">This is a notebook experiment, not an established production application. The reviewed extraction path does not include OCR or full-page rendering for vector-only figures.</p>
+        <nav class="rag-study__overview-links" aria-label="Case study sections">
+          <a href="#technical-details">Explore the implementation <span aria-hidden="true">↓</span></a>
+          <a href="#limits">Read limitations <span aria-hidden="true">↓</span></a>
+        </nav>
+      </section>
+
+      <details class="rag-study__details">
+        <summary>Technical evidence: page model, retrieval, generation and experiments</summary>
+        <div class="rag-study__details-content">
+      <section class="rag-study__section rag-study__page-model" id="page-model" aria-labelledby="technical-details">
+        <div class="rag-study__section-heading">
+          <p class="rag-study__kicker">The source unit</p>
+          <h2 id="technical-details">A page keeps its coordinates.</h2>
+          <p>
+            The loader reads text blocks and embedded image references page by page. Text blocks retain their bounding boxes;
+            extracted images keep a page number and a placement box. The chunker groups nearby text under token and vertical-gap limits,
+            then records each chunk's page, combined box, stable ID, and nearby image IDs.
+          </p>
+        </div>
+
+        <figure class="rag-study__map" aria-labelledby="rag-map-caption">
+          <svg class="rag-study__map-art" viewBox="0 0 1200 650" aria-hidden="true" focusable="false">
+            <rect width="1200" height="650" fill="#e4dcd1" />
+            <path d="M54 30H1146M54 620H1146" stroke="#24162e" stroke-opacity=".22" />
+
+            <g>
+              <text x="74" y="67" fill="#68527f" font-size="17" font-weight="700" letter-spacing="2">SOURCE PAGE</text>
+              <path d="M74 91H324V535L296 563H74Z" fill="#f1ece4" stroke="#24162e" stroke-width="2" />
+              <path d="M296 535H324V563" fill="none" stroke="#24162e" stroke-width="2" />
+              <text x="99" y="128" fill="#24162e" font-size="15" font-weight="700">PDF page</text>
+              <path d="M99 156H273M99 176H263M99 196H278M99 216H244" stroke="#24162e" stroke-opacity=".62" stroke-width="6" />
+              <rect x="99" y="248" width="176" height="105" fill="#cab0fa" />
+              <path d="M99 377H278M99 397H255M99 417H267" stroke="#24162e" stroke-opacity=".62" stroke-width="6" />
+              <rect class="diagram__boundary" x="91" y="240" width="192" height="122" fill="none" stroke="#a84540" stroke-width="3" stroke-dasharray="9 7" />
+              <text x="99" y="449" fill="#68527f" font-size="13" font-weight="700">PAGE + BOUNDING BOX</text>
+              <text x="99" y="473" fill="#24162e" font-size="12">illustrative page geometry</text>
+            </g>
+
+            <path class="diagram__flow" d="M325 210C369 210 373 175 413 175M325 394C370 394 374 454 413 454" fill="none" stroke="#a84540" stroke-width="4" />
+            <circle class="diagram__flow" cx="367" cy="210" r="6" fill="#a84540" />
+            <circle class="diagram__flow" cx="367" cy="394" r="6" fill="#a84540" />
+
+            <g>
+              <text x="413" y="103" fill="#68527f" font-size="17" font-weight="700" letter-spacing="2">TEXT TRACE</text>
+              <path d="M413 122H685V264H413Z" fill="#cab0fa" stroke="#24162e" stroke-width="2" />
+              <path d="M434 154H650M434 174H640M434 194H657" stroke="#24162e" stroke-width="7" />
+              <text x="434" y="229" fill="#24162e" font-size="15" font-weight="700">chunk · page_num · bbox</text>
+              <text x="434" y="251" fill="#24162e" font-size="13">related_image_ids</text>
+
+              <text x="413" y="376" fill="#68527f" font-size="17" font-weight="700" letter-spacing="2">IMAGE TRACE</text>
+              <path d="M413 395H685V537H413Z" fill="#24162e" />
+              <rect x="434" y="415" width="90" height="76" fill="#b6e7cc" />
+              <path d="M449 474L468 444L484 461L499 438L517 475Z" fill="#68527f" />
+              <path d="M540 423H660M540 443H647" stroke="#f1ece4" stroke-opacity=".8" stroke-width="5" />
+              <text x="540" y="476" fill="#f1ece4" font-size="14" font-weight="700">image_id · page</text>
+              <text x="540" y="500" fill="#f1ece4" font-size="13">bbox · caption_text</text>
+            </g>
+
+            <path d="M686 194H751M686 466H751" fill="none" stroke="#24162e" stroke-width="3" />
+
+            <g>
+              <text x="751" y="103" fill="#68527f" font-size="17" font-weight="700" letter-spacing="2">INDEX A</text>
+              <path d="M751 122H936V264H751Z" fill="#f1ece4" stroke="#24162e" stroke-width="2" />
+              <text x="772" y="159" fill="#24162e" font-size="18" font-weight="700">Text</text>
+              <text x="772" y="188" fill="#24162e" font-size="14">BGE vectors</text>
+              <text x="772" y="214" fill="#24162e" font-size="14">BM25 terms</text>
+              <path d="M772 236H915" stroke="#ff7067" stroke-width="4" />
+
+              <text x="751" y="376" fill="#68527f" font-size="17" font-weight="700" letter-spacing="2">INDEX B</text>
+              <path d="M751 395H936V537H751Z" fill="#b6e7cc" stroke="#24162e" stroke-width="2" />
+              <text x="772" y="432" fill="#24162e" font-size="18" font-weight="700">Images + captions</text>
+              <text x="772" y="461" fill="#24162e" font-size="14">OpenCLIP vectors</text>
+              <text x="772" y="487" fill="#24162e" font-size="14">caption BM25</text>
+              <path d="M772 509H915" stroke="#ff7067" stroke-width="4" />
+            </g>
+
+            <path class="diagram__flow" d="M937 193C977 193 975 264 1012 264M937 466C977 466 975 337 1012 337" fill="none" stroke="#a84540" stroke-width="4" />
+
+            <g>
+              <text x="970" y="103" fill="#68527f" font-size="13" font-weight="700" letter-spacing=".6">RETRIEVED CONTEXT</text>
+              <path d="M1012 122H1146V382L1124 404H1012Z" fill="#f1ece4" stroke="#24162e" stroke-width="2" />
+              <path d="M1030 153H1124M1030 174H1112M1030 195H1127" stroke="#24162e" stroke-width="6" />
+              <rect x="1030" y="226" width="96" height="68" fill="#cab0fa" />
+              <path d="M1030 317H1125M1030 338H1105" stroke="#24162e" stroke-width="5" />
+              <text x="970" y="454" fill="#68527f" font-size="12" font-weight="700" letter-spacing=".3">SELECTED TEXT + IMAGE</text>
+              <path class="diagram__flow" d="M1081 468V508" stroke="#a84540" stroke-width="4" />
+              <path d="M1012 520H1146V579H1012Z" fill="#24162e" />
+              <text x="1030" y="556" fill="#f1ece4" font-size="15" font-weight="700">Ollama prompt</text>
+            </g>
+          </svg>
+
+          <figcaption id="rag-map-caption">Illustration of source relationships found in the notebook code, not a screenshot of an application or a recorded retrieval result.</figcaption>
+
+          <ol class="rag-study__map-notes" aria-label="Accessible explanation of the page-to-context diagram">
+            <li><strong>One page.</strong> PyMuPDF returns text blocks and embedded image references. The code records their page and bounding-box metadata.</li>
+            <li><strong>Two linked traces.</strong> Text chunks keep page, combined bounds, a chunk ID, and related image IDs. Image records keep an image ID, page, box, and caption text.</li>
+            <li><strong>Separate indexes.</strong> Text vectors and image/caption vectors use separate Chroma collections; BM25 indexes provide lexical retrieval paths.</li>
+            <li><strong>Recombined context.</strong> Retrieved text and selected images are formatted together before the local Ollama call.</li>
+          </ol>
+        </figure>
+
+        <div class="rag-study__reference-row">
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L233`} target="_blank" rel="noopener noreferrer">PDF loader ↗</a>
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L582`} target="_blank" rel="noopener noreferrer">Chunk metadata ↗</a>
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L544`} target="_blank" rel="noopener noreferrer">Image records ↗</a>
+        </div>
+      </section>
+
+      <section class="rag-study__section rag-study__retrieval" id="retrieval" aria-labelledby="retrieval-title">
+        <div class="rag-study__section-heading">
+          <p class="rag-study__kicker">Search paths</p>
+          <h2 id="retrieval-title">The query can follow words, images, or both.</h2>
+          <p>
+            The retriever exposes semantic, BM25, and hybrid modes for text and image candidates. In the current configuration,
+            hybrid retrieval uses adaptive weights and reciprocal-rank fusion; text candidates can then pass through a cross-encoder reranker.
+            Shared image IDs can also adjust the ranking of related text and image results.
+          </p>
+        </div>
+
+        <div class="rag-study__retrieval-spread">
+          <article class="rag-study__retrieval-note rag-study__retrieval-note--text">
+            <p class="rag-study__note-index">01 / Text</p>
+            <h3>Meaning meets matching terms.</h3>
+            <p>The default text embedder is BGE. BM25 adds a lexical route, and hybrid fusion can combine their candidate orderings.</p>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L2441`} target="_blank" rel="noopener noreferrer">Text retrieval implementation ↗</a>
+          </article>
+          <article class="rag-study__retrieval-note rag-study__retrieval-note--image">
+            <p class="rag-study__note-index">02 / Image</p>
+            <h3>Visual candidates keep their page links.</h3>
+            <p>OpenCLIP embeds extracted images. Where caption text is available, the implementation blends its text vector with the image vector; image metadata retains the source page and placement.</p>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L747`} target="_blank" rel="noopener noreferrer">Image embedding implementation ↗</a>
+          </article>
+          <div class="rag-study__retrieval-join" role="group" aria-label="Text and image candidates are brought into one context">
+            <span>page links</span>
+            <span aria-hidden="true">↘</span>
+            <strong>Context formatter</strong>
+            <small>up to 3 text chunks · up to 1 image by current defaults</small>
+          </div>
+        </div>
+
+        <p class="rag-study__retrieval-note-line">The cross-encoder ranks text items; image results follow their own retrieval scores and cross-modal links. This is a code path, not a demonstrated accuracy improvement.</p>
+        <div class="rag-study__reference-row">
+            <a href={`${sourceAt}/notebooks/config.py#L114`} target="_blank" rel="noopener noreferrer">Retrieval defaults ↗</a>
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L1303`} target="_blank" rel="noopener noreferrer">Text reranker ↗</a>
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L1534`} target="_blank" rel="noopener noreferrer">Context formatter ↗</a>
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L2640`} target="_blank" rel="noopener noreferrer">Combined retrieval output ↗</a>
+        </div>
+      </section>
+
+      <section class="rag-study__generation" aria-labelledby="generation-title">
+        <div class="rag-study__generation-label">
+          <p class="rag-study__kicker">After retrieval</p>
+          <p>Text context<br />+ selected image</p>
+        </div>
+        <div class="rag-study__generation-copy">
+          <h2 id="generation-title">Only then does the prompt reach Ollama.</h2>
+          <p>
+            The formatter returns a text context and selected PIL images. <code>LocalLLM.generate_response</code> converts images to base64
+            and sends them with the prompt to the Ollama chat API. The configuration names <code>gemma4:e2b</code> as its default model;
+            no local model or generated answer was run for this case study.
+          </p>
+          <blockquote>“Use ONLY the context and images provided below to answer the question.”</blockquote>
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L2836`} target="_blank" rel="noopener noreferrer">Local model interface ↗</a>
+          <a href={`${sourceAt}/notebooks/rag_pipeline.py#L2946`} target="_blank" rel="noopener noreferrer">Ollama generation call ↗</a>
+          <a href={`${sourceAt}/notebooks/config.py#L68`} target="_blank" rel="noopener noreferrer">Default model setting ↗</a>
+        </div>
+      </section>
+
+      <section class="rag-study__section rag-study__evidence" id="evidence" aria-labelledby="evidence-title">
+        <div class="rag-study__section-heading">
+          <p class="rag-study__kicker">What the repository can show</p>
+          <h2 id="evidence-title">The implementation is clearer than the results.</h2>
+          <p>
+            The source contains a manual question set and a six-configuration ablation harness. It also contains saved notebook outputs and dated PDF reports.
+            Those artifacts are useful evidence of experimentation, but they do not establish reproducible retrieval or answer quality.
+          </p>
+        </div>
+
+        <div class="rag-study__evidence-field">
+          <div>
+            <h3>Visible in source</h3>
+            <p>Twenty question records in the current Python file include reference answers and required pages. The ablation code defines semantic-only, BM25-only, two hybrid variants, hybrid with reranking, and a full configuration.</p>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L6039`} target="_blank" rel="noopener noreferrer">Pipeline entry point ↗</a>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L3147`} target="_blank" rel="noopener noreferrer">Question set ↗</a>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L6375`} target="_blank" rel="noopener noreferrer">Ablation configurations ↗</a>
+          </div>
+          <div class="rag-study__evidence-rule">
+            <span aria-hidden="true">≠</span>
+          </div>
+          <div>
+            <h3>Not established here</h3>
+            <p>The two small evaluation sheets state different query counts: 14 and 20. No stable link from each report to its exact inputs, runtime, saved configuration and source revision was established. The metric implementations include heuristic overlap measures, not independent quality validation.</p>
+            <a href={`${sourceAt}/notebooks/rag_pipeline.py#L4633`} target="_blank" rel="noopener noreferrer">Heuristic metric implementation ↗</a>
+            <p>The repository has no <code>tests/</code> directory. The full pipeline notebook and retrieval notebook have no saved execution outputs. Neither notebooks nor model evaluation were run for this review.</p>
+          </div>
+        </div>
+
+        <div class="rag-study__notebook-record">
+          <p class="rag-study__kicker">Notebook record at the examined commit</p>
+          <p>Stages 01–04 and 06 contain saved outputs; stage 05 Retrieval and <code>rag_pipeline.ipynb</code> are unexecuted in the committed files. These outputs were inspected as artifacts and not treated as tests or benchmarks.</p>
+          <ul>
+            <li><a href={`${sourceAt}/notebooks/01_load_document.ipynb`} target="_blank" rel="noopener noreferrer">01 · Load document ↗</a></li>
+            <li><a href={`${sourceAt}/notebooks/02_chunking.ipynb`} target="_blank" rel="noopener noreferrer">02 · Chunking ↗</a></li>
+            <li><a href={`${sourceAt}/notebooks/03_embedding.ipynb`} target="_blank" rel="noopener noreferrer">03 · Embedding ↗</a></li>
+            <li><a href={`${sourceAt}/notebooks/04_vector_store.ipynb`} target="_blank" rel="noopener noreferrer">04 · Vector store ↗</a></li>
+            <li><a href={`${sourceAt}/notebooks/05_retrieval.ipynb`} target="_blank" rel="noopener noreferrer">05 · Retrieval ↗</a></li>
+            <li><a href={`${sourceAt}/notebooks/06_llm.ipynb`} target="_blank" rel="noopener noreferrer">06 · LLM ↗</a></li>
+          </ul>
+        </div>
+
+      </section>
+        </div>
+      </details>
+
+      <section class="rag-study__limits" id="limits" aria-labelledby="limits-title">
+        <p class="rag-study__kicker">Limitations</p>
+        <h2 id="limits-title">A research notebook, not a product claim.</h2>
+        <p>This repository does not establish a production API, frontend, document-management system, deployment or operational service. It reads extractable page text and embedded images; OCR and full-page rendering are not shown in the examined path.</p>
+        <p>Evaluation artifacts use inconsistent query counts and lack a stable, reproducible configuration-to-report link. The metric code includes heuristic overlap measures; no accuracy or faithfulness result is claimed here.</p>
+      </section>
+
+      <section class="rag-study__closing" aria-label="Return to Work">
+        <p>RAG-PDF</p>
+        <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+  </div>
+</PortfolioLayout>
