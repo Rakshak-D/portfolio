@@ -138,9 +138,22 @@ test('homepage navigation, identity, work and personal sections reflow at 200% r
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
     await expectNoGeometryOverlap(page, '.portfolio__name', '.portfolio__descriptor');
     await expectTextGeometry(page, '.portfolio__work-index a');
-    for (const title of ['RAG-PDF', 'Sentinel', 'SEO-Sensei']) {
+    for (const title of ['RAG-PDF', 'SEO-Sensei', 'AURA']) {
       await expect(page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(title) })).toBeVisible();
     }
+
+    const secondaryWork = page.locator('#secondary-work');
+    await secondaryWork.scrollIntoViewIfNeeded();
+    await expect(secondaryWork.getByRole('heading', { name: 'Other engineering work' })).toBeVisible();
+    await expect(secondaryWork.getByRole('heading', { name: 'Sentinel' })).toBeVisible();
+    await expectTextGeometry(page, '#secondary-work h2, #secondary-work h3, #secondary-work p, #secondary-work a');
+    await expectWordsStayIntact(secondaryWork.getByRole('heading', { name: 'Other engineering work' }), ['engineering']);
+    const sentinelCaseStudyLink = secondaryWork.getByRole('link', { name: /Sentinel.*case study/i });
+    const sentinelLinkBounds = await sentinelCaseStudyLink.boundingBox();
+    expect(sentinelLinkBounds).toBeTruthy();
+    expect(sentinelLinkBounds!.x).toBeGreaterThanOrEqual(0);
+    expect(sentinelLinkBounds!.x + sentinelLinkBounds!.width).toBeLessThanOrEqual(width + 1);
+    expect(sentinelLinkBounds!.height).toBeGreaterThanOrEqual(44);
 
     const about = mainNavigation.getByRole('link', { name: 'About' });
     await about.click();
@@ -187,6 +200,12 @@ const studyCases = [
     selectors: '.sentinel-study__header nav a, .sentinel-study__cover h1, .sentinel-study__deck, .sentinel-study__lead, .sentinel-study__scope, .sentinel-study__cover-links a, .sentinel-study__section-head h2, .sentinel-study__map-equivalent li, .sentinel-study__closing a',
     heading: /^Sentinel$/,
     required: ['.sentinel-study__deck', '.sentinel-study__lead', '.sentinel-study__scope', '.sentinel-study__cover-links a', '.sentinel-study__map-equivalent li'],
+  },
+  {
+    path: '/work/aura',
+    selectors: '.aura-study__header nav a, .aura-study__cover-rail span, .aura-study__cover h1, .aura-study__deck, .aura-study__lead, .aura-study__scope, .aura-study__cover-links a, .aura-study__cover-index strong, .aura-study__cover-index span, .aura-study__overview h2, .aura-study__section-heading h2, .aura-study__map-equivalent li, .aura-study__limits-heading h2, .aura-study__limits li, .aura-study__authorship-note, .aura-study__references h2, .aura-study__closing a',
+    heading: /^AURA$/,
+    required: ['.aura-study__deck', '.aura-study__lead', '.aura-study__scope', '.aura-study__cover-links a', '.aura-study__map-equivalent li'],
   },
 ] as const;
 
@@ -238,13 +257,13 @@ test('touch selection and reduced motion remain usable at 200% root text', async
     await expect(aperture).toHaveCSS('transition-duration', '0s');
     await expectTextGeometry(page, '.portfolio__work-index a');
 
-    const sentinel = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-    await sentinel.tap();
+    const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+    await aura.tap();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-    await expect(page.getByRole('heading', { level: 2, name: 'Sentinel' })).toBeVisible();
-    await expect(page.locator('.portfolio__poster--sentinel')).toBeInViewport({ ratio: 0.25 });
+    await expect(page.getByRole('heading', { level: 2, name: 'AURA' })).toBeVisible();
+    await expect(page.locator('.portfolio__poster--aura')).toBeInViewport({ ratio: 0.25 });
     await expect(page.getByRole('button', { name: /Back to Work/ })).toBeInViewport();
-    await expectWordsStayIntact(page.locator('.portfolio__focus-band h2'), ['Sentinel']);
+    await expectWordsStayIntact(page.locator('.portfolio__focus-band h2'), ['AURA']);
     await expectNoGeometryOverlap(page, '.portfolio__name', '.portfolio__descriptor');
     await expectNoGeometryOverlap(page, '.portfolio__art-field', '.portfolio__focus-band');
     const header = await page.locator('.portfolio__header').boundingBox();
@@ -253,7 +272,7 @@ test('touch selection and reduced motion remain usable at 200% root text', async
     expect(focusBand!.y).toBeGreaterThanOrEqual(header!.y + header!.height + 4);
     await page.getByRole('button', { name: /Back to Work/ }).tap();
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(sentinel).toBeFocused();
+    await expect(aura).toBeFocused();
     await context.close();
   }
 });
@@ -276,7 +295,8 @@ test('enlarged technical reading and navigation remain present without JavaScrip
     await page.waitForLoadState('load');
     await page.waitForTimeout(150);
     await expect(page.getByRole('heading', { level: 1, name: study.heading })).toBeVisible();
-    await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Work' })).toHaveAttribute('href', /\?project=.*#work-index$/);
+      const expectedWorkUrl = study.path === '/work/sentinel' ? /#secondary-work$/ : /\?project=.*#work-index$/;
+      await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Work' })).toHaveAttribute('href', expectedWorkUrl);
     const technicalSummary = page.locator('details > summary').filter({ hasText: 'Technical evidence:' });
     if (await technicalSummary.count()) await technicalSummary.click();
     for (const selector of study.required) await expect(page.locator(selector).first()).toBeVisible();
@@ -296,8 +316,8 @@ test('enlarged technical reading and navigation remain present without JavaScrip
   }
   for (const project of [
     { id: 'rag-pdf', title: 'RAG-PDF' },
-    { id: 'sentinel', title: 'Sentinel' },
     { id: 'seo-sensei', title: 'SEO-Sensei' },
+    { id: 'aura', title: 'AURA' },
   ]) {
     const introduction = page.locator(`#project-${project.id}`);
     await expect(introduction.getByRole('heading', { name: project.title })).toBeVisible();
@@ -305,6 +325,9 @@ test('enlarged technical reading and navigation remain present without JavaScrip
     await expect(introduction.getByRole('link', { name: /View source on GitHub/ })).toHaveCount(0);
     await expect(introduction.getByRole('link', { name: /View case study/ })).toBeVisible();
   }
+  const secondary = page.locator('#secondary-work');
+  await expect(secondary.getByRole('heading', { name: 'Sentinel' })).toBeVisible();
+  await expect(secondary.getByRole('link', { name: /Sentinel.*case study/i })).toHaveAttribute('href', '/work/sentinel');
   await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
 
   await context.close();

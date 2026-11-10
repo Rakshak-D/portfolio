@@ -4,6 +4,7 @@ const projects = [
   { slug: 'rag-pdf', route: '/work/rag-pdf', title: /RAG.*PDF/, repo: 'https://github.com/Rakshak-D/rag-pdf', details: '.rag-study__details', overview: '.rag-study__overview', qualifier: '.rag-study__overview-limit', limitations: '.rag-study__limits', limitId: 'limits' },
   { slug: 'sentinel', route: '/work/sentinel', title: 'Sentinel', repo: 'https://github.com/Rakshak-D/sentinel', details: '.sentinel-study__details', overview: '.sentinel-study__overview', qualifier: '.sentinel-study__overview-limit', limitations: '.sentinel-study__limits', limitId: 'boundaries' },
   { slug: 'seo-sensei', route: '/work/seo-sensei', title: /SEO.*Sensei/, repo: 'https://github.com/Rakshak-D/SEO-Sensei', details: '.seo-study__details', overview: '.seo-study__overview', qualifier: '.seo-study__overview-evidence', limitations: '.seo-study__limits', limitId: 'limits' },
+  { slug: 'aura', route: '/work/aura', title: 'AURA', repo: 'https://github.com/Rakshak-D/AURA', details: '.aura-study__details', overview: '.aura-study__overview', qualifier: '.aura-study__overview-limit', limitations: '.aura-study__limits', limitId: 'limits' },
 ] as const;
 
 async function expectNoHorizontalOverflow(page: Page) {
@@ -94,8 +95,8 @@ test('project introduction keeps the internal case study as its primary action',
   await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
   await page.locator('.portfolio__poster--rag-pdf').click();
 
-  for (const project of projects) {
-    const indexLink = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.slug === 'rag-pdf' ? 'RAG-PDF' : project.slug === 'seo-sensei' ? 'SEO-Sensei' : 'Sentinel') });
+  for (const project of projects.filter((candidate) => candidate.slug !== 'sentinel')) {
+    const indexLink = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.slug === 'rag-pdf' ? 'RAG-PDF' : project.slug === 'seo-sensei' ? 'SEO-Sensei' : 'AURA') });
     await indexLink.click();
     const introduction = page.locator('.portfolio__project-introduction');
     await expect(introduction.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', project.route);
@@ -136,13 +137,13 @@ test('reduced-motion, keyboard selection, Escape restoration and browser history
   await page.keyboard.press('Enter');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
 
-  const sentinel = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-  await sentinel.focus();
+  const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+  await aura.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(sentinel).toBeFocused();
+  await expect(aura).toBeFocused();
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' }).click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
   await page.goBack();

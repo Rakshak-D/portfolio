@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const projects = [
   { id: 'rag-pdf', title: 'RAG-PDF' },
-  { id: 'sentinel', title: 'Sentinel' },
   { id: 'seo-sensei', title: 'SEO-Sensei' },
+  { id: 'aura', title: 'AURA' },
 ] as const;
 
 test('Skip to content moves keyboard focus to the main landmark', async ({ page }) => {

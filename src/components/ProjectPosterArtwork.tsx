@@ -56,6 +56,57 @@ export default function ProjectPosterArtwork({ artwork }: { artwork: ProjectArtw
     );
   }
 
+  if (artwork === 'aura') {
+    return (
+      <svg viewBox="0 0 420 560" aria-hidden="true" focusable="false">
+        <rect width="420" height="560" fill={paper} />
+        <g className="poster-plate poster-plate--aura-title" data-ink-plate="aura-title">
+          <path d="M0 0h420v88H0z" fill={mint} />
+          <text x="20" y="68" fill={ink} fontFamily="Bricolage Grotesque, sans-serif" fontSize="58" fontWeight="800" letterSpacing="-5">AURA</text>
+          <path d="M20 99h160v3H20z" fill={ink} />
+          <path d="M364 0h56v88h-56z" fill={coral} />
+        </g>
+
+        <text x="26" y="137" fill={ink} fontFamily="IBM Plex Sans, sans-serif" fontSize="16" fontWeight="700" letterSpacing="1">A DAY, HELD IN LOCAL TIME</text>
+
+        <g className="poster-plate poster-plate--aura-routine" data-ink-plate="aura-routine">
+          <path d="M52 153v253" stroke={ink} strokeWidth="5" />
+          <path d="M42 166h20m-20 77h20m-20 77h20m-20 77h20" stroke={ink} strokeWidth="2" />
+          <rect x="83" y="151" width="285" height="58" fill={mint} />
+          <path d="M83 151h11v58H83z" fill={ink} />
+          <text x="108" y="186" fill={ink} fontFamily="IBM Plex Sans, sans-serif" fontSize="17" fontWeight="700" letterSpacing="1">FIXED ROUTINE</text>
+          <path d="M108 195h226v3H108z" fill={ink} opacity=".7" />
+        </g>
+
+        <g className="poster-plate poster-plate--aura-task" data-ink-plate="aura-task">
+          <rect x="120" y="226" width="248" height="58" fill={coral} />
+          <path d="M120 226h11v58h-11z" fill={ink} />
+          <text x="146" y="261" fill={ink} fontFamily="IBM Plex Sans, sans-serif" fontSize="17" fontWeight="700" letterSpacing="1">MANAGED TASK</text>
+          <path d="M145 270h198v3H145z" fill={ink} opacity=".7" />
+        </g>
+
+        <g className="poster-plate poster-plate--aura-event" data-ink-plate="aura-event">
+          <path d="M52 320h30m0 0 14-15m-14 15 14 15m-14-15h40" fill="none" stroke={coral} strokeWidth="3" />
+          <circle cx="52" cy="320" r="7" fill={coral} />
+          <rect x="120" y="294" width="248" height="58" fill={ink} />
+          <text x="145" y="329" fill={paper} fontFamily="IBM Plex Sans, sans-serif" fontSize="17" fontWeight="700" letterSpacing="1">EVENT → REMINDER</text>
+          <path d="M120 362h162v3H120z" fill={lilac} />
+          <path d="M120 372h93v3H120z" fill={ink} />
+        </g>
+
+        <g className="poster-plate poster-plate--aura-local" data-ink-plate="aura-local">
+          <path d="M27 425h366v91H27z" fill="none" stroke={lilac} strokeWidth="4" strokeDasharray="10 7" />
+          <path d="M27 425h13v91H27z" fill={lilac} />
+          <text x="58" y="463" fill={ink} fontFamily="Bricolage Grotesque, sans-serif" fontSize="23" fontWeight="800" letterSpacing="-1">LOCAL MODEL</text>
+          <text x="58" y="493" fill={ink} fontFamily="IBM Plex Sans, sans-serif" fontSize="15" fontWeight="700" letterSpacing="1">OPTIONAL · SEPARATE PATH</text>
+        </g>
+
+        <path d="M20 533h248v3H20zm0 10h151v3H20z" fill={ink} />
+        <path d="M343 533h56v20h-56z" fill={coral} />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 420 560" aria-hidden="true" focusable="false">
       <rect width="420" height="560" fill={paper} />

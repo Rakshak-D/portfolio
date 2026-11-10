@@ -68,7 +68,7 @@ test('Sentinel case study is direct-loadable, source-pinned, and readable at rev
     await expect(page.locator('h1')).toHaveCount(1);
 
     const nav = navigation;
-    await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/?project=sentinel#work-index');
+    await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#secondary-work');
     await expect(page.locator('.sentinel-study__overview-links a[href="#technical-details"]')).toHaveCount(1);
     await expect(page.locator('.sentinel-study__overview-links a[href="#boundaries"]')).toHaveCount(1);
     await expect(page.locator('#operations')).toHaveCount(1);
@@ -103,27 +103,20 @@ test('Sentinel case study is direct-loadable, source-pinned, and readable at rev
   expect(errors).toEqual([]);
 });
 
-test('Sentinel has one real homepage case-study link and returns to Work', async ({ page }) => {
+test('Sentinel is discoverable as secondary work and returns to that section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.locator('.portfolio__poster--rag-pdf').click();
-
-  const index = page.locator('.portfolio__work-index');
-  const sentinel = index.getByRole('link', { name: /Sentinel/ });
-  await sentinel.click();
-  const introduction = page.getByRole('region', { name: 'Sentinel project introduction' });
-  const caseStudyLink = introduction.getByRole('link', { name: /View case study/ });
+  const secondary = page.locator('#secondary-work');
+  const caseStudyLink = secondary.getByRole('link', { name: /Sentinel.*case study/i });
   await expect(caseStudyLink).toHaveAttribute('href', '/work/sentinel');
-  await expect(introduction.getByRole('link', { name: /View source on GitHub for Sentinel/ })).toHaveCount(0);
   await caseStudyLink.click();
   await expect(page).toHaveURL(/\/work\/sentinel$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Sentinel' })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/\?project=sentinel#work-index$/);
+  await expect(page).toHaveURL(/\/#secondary-work$/);
   await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(page.locator('#secondary-work')).toBeInViewport();
 });
 
 test('Sentinel reading and Work navigation are available without JavaScript', async ({ browser }) => {
@@ -141,15 +134,15 @@ test('Sentinel reading and Work navigation are available without JavaScript', as
   await expect(page.getByText(/A citation points back to exact bytes/)).toBeVisible();
   await expect(page.getByText(/Change checks are opt-in/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open source repository' })).toHaveAttribute('href', sourceUrl);
-  await expect(page.getByRole('link', { name: 'Work', exact: true }).first()).toHaveAttribute('href', '/?project=sentinel#work-index');
+  await expect(page.getByRole('link', { name: 'Work', exact: true }).first()).toHaveAttribute('href', '/#secondary-work');
   await expectNoHorizontalOverflow(page);
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/\?project=sentinel#work-index$/);
-  await expect(page.locator('#work-index')).toBeVisible();
+  await expect(page).toHaveURL(/\/#secondary-work$/);
+  await expect(page.locator('#secondary-work')).toBeVisible();
 
   const home = await context.newPage();
   await home.goto('/');
-  const staticProject = home.locator('.portfolio__static #project-sentinel');
+  const staticProject = home.locator('.portfolio__static-secondary');
   await expect(staticProject.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/sentinel');
   await staticProject.getByRole('link', { name: /View case study/ }).click();
   await expect(home).toHaveURL(/\/work\/sentinel$/);
@@ -175,7 +168,7 @@ test('captures actual Sentinel case-study browser evidence', async ({ page }) =>
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
   await page.locator('.portfolio__poster--rag-pdf').click();
-  await page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ }).click();
+  await page.locator('#secondary-work').getByRole('link', { name: /Sentinel.*case study/i }).click();
   await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(evidenceDirectory, 'homepage-sentinel-case-study-entry-1440x900.png'), fullPage: true });
 

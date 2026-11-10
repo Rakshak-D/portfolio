@@ -104,7 +104,7 @@ test('homepage identity, content, navigation, and SEO shell are truthful at all 
       'Personal portfolio of Rakshak D, a final-year B.E. AI/ML student interested in retrieval systems, language models, and agents.',
     );
     await expect(page.getByText(/Framebreak|Kinetic Atlas|design-only visual study|M3A|M2C/i)).toHaveCount(0);
-    for (const title of ['RAG-PDF', 'Sentinel', 'SEO-Sensei']) {
+    for (const title of ['RAG-PDF', 'SEO-Sensei', 'AURA']) {
       await expect(page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(title) })).toBeVisible();
     }
     await expectNoHorizontalOverflow(page);
@@ -127,26 +127,26 @@ test('featured artwork releases into the Work field and project selection focuse
   await aperture.click();
   await expect(scene).toHaveAttribute('data-state', 'work');
   await expect(aperture).toBeFocused();
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.portfolio__poster--aura')).toHaveCSS('opacity', '1');
   await expect(page.locator('.portfolio__poster--seo-sensei')).toHaveCSS('opacity', '1');
   await expect(apertureSvg).toHaveCount(1);
   await expectNoHorizontalOverflow(page);
 
-  const sentinelIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-  await sentinelIndex.click();
-  const focusRegion = page.getByRole('region', { name: 'Sentinel', exact: true });
+  const auraIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+  await auraIndex.click();
+  const focusRegion = page.getByRole('region', { name: 'AURA', exact: true });
   await expect(scene).toHaveAttribute('data-state', 'project');
   await expect(focusRegion).toBeFocused();
   await expect(focusRegion).toBeInViewport({ ratio: 0.5 });
-  await expect(page.getByRole('heading', { level: 2, name: 'Sentinel' })).toBeVisible();
-  await expect(page.locator('.portfolio__poster--sentinel svg')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 2, name: 'AURA' })).toBeVisible();
+  await expect(page.locator('.portfolio__poster--aura svg')).toHaveCount(1);
   await expect(page.getByText(/design-only visual study/i)).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 
   await page.keyboard.press('Escape');
   await expect(scene).toHaveAttribute('data-state', 'work');
-  await expect(sentinelIndex).toBeFocused();
-  await expect(sentinelIndex).toBeInViewport();
+  await expect(auraIndex).toBeFocused();
+  await expect(auraIndex).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(scene).toHaveAttribute('data-state', 'identity');
   await expect(aperture).toBeFocused();
@@ -179,15 +179,15 @@ test('Framebreak handoff traces the featured cut into Work and settles safely wh
   expect(drawProgress).toBeGreaterThanOrEqual(0);
 
   // The static index remains usable during the cut; selecting there cancels the transient layer.
-  const sentinelIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-  await sentinelIndex.click();
+  const auraIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+  await auraIndex.click();
   await expect(scene).toHaveAttribute('data-state', 'project');
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await expect(page.locator('.portfolio__poster--aura')).toHaveAttribute('data-current', 'true');
   await expect(home).not.toHaveAttribute('data-handoff', 'active');
   await expect(scene.locator('.portfolio__framebreak-cut')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(scene).toHaveAttribute('data-state', 'work');
-  await expect(sentinelIndex).toBeFocused();
+  await expect(auraIndex).toBeFocused();
   await expect(home).not.toHaveAttribute('data-handoff', 'active');
 
   await page.keyboard.press('Escape');
@@ -235,9 +235,9 @@ test('Framebreak handoff traces the featured cut into Work and settles safely wh
   // Re-entering the current Work state and direct URL-derived returns do not replay the handoff.
   await workNavigation.click();
   await expect(home).not.toHaveAttribute('data-handoff', 'active');
-  await page.goto('/?project=sentinel#work-index');
+  await page.goto('/?project=aura#work-index');
   await expect(scene).toHaveAttribute('data-state', 'work');
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await expect(page.locator('.portfolio__poster--aura')).toHaveAttribute('data-current', 'true');
   await expect(home).not.toHaveAttribute('data-handoff', 'active');
 });
 
@@ -302,9 +302,9 @@ test('Framebreak incision connects the settled D to the poster field without cli
         .find((candidate) => getComputedStyle(candidate).display !== 'none');
       const identityD = document.querySelector('.portfolio__initial');
       const descriptor = document.querySelector('.portfolio__descriptor');
-      const sentinel = document.querySelector('.portfolio__poster--sentinel');
+      const aura = document.querySelector('.portfolio__poster--aura');
       const index = document.querySelector('.portfolio__work-index a[aria-current="true"]');
-      if (!(scene && svg && path instanceof SVGPathElement && identityD && descriptor && sentinel && index)) {
+      if (!(scene && svg && path instanceof SVGPathElement && identityD && descriptor && aura && index)) {
         throw new Error('Framebreak handoff geometry is incomplete');
       }
       const handoffAnimation = path.getAnimations().find((candidate) => candidate instanceof CSSAnimation && candidate.animationName === 'framebreak-handoff-cut');
@@ -332,7 +332,7 @@ test('Framebreak incision connects the settled D to the poster field without cli
         return document.elementsFromPoint(point.x, point.y).includes(path);
       });
       path.style.pointerEvents = 'none';
-      const sentinelBounds = sentinel.getBoundingClientRect();
+      const auraBounds = aura.getBoundingClientRect();
       const posterBounds = [...document.querySelectorAll('.portfolio__poster')].map((poster) => {
         const bounds = poster.getBoundingClientRect();
         return { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom };
@@ -343,7 +343,7 @@ test('Framebreak incision connects the settled D to the poster field without cli
         d: { left: dBounds.left, right: dBounds.right, top: dBounds.top, bottom: dBounds.bottom },
         descriptor: { left: descriptorBounds.left, right: descriptorBounds.right, top: descriptorBounds.top, bottom: descriptorBounds.bottom },
         descriptorText,
-        sentinel: { left: sentinelBounds.left, right: sentinelBounds.right, top: sentinelBounds.top, bottom: sentinelBounds.bottom },
+        aura: { left: auraBounds.left, right: auraBounds.right, top: auraBounds.top, bottom: auraBounds.bottom },
         posters: posterBounds,
         start: toScreen(0),
         end: toScreen(1),
@@ -359,10 +359,10 @@ test('Framebreak incision connects the settled D to the poster field without cli
     expect(geometry.samples.some((point) => geometry.posters.some((poster) =>
       point.x >= poster.left && point.x <= poster.right && point.y >= poster.top && point.y <= poster.bottom,
     ))).toBeTruthy();
-    expect(geometry.end.x).toBeGreaterThanOrEqual(geometry.sentinel.left - 8);
-    expect(geometry.end.x).toBeLessThanOrEqual(geometry.sentinel.right + 8);
-    expect(geometry.end.y).toBeGreaterThanOrEqual(geometry.sentinel.top - 8);
-    expect(geometry.end.y).toBeLessThanOrEqual(geometry.sentinel.bottom + 8);
+    expect(geometry.end.x).toBeGreaterThanOrEqual(geometry.aura.left - 8);
+    expect(geometry.end.x).toBeLessThanOrEqual(geometry.aura.right + 8);
+    expect(geometry.end.y).toBeGreaterThanOrEqual(geometry.aura.top - 8);
+    expect(geometry.end.y).toBeLessThanOrEqual(geometry.aura.bottom + 8);
     expect(geometry.end.y).toBeLessThan(geometry.scene.bottom - 8);
     expect(geometry.sceneOverflow).toBe(viewport.width <= 700 ? 'visible' : 'hidden');
 
@@ -412,7 +412,7 @@ test('poster ink registers on Work entry and responds to hover and keyboard focu
 
   await expect.poll(() => page.evaluate(() => (
     window as typeof window & { __atlasInkRegistrationEvents: unknown[] }
-  ).__atlasInkRegistrationEvents.length)).toBe(12);
+  ).__atlasInkRegistrationEvents.length)).toBe(14);
 
   const registration = await page.evaluate(() => (
     window as typeof window & {
@@ -421,10 +421,10 @@ test('poster ink registers on Work entry and responds to hover and keyboard focu
   ).__atlasInkRegistrationEvents);
   expect(new Set(registration.map((sample) => sample.poster))).toEqual(new Set([
     'portfolio__poster--rag-pdf',
-    'portfolio__poster--sentinel',
+    'portfolio__poster--aura',
     'portfolio__poster--seo-sensei',
   ]));
-  expect(new Set(registration.map((sample) => sample.plate)).size).toBe(12);
+  expect(new Set(registration.map((sample) => sample.plate)).size).toBe(14);
   expect(registration.every((sample) => Math.hypot(sample.x, sample.y) > 2)).toBe(true);
   const firstStartByPoster = Array.from(new Set(registration.map((sample) => sample.poster)))
     .map((poster) => Math.min(...registration.filter((sample) => sample.poster === poster).map((sample) => sample.at)));
@@ -442,7 +442,7 @@ test('poster ink registers on Work entry and responds to hover and keyboard focu
 
   for (const [projectId, plateId] of [
     ['rag-pdf', 'rag-coral'],
-    ['sentinel', 'sentinel-lilac'],
+    ['aura', 'aura-routine'],
     ['seo-sensei', 'seo-lilac'],
   ]) {
     await page.locator('.portfolio__poster--' + projectId).hover();
@@ -452,20 +452,23 @@ test('poster ink registers on Work entry and responds to hover and keyboard focu
     })).toBeGreaterThan(0.5);
   }
 
-  const sentinelPoster = page.locator('.portfolio__poster--sentinel');
+  const auraPoster = page.locator('.portfolio__poster--aura');
+  const seoPoster = page.locator('.portfolio__poster--seo-sensei');
   await page.keyboard.press('Tab');
-  await expect(sentinelPoster).toBeFocused();
-  await expect.poll(() => sentinelPoster.locator('[data-ink-plate="sentinel-lilac"]').evaluate((plate) => {
+  await expect(seoPoster).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(auraPoster).toBeFocused();
+  await expect.poll(() => auraPoster.locator('[data-ink-plate="aura-routine"]').evaluate((plate) => {
     const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
     return Math.hypot(transform.m41, transform.m42);
   })).toBeGreaterThan(0.5);
   await page.keyboard.press('Enter');
   await expect(scene).toHaveAttribute('data-state', 'project');
-  await expect(sentinelPoster).toHaveAttribute('data-current', 'true');
-  await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeFocused();
+  await expect(auraPoster).toHaveAttribute('data-current', 'true');
+  await expect(page.getByRole('region', { name: 'AURA', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(scene).toHaveAttribute('data-state', 'work');
-  await expect(sentinelPoster).toBeFocused();
+  await expect(auraPoster).toBeFocused();
 });
 
 test('poster registration pauses during pointer exploration without selecting the dragged artwork', async ({ page }) => {
@@ -550,18 +553,18 @@ test('keyboard selection opens the matching evidence-backed project introduction
   await waitForHydration(page);
   await page.locator('.portfolio__poster--rag-pdf').click();
 
-  const sentinel = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-  await sentinel.focus();
+  const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+  await aura.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-  const intro = page.getByRole('region', { name: 'Sentinel project introduction' });
-  await expect(intro.locator('.portfolio__project-summary')).toHaveText(homepageProjects.find((project) => project.id === 'sentinel')!.summary);
+  const intro = page.getByRole('region', { name: 'AURA project introduction' });
+  await expect(intro.locator('.portfolio__project-summary')).toHaveText(homepageProjects.find((project) => project.id === 'aura')!.summary);
   await expect(intro.locator('.portfolio__project-details li')).toHaveCount(2);
   await expect(intro.getByRole('link', { name: /View source on GitHub/ })).toHaveCount(0);
-  await expect(intro.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/sentinel');
+  await expect(intro.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/aura');
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(sentinel).toBeFocused();
+  await expect(aura).toBeFocused();
 });
 
 test('desktop poster exploration is bounded, suppresses drag clicks, and preserves field context', async ({ browser }) => {
@@ -577,9 +580,9 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
   await page.waitForTimeout(850);
   await page.screenshot({ path: path.join(evidenceDirectory, 'work-initial-1440x900.png') });
 
-  const sentinelPoster = page.locator('.portfolio__poster--sentinel');
-  await sentinelPoster.hover();
-  await expect.poll(() => sentinelPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
+  const auraPoster = page.locator('.portfolio__poster--aura');
+  await auraPoster.hover();
+  await expect.poll(() => auraPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
   await page.screenshot({ path: path.join(evidenceDirectory, 'work-hover-1440x900.png') });
 
   const seoPoster = page.locator('.portfolio__poster--seo-sensei');
@@ -625,13 +628,13 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
   ])).toEqual(preservedOffset);
   await page.screenshot({ path: path.join(evidenceDirectory, 'work-return-context-1440x900.png') });
 
-  const sentinelIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-  await sentinelIndex.click();
+  const auraIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+  await auraIndex.click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await expect(page.locator('.portfolio__poster--aura')).toHaveAttribute('data-current', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(sentinelIndex).toBeFocused();
+  await expect(auraIndex).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
   await expect(page.locator('.portfolio__poster--rag-pdf')).toBeFocused();
@@ -650,21 +653,21 @@ test('desktop poster exploration is bounded, suppresses drag clicks, and preserv
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
   const aperture = page.locator('.portfolio__poster--rag-pdf');
   await aperture.click();
-  await sentinelPoster.focus();
-  await expect.poll(() => sentinelPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
+  await auraPoster.focus();
+  await expect.poll(() => auraPoster.evaluate((element) => getComputedStyle(element).zIndex)).toBe('16');
   await page.keyboard.press('Enter');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveAttribute('data-current', 'true');
+  await expect(page.locator('.portfolio__poster--aura')).toHaveAttribute('data-current', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(sentinelPoster).toBeFocused();
+  await expect(auraPoster).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
   await aperture.click();
-  const sentinelBounds = await sentinelPoster.boundingBox();
-  expect(sentinelBounds).toBeTruthy();
-  const interruptedX = sentinelBounds!.x + sentinelBounds!.width / 2;
-  const interruptedY = sentinelBounds!.y + sentinelBounds!.height / 2;
+  const auraBounds = await auraPoster.boundingBox();
+  expect(auraBounds).toBeTruthy();
+  const interruptedX = auraBounds!.x + auraBounds!.width / 2;
+  const interruptedY = auraBounds!.y + auraBounds!.height / 2;
   await page.mouse.move(interruptedX, interruptedY);
   await page.mouse.down();
   await page.mouse.move(interruptedX + 24, interruptedY + 8, { steps: 2 });
@@ -708,10 +711,10 @@ test('focused project notes remain discoverable on mobile, tablet, and with redu
   await page.goto('/');
   await waitForHydration(page);
   await page.locator('.portfolio__poster--rag-pdf').click();
-  await page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ }).click();
-  await expect(page.getByRole('region', { name: 'Sentinel project introduction' })).toBeVisible();
-  await expectFocusedArtworkLayout(page, 'sentinel');
-  await page.screenshot({ path: path.join(evidenceDirectory, 'focused-sentinel-768x1024.png') });
+  await page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ }).click();
+  await expect(page.getByRole('region', { name: 'AURA project introduction' })).toBeVisible();
+  await expectFocusedArtworkLayout(page, 'aura');
+  await page.screenshot({ path: path.join(evidenceDirectory, 'focused-aura-768x1024.png') });
   await expectNoHorizontalOverflow(page);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -720,7 +723,7 @@ test('focused project notes remain discoverable on mobile, tablet, and with redu
   await waitForHydration(page);
   await page.locator('.portfolio__poster--rag-pdf').click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveCSS('transition-duration', '0s');
+  await expect(page.locator('.portfolio__poster--aura')).toHaveCSS('transition-duration', '0s');
   await page.screenshot({ path: path.join(evidenceDirectory, 'work-390x844-reduced-motion.png') });
   await page.locator('.portfolio__work-index').getByRole('link', { name: /SEO-Sensei/ }).click();
   await expect(page.locator('.portfolio__poster--seo-sensei')).toHaveCSS('transition-duration', '0s');
@@ -793,9 +796,9 @@ test('homepage remains navigable without JavaScript and retains the launch index
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/#about$/);
   await expect(page.getByRole('heading', { name: 'About' })).toBeVisible();
-  await page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ }).click();
-  await expect(page).toHaveURL(/#project-sentinel$/);
-  await expect(page.locator('#project-sentinel').getByRole('heading', { name: 'Sentinel' })).toBeVisible();
+  await page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ }).click();
+  await expect(page).toHaveURL(/#project-aura$/);
+  await expect(page.locator('#project-aura').getByRole('heading', { name: 'AURA' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
   await expectNoHorizontalOverflow(page);
   await context.close();
@@ -810,7 +813,7 @@ test('reduced motion removes the release transition while preserving project nav
   await expect(aperture).toHaveCSS('transition-duration', '0s');
   await aperture.click();
   await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(page.locator('.poster-plate')).toHaveCount(12);
+  await expect(page.locator('.poster-plate')).toHaveCount(14);
   const plateMotion = await page.locator('.poster-plate').evaluateAll((plates) => plates.map((plate) => {
     const transform = new DOMMatrixReadOnly(getComputedStyle(plate).transform);
     return {
@@ -874,15 +877,15 @@ test('captures evidence-backed project introductions and responsive lower-page l
   await page.goto('/');
   await waitForHydration(page);
   await page.locator('.portfolio__poster--rag-pdf').click();
-  await page.locator('.portfolio__poster--sentinel').click();
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveCSS('transition-duration', '0s');
-  await expect(page.getByRole('region', { name: 'Sentinel project introduction' })).toBeVisible();
+  await page.locator('.portfolio__poster--aura').click();
+  await expect(page.locator('.portfolio__poster--aura')).toHaveCSS('transition-duration', '0s');
+  await expect(page.getByRole('region', { name: 'AURA project introduction' })).toBeVisible();
   await expectProjectIntroductionInFlow(page);
   await page.evaluate(() => {
     (document.activeElement as HTMLElement | null)?.blur();
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   });
-  await page.screenshot({ path: path.join(evidenceDirectory, 'project-sentinel-390x844-reduced-motion-full.png'), fullPage: true });
+  await page.screenshot({ path: path.join(evidenceDirectory, 'project-aura-390x844-reduced-motion-full.png'), fullPage: true });
   expect(errors).toEqual([]);
 });
 

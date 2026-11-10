@@ -1,0 +1,246 @@
+---
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import ProjectPosterArtwork from '../../components/ProjectPosterArtwork';
+import { projectCatalog } from '../../data/homepage';
+import '../../styles/aura.css';
+
+const project = projectCatalog.aura;
+const sourceBase = project.sourceUrl;
+const sourceCommit = 'b3e46b8f3f24b67919a396d4b93517fd5dec46b8';
+const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
+const sourceTree = `${sourceBase}/tree/${sourceCommit}`;
+const workReturnUrl = `/?project=${project.id}#work-index`;
+const description = 'A source-grounded case study of AURA’s authenticated local productivity application, deterministic task scheduling, and separately provisioned model and retrieval paths.';
+---
+
+<PortfolioLayout title="AURA — Rakshak D" description={description}>
+  <div class="aura-study">
+    <a class="aura-study__skip" href="#main">Skip to case study</a>
+
+    <header class="portfolio__header aura-study__header">
+      <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
+      <nav class="portfolio__navigation" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href={workReturnUrl}>Work</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="aura-study__cover" aria-labelledby="aura-study-title">
+        <div class="aura-study__cover-rail">
+          <span>Engineering case study</span>
+          <span>Self-hosted productivity application</span>
+        </div>
+
+        <div class="aura-study__cover-body">
+          <div class="aura-study__cover-copy">
+            <h1 id="aura-study-title">AURA</h1>
+            <p class="aura-study__deck">Deterministic routines; optional local intelligence.</p>
+            <p class="aura-study__lead">
+              AURA’s repository implements an authenticated FastAPI application for user-scoped tasks, reminders, routines and chat records.
+              SQLite persists the application state, while explicit rules combine saved routine events and due tasks into a schedule.
+            </p>
+            <p class="aura-study__scope">
+              Local model inference and document retrieval are separate optional paths that require provisioned dependencies and artifacts.
+              They were inspected in source, not executed in this review.
+            </p>
+            <div class="aura-study__cover-links">
+              <a href="#at-a-glance">At a glance <span aria-hidden="true">↓</span></a>
+              <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <figure class="aura-study__poster" aria-labelledby="aura-poster-caption">
+            <div class="aura-study__poster-frame">
+              <ProjectPosterArtwork artwork={project.artwork} />
+            </div>
+            <figcaption id="aura-poster-caption">Original portfolio artwork interpreting AURA’s fixed routines, managed tasks, reminders and separate optional paths; not an application screenshot.</figcaption>
+          </figure>
+        </div>
+
+        <ul class="aura-study__cover-index" aria-label="Reviewed implementation areas">
+          <li><strong>Persistent</strong><span>Authenticated records</span></li>
+          <li><strong>Rule-based</strong><span>Schedule assembly</span></li>
+          <li><strong>Optional</strong><span>Local model and retrieval</span></li>
+        </ul>
+      </section>
+
+      <section class="aura-study__overview" id="at-a-glance" aria-labelledby="aura-overview-title">
+        <div class="aura-study__overview-head">
+          <p class="aura-study__kicker">At a glance</p>
+          <h2 id="aura-overview-title">The application state stays explicit.</h2>
+        </div>
+        <dl class="aura-study__overview-grid">
+          <div><dt>What</dt><dd>A single-host productivity service for authenticated tasks, reminders, routines and request/response chat.</dd></div>
+          <div><dt>Approach</dt><dd>FastAPI routes pass authenticated user identity to SQLAlchemy-backed SQLite records; scheduling follows explicit rules.</dd></div>
+          <div><dt>Verification</dt><dd>The pinned CI run passed application checks, tests, browser regressions and a localhost container persistence/backup smoke test.</dd></div>
+        </dl>
+        <p class="aura-study__overview-limit">The model and document-retrieval dependencies were not run here. CI does not establish public hosting, model quality, user outcomes or personal authorship of each subsystem.</p>
+        <nav class="aura-study__overview-links" aria-label="Case study sections">
+          <a href="#technical-details">Explore technical evidence <span aria-hidden="true">↓</span></a>
+          <a href="#limits">Read limitations <span aria-hidden="true">↓</span></a>
+        </nav>
+      </section>
+
+      <details class="aura-study__details">
+        <summary>Technical evidence: application boundaries, schedule, optional paths and tests</summary>
+        <div class="aura-study__details-content">
+          <section class="aura-study__section" aria-labelledby="technical-details">
+            <div class="aura-study__section-heading">
+              <p class="aura-study__kicker">System boundaries</p>
+              <h2 id="technical-details">One persistent core; optional paths kept distinct.</h2>
+              <p>In the examined code, authenticated records and deterministic schedule assembly form the application core. The local model adapter and document retrieval have separate runtime prerequisites; the diagram does not imply that either was exercised here.</p>
+            </div>
+
+            <figure class="aura-study__map" aria-labelledby="aura-map-caption">
+              <svg class="aura-study__map-art" viewBox="0 0 1180 550" aria-hidden="true" focusable="false">
+                <rect width="1180" height="550" fill="#e4dcd1" />
+                <path d="M42 38H1138M42 512H1138" stroke="#24162e" stroke-opacity=".28" />
+                <text x="54" y="72" fill="#68527f" font-size="16" font-weight="700" letter-spacing="1.5">PERSISTENT APPLICATION CORE</text>
+
+                <rect x="54" y="100" width="235" height="126" fill="#24162e" />
+                <text x="76" y="137" fill="#f1ece4" font-size="18" font-weight="700">Authenticated</text>
+                <text x="76" y="165" fill="#b6e7cc" font-size="17">FastAPI routes</text>
+                <text x="76" y="197" fill="#f1ece4" font-size="14">user-scoped requests</text>
+                <path d="M298 163H347" stroke="#a84540" stroke-width="3" />
+                <path d="m338 155 10 8-10 8" fill="none" stroke="#a84540" stroke-width="2" />
+                <rect x="356" y="100" width="240" height="126" fill="#b6e7cc" />
+                <text x="379" y="137" fill="#24162e" font-size="18" font-weight="700">SQLite records</text>
+                <text x="379" y="165" fill="#24162e" font-size="16">SQLAlchemy models</text>
+                <text x="379" y="197" fill="#24162e" font-size="14">tasks · routines · reminders</text>
+                <path d="M605 163H653" stroke="#a84540" stroke-width="3" />
+                <path d="m644 155 10 8-10 8" fill="none" stroke="#a84540" stroke-width="2" />
+                <rect x="662" y="100" width="270" height="126" fill="#ff7067" />
+                <text x="686" y="137" fill="#24162e" font-size="18" font-weight="700">Schedule service</text>
+                <text x="686" y="165" fill="#24162e" font-size="16">fixed routines + due tasks</text>
+                <text x="686" y="197" fill="#24162e" font-size="14">explicit deterministic rules</text>
+                <path d="M941 163H983" stroke="#a84540" stroke-width="3" />
+                <path d="m974 155 10 8-10 8" fill="none" stroke="#a84540" stroke-width="2" />
+                <rect x="992" y="100" width="134" height="126" fill="#cab0fa" />
+                <text x="1010" y="142" fill="#24162e" font-size="16" font-weight="700">Reminder</text>
+                <text x="1010" y="170" fill="#24162e" font-size="14">delivery</text>
+                <text x="1010" y="198" fill="#24162e" font-size="12">at-least-once</text>
+
+                <path d="M42 270H1138" stroke="#a84540" stroke-width="2" stroke-dasharray="8 8" />
+                <text x="54" y="304" fill="#68527f" font-size="16" font-weight="700" letter-spacing="1.5">OPTIONAL LOCAL PATHS · SEPARATE PREREQUISITES</text>
+
+                <rect x="54" y="330" width="496" height="130" fill="#f1ece4" stroke="#24162e" stroke-width="2" />
+                <path d="M54 330h18v130H54z" fill="#cab0fa" />
+                <text x="92" y="369" fill="#24162e" font-size="18" font-weight="700">GGUF inference adapter</text>
+                <text x="92" y="400" fill="#24162e" font-size="16">llama.cpp · optional Phi-3 Mini artifact</text>
+                <text x="92" y="433" fill="#68527f" font-size="14">not downloaded or run in this review</text>
+
+                <rect x="576" y="330" width="550" height="130" fill="#f1ece4" stroke="#24162e" stroke-width="2" />
+                <path d="M576 330h18v130h-18z" fill="#b6e7cc" />
+                <text x="614" y="369" fill="#24162e" font-size="18" font-weight="700">Document retrieval service</text>
+                <text x="614" y="400" fill="#24162e" font-size="16">SentenceTransformers embeddings · ChromaDB</text>
+                <text x="614" y="433" fill="#68527f" font-size="14">separate dependencies · retrieval not executed here</text>
+              </svg>
+              <figcaption id="aura-map-caption">Source-derived architecture illustration. The lower paths are optional and were not runtime-verified in this review; this is not an application screenshot.</figcaption>
+              <ol class="aura-study__map-equivalent" aria-label="Text equivalent of the AURA architecture illustration">
+                <li><strong>Persistent core:</strong> authenticated FastAPI requests use SQLAlchemy-backed SQLite records for user-scoped tasks, routines and reminders.</li>
+                <li><strong>Deterministic schedule:</strong> saved fixed routines and due tasks are combined by explicit schedule rules; reminder delivery is at-least-once.</li>
+                <li><strong>Optional local inference:</strong> a lazy llama.cpp adapter expects a separately provisioned GGUF model. No model was downloaded or run in this review.</li>
+                <li><strong>Optional retrieval:</strong> a separate service uses local SentenceTransformers embeddings and ChromaDB. Its runtime path was not executed in this review.</li>
+              </ol>
+            </figure>
+          </section>
+
+          <section class="aura-study__section aura-study__highlights" aria-labelledby="aura-highlights-title">
+            <div class="aura-study__section-heading">
+              <p class="aura-study__kicker">Engineering highlights</p>
+              <h2 id="aura-highlights-title">Record ownership and delivery states are explicit.</h2>
+            </div>
+            <div class="aura-study__entries">
+              <article>
+                <p class="aura-study__entry-label">01 <span>Application boundary</span></p>
+                <div>
+                  <h3>Authenticated requests resolve to user-owned records.</h3>
+                  <p>FastAPI routes pass the authenticated identity into data operations. SQLAlchemy models and selected composite foreign keys represent ownership boundaries; exact-head tests exercise authentication, user isolation and database invariants. This describes tested code behavior, not a broad security guarantee.</p>
+                  <nav aria-label="Application source references">
+                    <a href={`${sourceAt}/backend/app/main.py`} target="_blank" rel="noopener noreferrer">Application routes ↗</a>
+                    <a href={`${sourceAt}/backend/app/models/sql_models.py`} target="_blank" rel="noopener noreferrer">SQLAlchemy records ↗</a>
+                    <a href={`${sourceAt}/tests/test_authentication.py`} target="_blank" rel="noopener noreferrer">Authentication tests ↗</a>
+                    <a href={`${sourceAt}/tests/test_database_integrity.py`} target="_blank" rel="noopener noreferrer">Database boundary tests ↗</a>
+                  </nav>
+                </div>
+              </article>
+              <article>
+                <p class="aura-study__entry-label">02 <span>Task and reminder lifecycle</span></p>
+                <div>
+                  <h3>Schedule assembly uses saved inputs and explicit rules.</h3>
+                  <p>The schedule service combines stored fixed routines and due tasks. Reminder records move through claimed and delivery states with bounded retry and stale-processing handling. Delivery is at-least-once, so a retry can produce a duplicate notification.</p>
+                  <nav aria-label="Schedule and reminder source references">
+                    <a href={`${sourceAt}/backend/app/routes/tasks.py`} target="_blank" rel="noopener noreferrer">Task routes ↗</a>
+                    <a href={`${sourceAt}/backend/app/services/schedule_service.py`} target="_blank" rel="noopener noreferrer">Schedule rules ↗</a>
+                    <a href={`${sourceAt}/backend/app/services/reminder_service.py`} target="_blank" rel="noopener noreferrer">Reminder lifecycle ↗</a>
+                    <a href={`${sourceAt}/tests/test_reminder_reliability.py`} target="_blank" rel="noopener noreferrer">Reminder reliability tests ↗</a>
+                  </nav>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="aura-study__section aura-study__optional" aria-labelledby="aura-optional-title">
+            <div class="aura-study__section-heading">
+              <p class="aura-study__kicker">Optional intelligence</p>
+              <h2 id="aura-optional-title">Local model support is a path in the source, not a result claimed here.</h2>
+              <p>The lazy adapter expects a separately supplied GGUF artifact through llama.cpp. The separate retrieval service embeds document chunks locally and stores vectors in ChromaDB. Neither path was executed for this case study; optional dependencies and model artifacts must be provisioned first.</p>
+            </div>
+            <div class="aura-study__optional-links">
+              <a href={`${sourceAt}/backend/app/models/llm_models.py`} target="_blank" rel="noopener noreferrer">Local inference adapter ↗</a>
+              <a href={`${sourceAt}/backend/app/services/rag_service.py`} target="_blank" rel="noopener noreferrer">Document retrieval service ↗</a>
+              <a href={`${sourceAt}/backend/model_manifest.json`} target="_blank" rel="noopener noreferrer">Model manifest ↗</a>
+              <a href={`${sourceAt}/docs/runtime.md`} target="_blank" rel="noopener noreferrer">Runtime prerequisites ↗</a>
+            </div>
+          </section>
+
+          <section class="aura-study__section aura-study__verification" aria-labelledby="aura-verification-title">
+            <div class="aura-study__section-heading">
+              <p class="aura-study__kicker">Verification</p>
+              <h2 id="aura-verification-title">What the pinned CI run establishes.</h2>
+              <p>At the examined source commit, CI passed Python checks and tests, frontend syntax/security/contract checks, Playwright browser regressions, and a CPU-only localhost container smoke test that included persistence and backup/restore. This was CI execution for the pinned revision, not a local rerun or public deployment.</p>
+              <a href="https://github.com/Rakshak-D/AURA/actions/runs/37729957665" target="_blank" rel="noopener noreferrer">Exact-head CI run ↗</a>
+            </div>
+            <p class="aura-study__verification-boundary">CI coverage does not establish live model inference, retrieval quality, streaming chat, multi-host operation, public availability, adoption or measured productivity gains.</p>
+          </section>
+        </div>
+      </details>
+
+      <section class="aura-study__limits" id="limits" aria-labelledby="aura-limits-title">
+        <div class="aura-study__limits-heading">
+          <p class="aura-study__kicker">Boundaries</p>
+          <h2 id="aura-limits-title">A local productivity core, not an autonomous assistant.</h2>
+        </div>
+        <ul>
+          <li>Schedule assembly is deterministic; the repository does not establish autonomous AI planning.</li>
+          <li>Chat is authenticated request/response. A notification WebSocket does not make chat streaming.</li>
+          <li>SQLite, scheduler state and notification connections support one host and one Uvicorn worker; multi-host operation is not established.</li>
+          <li>Reminder delivery is at-least-once. Optional local inference and document retrieval were not run in this review.</li>
+          <li>CI exercised a localhost container. No public service deployment, security guarantee, adoption or outcome metric is claimed.</li>
+        </ul>
+        <p class="aura-study__authorship-note">These claims describe the examined repository and its tests. Individual authorship of each subsystem has not been independently established.</p>
+      </section>
+
+      <section class="aura-study__references" aria-labelledby="aura-references-title">
+        <div>
+          <p class="aura-study__kicker">Source snapshot</p>
+          <h2 id="aura-references-title">AURA at a pinned revision.</h2>
+          <p>Claims on this page refer to the public repository at <code>{sourceCommit}</code>. Later upstream changes are outside this review.</p>
+        </div>
+        <nav aria-label="AURA source snapshot links">
+          <a href={sourceTree} target="_blank" rel="noopener noreferrer">Browse reviewed source ↗</a>
+          <a href={`${sourceBase}/blob/${sourceCommit}/README.md`} target="_blank" rel="noopener noreferrer">Architecture notes ↗</a>
+          <a href={`${sourceAt}/tests/test_ai_security.py`} target="_blank" rel="noopener noreferrer">Action-boundary tests ↗</a>
+        </nav>
+      </section>
+
+      <section class="aura-study__closing" aria-label="Return to Work">
+        <p>AURA</p>
+        <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+  </div>
+</PortfolioLayout>

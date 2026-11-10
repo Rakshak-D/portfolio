@@ -1,11 +1,10 @@
 ---
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
 import ProjectPosterArtwork from '../../components/ProjectPosterArtwork';
-import { homepageProjects } from '../../data/homepage';
+import { projectCatalog } from '../../data/homepage';
 import '../../styles/sentinel.css';
 
-const project = homepageProjects.find((candidate) => candidate.id === 'sentinel');
-if (!project) throw new Error('Sentinel content is missing from the project index.');
+const project = projectCatalog.sentinel;
 
 const sourceBase = 'https://github.com/Rakshak-D/sentinel';
 const sourceCommit = '63b8e3450e7837be02a77dc10bdf036487753d29';
@@ -14,7 +13,7 @@ const laterReviewedCommit = 'b5f31dd990f6d12ff301cc21456ad364dd66de5e';
 const laterReviewedSourceAt = `${sourceBase}/blob/${laterReviewedCommit}`;
 const subsequentSourceCommit = 'd8f6239a346d1b19baa109a752e8361b355b83b7';
 const subsequentSourceAt = `${sourceBase}/blob/${subsequentSourceCommit}`;
-const workReturnUrl = `/?project=${project.id}#work-index`;
+const workReturnUrl = '/#secondary-work';
 const description = 'A source-grounded case study of Sentinel’s in-progress local-first Python CLI: manual tasks, fixture-backed evidence, explicit local-note checks, and demo-only gateway contracts.';
 ---
 

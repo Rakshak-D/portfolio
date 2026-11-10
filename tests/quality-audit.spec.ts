@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 const expectedRoutes = [
   '/',
   '/work/rag-pdf',
+  '/work/aura',
   '/work/sentinel',
   '/work/seo-sensei',
 ];
@@ -18,7 +19,7 @@ async function listHtmlFiles(directory: string): Promise<string[]> {
   return nested.flat();
 }
 
-test('the static build contains only the four intended non-indexable production routes', async ({ page }) => {
+test('the static build contains only the five intended non-indexable production routes', async ({ page }) => {
   const htmlFiles = await listHtmlFiles(path.join(process.cwd(), 'dist'));
   const generatedRoutes = htmlFiles.map((file) => {
     const relative = path.relative(path.join(process.cwd(), 'dist'), file).split(path.sep).join('/');

@@ -1,5 +1,5 @@
 ---
-import { homepageProjects } from '../data/homepage';
+import { homepageProjects, secondaryProjects } from '../data/homepage';
 ---
 
 <section class="portfolio__static" aria-label="Project introductions">
@@ -22,4 +22,15 @@ import { homepageProjects } from '../data/homepage';
       </div>
     </article>
   ))}
+  <section class="portfolio__static-secondary" aria-labelledby="static-secondary-heading">
+    <h2 id="static-secondary-heading">Other engineering work</h2>
+    {secondaryProjects.map((project) => (
+      <article>
+        <h3>{project.title}</h3>
+        <p>{project.summary}</p>
+        {project.caseStudyUrl && <a href={project.caseStudyUrl}>View case study</a>}
+        <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository</a>
+      </article>
+    ))}
+  </section>
 </section>
