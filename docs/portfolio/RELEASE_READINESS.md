@@ -1,6 +1,14 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the four intended production routes. M7D-R3 created one authenticated Vercel Preview from the approved source and verified the hosted visitor journey. M7E pins future builds to Node 24.x and verifies source-upload exclusions without redeploying. M8C-A adds user-supplied About, email, and LinkedIn details to a private feature branch; public approval for those contact values and a public résumé PDF remain unresolved. The site remains private, non-indexable, and unreleased. Publication, credential-revocation, native-zoom/screen-reader, and production-host gates remain open.
+**Recommendation: NOT READY.** The approved M8F-A-R1 portfolio source was integrated privately through PR #1; `main` and `dev/portfolio` now match at `ebf4e93bfb63d2f1c2881f5336ee37fa1cfa59f8`. The site remains private, non-indexable, and unreleased. The user-supplied email and LinkedIn values added in M8C-A are present in the integrated private source but still require explicit public-release approval; there is no approved public résumé PDF. Native-zoom and screen-reader traversal, credential-revocation, hostname, deployment, publication, and final hosted-verification gates remain open.
+
+## Current integration and review status (2026-11-10)
+
+- GitHub PR [#1 — Integrate reviewed portfolio source into main](https://github.com/Rakshak-D/portfolio/pull/1) merged normally at `ebf4e93bfb63d2f1c2881f5336ee37fa1cfa59f8`. The approved M8F-A-R1 commit `c40947c7b8786819ae6b6454f2c515d9eb47dd2e` is part of that history. `main` and `dev/portfolio` are synchronized at the merge commit.
+- The two permanent remote branches were `main` and `dev/portfolio` at the same SHA after M8G consolidation. The M8H-A review is isolated on `feat/m8h-a-project-lineup-review`; it does not modify `main` or merge any branch.
+- M8F-A-R1 is accepted. The M8H-A recommendation to consider AURA in place of Sentinel is explicitly provisional. No featured project, production route, case study, Vercel setting, domain, or indexing directive changed.
+- M8G verified GitHub Actions runs [main 42797760341](https://github.com/Rakshak-D/portfolio/actions/runs/42797760341) and [dev/portfolio 42798773910](https://github.com/Rakshak-D/portfolio/actions/runs/42798773910) both passed on the synchronized merge SHA. M8H local validation is recorded in the dated project-ledger entry; its final branch workflow result is reported with the review handoff.
+- No deployment or publication occurred in M8G/M8H. The protected Vercel Preview was not changed. All four production routes retain `noindex, nofollow, noarchive`; those directives do not provide access control.
 
 ## M7C — final UX corrections and verification
 

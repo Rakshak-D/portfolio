@@ -52,3 +52,14 @@ This inventory records the immutable upstream snapshots used to support the port
 ## Content boundary
 
 The three GitHub repositories and source destinations are public and were verified through repository metadata at review time. Public project summaries are limited to the behaviors above. Personal role/scope, release or publication state, deployments, achievements, and performance outcomes remain unverified and are not presented as claims.
+
+## M8H-A source freshness and lineup review (2026-11-10)
+
+| Repository | Current `main` checked | Existing portfolio evidence basis | Review note |
+| --- | --- | --- | --- |
+| [RAG-PDF](https://github.com/Rakshak-D/rag-pdf) | [`7e9522618296af6a7f25652cc8161009d9a92685`](https://github.com/Rakshak-D/rag-pdf/tree/7e9522618296af6a7f25652cc8161009d9a92685) | Same SHA | No source advance. Its experimental scope and non-reproducible result limitations remain as recorded above. |
+| [Sentinel](https://github.com/Rakshak-D/sentinel) | [`d8f6239a346d1b19baa109a752e8361b355b83b7`](https://github.com/Rakshak-D/sentinel/tree/d8f6239a346d1b19baa109a752e8361b355b83b7) | Case-study implementation claims remain pinned to the earlier M5C snapshot; subsequent page notes are bounded by their cited revisions | Current `main` is 39 commits ahead of the initial case-study pin. Its README describes CR1 as a bounded offline workflow and CR2 as development scope; no GitHub Actions workflows or runs were returned. The newer code was not executed in this review. |
+| [SEO-Sensei](https://github.com/Rakshak-D/SEO-Sensei) | [`9ed7298376b1d9c05a6c406187fc9843d27206ce`](https://github.com/Rakshak-D/SEO-Sensei/tree/9ed7298376b1d9c05a6c406187fc9843d27206ce) | Public case-study claims remain pinned to `eefd2393cb3447d15e4068159b5c1bdd6dd1605c` | Current `main` is 54 commits ahead. Newer source was not imported into current portfolio claims; refresh the evidence before release. |
+| [AURA](https://github.com/Rakshak-D/AURA) | [`b3e46b8f3f24b67919a396d4b93517fd5dec46b8`](https://github.com/Rakshak-D/AURA/tree/b3e46b8f3f24b67919a396d4b93517fd5dec46b8) | Lineup review only; not a featured production project | Exact match with the previously reviewed source. Exact-head CI run [37729957665](https://github.com/Rakshak-D/AURA/actions/runs/37729957665) passed Python, frontend, browser, and localhost container jobs. Optional model/RAG runtime and individual authorship remain unverified. See [AURA_SOURCE_AUDIT.md](AURA_SOURCE_AUDIT.md). |
+
+The M8H-A decision record recommends AURA as a potential replacement for Sentinel for a general AI/ML and applied-AI internship audience, subject to owner approval and confirmation of personal contributions. This is a recommendation only: production project data, routes, case studies, and the featured lineup were not changed. See [PROJECT_LINEUP_DECISION.md](PROJECT_LINEUP_DECISION.md).
