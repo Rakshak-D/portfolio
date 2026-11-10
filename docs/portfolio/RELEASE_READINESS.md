@@ -1,6 +1,15 @@
 # Production release readiness
 
-**Recommendation: NOT READY.** M7B isolates the four intended production routes. M7D-R3 created one authenticated Vercel Preview from the approved source and verified the hosted visitor journey. M7E pins future builds to Node 24.x and verifies source-upload exclusions without redeploying. M8C-A adds user-supplied About, email, and LinkedIn details to a private feature branch; public approval for those contact values and a public résumé PDF remain unresolved. The site remains private, non-indexable, and unreleased. Publication, credential-revocation, native-zoom/screen-reader, and production-host gates remain open.
+**Recommendation: NOT READY.** The integrated source on `main` and `dev/portfolio` remains M8G commit `ebf4e93bfb63d2f1c2881f5336ee37fa1cfa59f8`. The owner-approved M8H-B AURA lineup is under review on a separate feature branch and is not integrated or deployed. Its candidate output has five non-indexable routes; the integrated source still has four. The site remains private and unreleased. The user-supplied email and LinkedIn values in integrated source still require public-release approval; there is no approved public résumé PDF. Native zoom and screen-reader traversal, credential revocation, hostname, deployment, publication, and final hosted-verification gates remain open.
+
+## Current integration and review status (2026-11-10)
+
+- GitHub PR [#1 — Integrate reviewed portfolio source into main](https://github.com/Rakshak-D/portfolio/pull/1) merged normally at `ebf4e93bfb63d2f1c2881f5336ee37fa1cfa59f8`. The approved M8F-A-R1 commit `c40947c7b8786819ae6b6454f2c515d9eb47dd2e` is part of that history. `main` and `dev/portfolio` are synchronized at the merge commit.
+- The two permanent remote branches were `main` and `dev/portfolio` at the same SHA after M8G consolidation. M8H-A preserved its evidence and concept proposal on `feat/m8h-a-project-lineup-review`; M8H-B builds from that exact accepted review commit on `feat/m8h-b-aura-featured`.
+- M8F-A-R1 is accepted. The owner has now explicitly approved the RAG-PDF / SEO-Sensei / AURA featured lineup, with Sentinel retained as secondary work. M8H-B adds `/work/aura` and secondary Sentinel discovery only on its review branch; it does not modify `main` or `dev/portfolio`.
+- The M8H-B local browser pass checks 200% root-text geometry for Sentinel's secondary-work entry; this is separate from still-unverified native browser zoom.
+- M8G verified GitHub Actions runs [main 42797760341](https://github.com/Rakshak-D/portfolio/actions/runs/42797760341) and [dev/portfolio 42798773910](https://github.com/Rakshak-D/portfolio/actions/runs/42798773910) both passed on the synchronized merge SHA. M8H-B local validation is recorded in the ledger; final branch CI is reported with the exact pushed SHA in its review handoff.
+- No deployment or publication occurred in M8G/M8H. The protected Vercel Preview was not changed. The M8H-B candidate has five routes, each with `noindex, nofollow, noarchive`; the integrated four-route source remains unchanged. These directives do not provide access control.
 
 ## M7C — final UX corrections and verification
 

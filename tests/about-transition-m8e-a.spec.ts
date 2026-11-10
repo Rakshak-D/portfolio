@@ -134,12 +134,12 @@ test('the Work poster and Escape path still work before navigating into About', 
   const scene = page.locator('.portfolio__scene');
   await expect(scene).toHaveAttribute('data-state', 'work');
 
-  const sentinel = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-  await sentinel.click();
+  const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+  await aura.click();
   await expect(scene).toHaveAttribute('data-state', 'project');
   await page.keyboard.press('Escape');
   await expect(scene).toHaveAttribute('data-state', 'work');
-  await expect(sentinel).toBeFocused();
+  await expect(aura).toBeFocused();
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/#about$/);

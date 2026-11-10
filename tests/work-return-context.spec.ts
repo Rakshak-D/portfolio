@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const projects = [
   { id: 'rag-pdf', title: 'RAG-PDF', route: '/work/rag-pdf' },
-  { id: 'sentinel', title: 'Sentinel', route: '/work/sentinel' },
   { id: 'seo-sensei', title: 'SEO-Sensei', route: '/work/seo-sensei' },
+  { id: 'aura', title: 'AURA', route: '/work/aura' },
 ] as const;
 
 test('case-study Work links restore the matching field selection through browser history', async ({ page }) => {
@@ -52,13 +52,6 @@ test('direct Work URLs validate project IDs and keep keyboard return behavior', 
   await expect(page.locator('.portfolio__focus')).toHaveCount(0);
 
   await page.goto('/?project=sentinel#work-index');
-  const selectedPoster = page.locator('.portfolio__poster--sentinel');
-  const selectedIndex = page.locator('.portfolio__work-index').getByRole('link', { name: /Sentinel/ });
-  await expect(selectedIndex).toBeFocused();
-  await selectedPoster.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(selectedPoster).toBeFocused();
+  await expect(page).toHaveURL(/\/work\/sentinel$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sentinel' })).toBeVisible();
 });

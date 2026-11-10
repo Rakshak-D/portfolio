@@ -1,3 +1,3 @@
-export const projectArtworkIds = ['rag-pdf', 'sentinel', 'seo-sensei'] as const;
+export const projectArtworkIds = ['rag-pdf', 'seo-sensei', 'aura', 'sentinel'] as const;
 
 export type ProjectArtworkId = (typeof projectArtworkIds)[number];

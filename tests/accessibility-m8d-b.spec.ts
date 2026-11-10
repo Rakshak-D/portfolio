@@ -119,7 +119,7 @@ test('focus indicators retain a 3:1 palette edge on light and dark surfaces at d
     const workScene = page.locator('.portfolio__scene');
     await expect(workScene).toHaveAttribute('data-state', 'work');
     await page.keyboard.press('Tab');
-    const workPoster = page.locator('.portfolio__poster--sentinel');
+    const workPoster = page.locator('.portfolio__poster--aura');
     await workPoster.focus();
     await expect(workPoster).toBeFocused();
     await expect(workPoster).toHaveCSS('outline-color', 'rgb(241, 236, 228)');
@@ -255,16 +255,22 @@ test('diagram connectors and SEO weight bars retain non-text contrast against th
   }
 });
 
-test('large project-title lettering on coral poster plates meets text contrast', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => document.fonts.ready.then(() => true));
+test('project lettering and labels on coral poster plates meet text contrast', async ({ page }) => {
   const posters = [
     {
+      route: '/',
       title: 'PDF',
       textSelector: '[data-ink-plate="rag-pdf"] text',
       plateSelector: '[data-ink-plate="rag-coral"] path:first-child',
     },
     {
+      route: '/',
+      title: 'MANAGED TASK',
+      textSelector: '[data-ink-plate="aura-task"] text',
+      plateSelector: '[data-ink-plate="aura-task"] rect',
+    },
+    {
+      route: '/work/sentinel',
       title: 'TI',
       textSelector: '[data-ink-plate="sentinel-coral"] text',
       plateSelector: '[data-ink-plate="sentinel-coral"] path',
@@ -272,6 +278,8 @@ test('large project-title lettering on coral poster plates meets text contrast',
   ];
 
   for (const poster of posters) {
+    await page.goto(poster.route);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
     const letters = page.locator(poster.textSelector).first();
     const plate = page.locator(poster.plateSelector).first();
     await expect(letters).toHaveText(poster.title);
@@ -288,6 +296,7 @@ test('large project-title lettering on coral poster plates meets text contrast',
     expect(contrastRatio(color(foreground), color(background)), `${poster.title} on ${background}`).toBeGreaterThanOrEqual(4.5);
   }
 
+  await page.goto('/');
   const pdfTitle = page.locator('[data-ink-plate="rag-pdf"] text').first();
   const darkCut = page.locator('[data-ink-plate="rag-coral"] path:nth-child(2)').first();
   const [titleBounds, cutBounds] = await Promise.all([
@@ -343,15 +352,15 @@ test('the homepage scene announces its current identity, Work, and selected-proj
   const workSnapshot = await scene.ariaSnapshot();
   expect(workSnapshot).toContain('region "Work preview"');
 
-  await page.locator('.portfolio__work-index a[href="#project-sentinel"]').click();
+  await page.locator('.portfolio__work-index a[href="#project-aura"]').click();
   await expect(scene).toHaveAttribute('data-state', 'project');
-  await expect(page.getByRole('region', { name: 'Sentinel project view' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Sentinel', exact: true })).toBeVisible();
-  await expect(page.locator('[aria-live="polite"]')).toContainText('Sentinel selected.');
+  await expect(page.getByRole('region', { name: 'AURA project view' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'AURA', exact: true })).toBeVisible();
+  await expect(page.locator('[aria-live="polite"]')).toContainText('AURA selected.');
   await expectNoFocusableContentInsideHiddenRegions(page);
   const selectedSnapshot = await scene.ariaSnapshot();
-  expect(selectedSnapshot).toContain('region "Sentinel project view"');
-  expect(selectedSnapshot).toContain('Sentinel selected.');
+  expect(selectedSnapshot).toContain('region "AURA project view"');
+  expect(selectedSnapshot).toContain('AURA selected.');
 
   for (const hiddenPoster of await page.locator('.portfolio__poster[aria-hidden="true"]').all()) {
     expect(await hiddenPoster.getAttribute('tabindex')).toBe('-1');

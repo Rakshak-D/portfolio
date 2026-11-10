@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { homepageContent, homepageProjects } from '../data/homepage';
+import { homepageContent, homepageProjects, secondaryProjects } from '../data/homepage';
 import ProjectPosterArtwork from './ProjectPosterArtwork';
 
 type View = 'identity' | 'work' | 'project';
@@ -89,6 +89,10 @@ export default function PortfolioHome() {
 
   useEffect(() => {
     const requestedProjectId = new URLSearchParams(window.location.search).get('project');
+    if (requestedProjectId === 'sentinel') {
+      window.location.replace('/work/sentinel');
+      return;
+    }
     const requestedProject = homepageProjects.find((project) => project.id === requestedProjectId);
 
     if (requestedProject) {
@@ -487,6 +491,27 @@ export default function PortfolioHome() {
               ))}
             </ol>
           </nav>
+        </section>
+
+        <section className="portfolio__secondary-work" id="secondary-work" aria-labelledby="secondary-work-heading">
+          <header className="portfolio__secondary-work-intro">
+            <p className="portfolio__section-label">Beyond the featured field</p>
+            <h2 id="secondary-work-heading">Other engineering work</h2>
+          </header>
+          <div className="portfolio__secondary-work-list">
+            {secondaryProjects.map((project) => (
+              <article key={project.id} id={`secondary-project-${project.id}`}>
+                <div>
+                  <h3>{project.title}</h3>
+                  <p>{project.summary}</p>
+                </div>
+                <nav aria-label={`${project.title} links`}>
+                  {project.caseStudyUrl && <a href={project.caseStudyUrl}>Read the {project.title} case study</a>}
+                  <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository</a>
+                </nav>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section
