@@ -1,0 +1,160 @@
+{
+  "method": "Node zlib gzipSync per emitted JS/CSS file; both static builds executed with the same local Node/zlib runtime",
+  "node": "v24.14.0",
+  "baseline": {
+    "sha": "089ed859bcfdd77857683c263383e439aa44985c",
+    "source": "git archive origin/main in local temporary build; dependencies linked read-only to existing node_modules",
+    "totals": {
+      "js": {
+        "files": 3,
+        "bytes": 247316,
+        "gzipBytes": 75966
+      },
+      "css": {
+        "files": 5,
+        "bytes": 106584,
+        "gzipBytes": 22073
+      }
+    },
+    "fontFiles": [
+      {
+        "path": "fonts/bricolage-grotesque-latin.woff2",
+        "bytes": 76888
+      },
+      {
+        "path": "fonts/fraunces-italic-latin.woff2",
+        "bytes": 81520
+      },
+      {
+        "path": "fonts/ibm-plex-sans-latin.woff2",
+        "bytes": 45712
+      }
+    ]
+  },
+  "after": {
+    "sha": "089ed859bcfdd77857683c263383e439aa44985c plus uncommitted M9-0 worktree changes",
+    "totals": {
+      "js": {
+        "files": 3,
+        "bytes": 247649,
+        "gzipBytes": 76306
+      },
+      "css": {
+        "files": 5,
+        "bytes": 108180,
+        "gzipBytes": 21700
+      }
+    },
+    "fontFiles": [
+      {
+        "path": "fonts/bricolage-grotesque-latin.woff2",
+        "bytes": 76888
+      },
+      {
+        "path": "fonts/fraunces-italic-latin.woff2",
+        "bytes": 81520
+      },
+      {
+        "path": "fonts/ibm-plex-sans-latin.woff2",
+        "bytes": 45712
+      }
+    ],
+    "favicon": {
+      "path": "favicon.svg",
+      "bytes": 509
+    }
+  },
+  "delta": {
+    "js": {
+      "bytes": 333,
+      "gzipBytes": 340
+    },
+    "css": {
+      "bytes": 1596,
+      "gzipBytes": -373
+    }
+  },
+  "baselineOnly": [
+    {
+      "path": "_astro/aura.JPF3LkWe.css",
+      "bytes": 11551
+    },
+    {
+      "path": "_astro/PortfolioHome.DPMyBP5X.js",
+      "bytes": 26571
+    },
+    {
+      "path": "_astro/PortfolioLayout.Bl8_-Y4-.css",
+      "bytes": 39979
+    },
+    {
+      "path": "_astro/rag-pdf.rNs9vhhX.css",
+      "bytes": 18802
+    },
+    {
+      "path": "_astro/sentinel.Dcx3G8Lf.css",
+      "bytes": 18121
+    },
+    {
+      "path": "_astro/seo-sensei.6rJKTmdu.css",
+      "bytes": 18131
+    }
+  ],
+  "afterOnly": [
+    {
+      "path": "favicon.svg",
+      "bytes": 509
+    },
+    {
+      "path": "_astro/aura.BukrK9Nh.css",
+      "bytes": 11027
+    },
+    {
+      "path": "_astro/PortfolioHome.DfYmO-nH.js",
+      "bytes": 26904
+    },
+    {
+      "path": "_astro/PortfolioLayout.C13fTvP4.css",
+      "bytes": 43292
+    },
+    {
+      "path": "_astro/rag-pdf.DPy2d8ta.css",
+      "bytes": 18383
+    },
+    {
+      "path": "_astro/sentinel.AP-orNN3.css",
+      "bytes": 17570
+    },
+    {
+      "path": "_astro/seo-sensei.CFGgN7ge.css",
+      "bytes": 17908
+    }
+  ],
+  "samePathSizeChanges": [
+    {
+      "path": "index.html",
+      "before": 21966,
+      "after": 22331
+    },
+    {
+      "path": "work/aura/index.html",
+      "before": 20077,
+      "after": 20281
+    },
+    {
+      "path": "work/rag-pdf/index.html",
+      "before": 21756,
+      "after": 21865
+    },
+    {
+      "path": "work/sentinel/index.html",
+      "before": 19403,
+      "after": 19499
+    },
+    {
+      "path": "work/seo-sensei/index.html",
+      "before": 19320,
+      "after": 19411
+    }
+  ]
+}

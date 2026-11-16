@@ -76,3 +76,9 @@ export const secondaryProjectIds = ['sentinel'] as const satisfies readonly Proj
 
 export const homepageProjects = featuredProjectIds.map((id) => projectCatalog[id]);
 export const secondaryProjects = secondaryProjectIds.map((id) => projectCatalog[id]);
+
+export function countFeaturedCaseStudies(projects: readonly HomepageProject[]): number {
+  return projects.filter((project) => project.caseStudyUrl).length;
+}
+
+export const featuredCaseStudyCount = countFeaturedCaseStudies(homepageProjects);

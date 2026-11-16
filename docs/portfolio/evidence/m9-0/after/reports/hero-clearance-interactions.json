@@ -1,0 +1,52 @@
+{
+  "browser": "Chromium 156.0.8078.4 via Playwright 1.64.1",
+  "method": "DOM Range text bounds and transformed getBoundingClientRect poster bounds after local fonts loaded; Work computed at rest, hover, and keyboard focus for every featured poster under normal and reduced motion. Focus bounds include the outermost outline/halo extent.",
+  "ctaException": "The Explore Work CTA remains intentionally integrated into its own RAG-PDF poster; only that parent-child overlap is exempt. Independent text and controls are measured separately.",
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "beforeIdentity": { "nameToPoster": 1.65, "taglineToPoster": 118.52, "statementToPoster": 136.34, "minimumTextToCta": 136.25 },
+      "afterIdentityRest": { "nameToPoster": 32.60, "taglineToPoster": 551.54, "statementToPoster": 217.12, "minimumTextToCta": 210.90 },
+      "afterIdentityFocusMinimum": { "nameToPoster": 27.60, "taglineToPoster": 546.54, "statementToPoster": 212.12 },
+      "afterWorkMinimumGapNormal": { "gap": 32.15, "state": "keyboard focus", "poster": "SEO-Sensei", "other": "Explore hint" },
+      "afterWorkMinimumGapReduced": { "gap": 26.35, "state": "keyboard focus", "poster": "RAG-PDF", "other": "hero name" },
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "1024x768",
+      "beforeIdentity": { "nameToPoster": 0, "taglineToPoster": 0, "statementToPoster": 78.33, "minimumTextToCta": 1.69 },
+      "afterIdentityRest": { "nameToPoster": 36.49, "taglineToPoster": 383.42, "statementToPoster": 173.02, "minimumTextToCta": 152.90 },
+      "afterIdentityFocusMinimum": { "nameToPoster": 31.49, "taglineToPoster": 378.42, "statementToPoster": 168.02 },
+      "afterWorkMinimumGapNormal": { "gap": 32.56, "state": "keyboard focus", "poster": "AURA", "other": "hero name" },
+      "afterWorkMinimumGapReduced": { "gap": 29.37, "state": "keyboard focus", "poster": "AURA", "other": "hero name" },
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "beforeIdentity": { "nameToPoster": 82.56, "taglineToPoster": 1.87, "statementToPoster": 28.99, "minimumTextToCta": 11.49 },
+      "afterIdentityRest": { "nameToPoster": 105.82, "taglineToPoster": 219.71, "statementToPoster": 45.94, "minimumTextToCta": 61.74 },
+      "afterIdentityFocusMinimum": { "nameToPoster": 100.14, "taglineToPoster": 214.71, "statementToPoster": 38.94 },
+      "afterWorkMinimumGapNormal": { "gap": 38.63, "state": "keyboard focus", "poster": "AURA", "other": "hero name" },
+      "afterWorkMinimumGapReduced": { "gap": 33.63, "state": "keyboard focus", "poster": "AURA", "other": "hero name" },
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "390x844",
+      "beforeIdentity": { "nameToPoster": 95.51, "taglineToPoster": 78.62, "statementToPoster": 19.11, "minimumTextToCta": 115.57 },
+      "afterIdentityRest": { "nameToPoster": 89.42, "taglineToPoster": 76.11, "statementToPoster": 55.43, "minimumTextToCta": 105.69 },
+      "afterIdentityFocusMinimum": { "nameToPoster": 84.42, "taglineToPoster": 69.52, "statementToPoster": 50.43 },
+      "afterWorkMinimumGapNormal": { "gap": 39.44, "state": "keyboard focus", "poster": "SEO-Sensei", "other": "Identity button" },
+      "afterWorkMinimumGapReduced": { "gap": 37.52, "state": "keyboard focus", "poster": "SEO-Sensei", "other": "Identity button" },
+      "horizontalOverflow": false
+    },
+    {
+      "viewport": "320x844",
+      "beforeIdentity": { "nameToPoster": 119.22, "taglineToPoster": 65.79, "statementToPoster": 16.18, "minimumTextToCta": 82.66 },
+      "afterIdentityRest": { "nameToPoster": 113.36, "taglineToPoster": 63.78, "statementToPoster": 35.15, "minimumTextToCta": 41.67 },
+      "afterIdentityFocusMinimum": { "nameToPoster": 108.36, "taglineToPoster": 57.01, "statementToPoster": 30.15 },
+      "afterWorkMinimumGapNormal": { "gap": 82.48, "state": "keyboard focus", "poster": "SEO-Sensei", "other": "Identity button" },
+      "afterWorkMinimumGapReduced": { "gap": 80.94, "state": "keyboard focus", "poster": "SEO-Sensei", "other": "Identity button" },
+      "horizontalOverflow": false
+    }
+  ]
+}

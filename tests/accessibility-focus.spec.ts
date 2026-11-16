@@ -88,6 +88,7 @@ test('Escape returns keyboard focus to the project selection trigger', async ({ 
 
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
     await poster.focus();
+    await expect(poster).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
     await expect(page.locator('.portfolio__focus')).toBeFocused();

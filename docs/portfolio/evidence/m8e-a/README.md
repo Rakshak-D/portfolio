@@ -7,9 +7,9 @@ The About chapter now enters with a brief registration of its existing top rule,
 - `before/work-to-about-baseline.webm` — real Chromium scroll from the M8D-B baseline, before the change.
 - `before/work-settled-desktop.png`, `before/scroll-2-desktop.png`, `before/scroll-3-desktop.png`, `before/scroll-4-desktop.png`, `before/scroll-6-desktop.png` — baseline frames.
 - `after/desktop/work-to-about-1440x900.webm` — real Chromium scroll through the updated transition.
-- `after/desktop/identity-1440x900.png`, `work-settled-1440x900.png`, `handoff-start-1440x900.png`, `handoff-middle-1440x900.png`, and `about-settled-1440x900.png` — desktop sequence.
+- `../m8f-a/before/home-desktop.png`, `work-settled-1440x900.png`, `handoff-start-1440x900.png`, `handoff-middle-1440x900.png`, and `about-settled-1440x900.png` — desktop sequence.
 - `after/work-768x1024.png` and `about-768x1024.png` — tablet.
-- `after/work-390x844.png` and `about-390x844.png` — mobile.
+- `../m8d-b/after/home-work-mobile-poster-contrast.png` and `about-390x844.png` — mobile.
 - `after/work-320x844.png` and `about-320x844.png` — narrow mobile.
 - `after/about-390x844-reduced-motion.png` — static reduced-motion composition.
 

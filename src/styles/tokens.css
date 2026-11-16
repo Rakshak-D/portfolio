@@ -1,0 +1,25 @@
+:root {
+  --site-ink: #24162e;
+  --site-paper: #f1ece4;
+  --site-coral: #ff7067;
+  --site-lilac: #cab0fa;
+  --site-mint: #b6e7cc;
+  --site-ink-rgb: 36, 22, 46;
+  --site-paper-rgb: 241, 236, 228;
+
+  --font-display: 'Bricolage Grotesque', sans-serif;
+  --font-accent: Fraunces, Georgia, serif;
+  --font-body: 'IBM Plex Sans', Arial, sans-serif;
+
+  --ease-press: cubic-bezier(.2,.7,.15,1);
+  --ease-settle: cubic-bezier(.18,.72,.15,1);
+
+  --duration-micro: 150ms;
+  --duration-ui: 240ms;
+  --duration-scene: 780ms;
+  --duration-handoff: 860ms;
+  --duration-registration: 820ms;
+  --duration-arrival-max: 1400ms;
+  --duration-idle-loop-min: 24000ms;
+  --duration-reduced-fade-max: 120ms;
+}
