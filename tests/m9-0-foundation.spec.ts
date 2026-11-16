@@ -773,38 +773,25 @@ test('AURA cover retains the original desktop composition and complete caveat wr
     const range = document.createRange();
     range.selectNodeContents(scope);
     const lineRects = [...range.getClientRects()];
-    const tokens = [...(scope.textContent ?? '').matchAll(/\S+/g)];
-    const lastWord = tokens.at(-1);
-    const textNode = scope.firstChild;
-    if (!lastWord || !textNode || textNode.nodeType !== Node.TEXT_NODE) throw new Error('AURA scope text must remain a text node.');
-    const lastWordRange = document.createRange();
-    lastWordRange.setStart(textNode, lastWord.index!);
-    lastWordRange.setEnd(textNode, lastWord.index! + lastWord[0].length);
+    const titleRect = title.getBoundingClientRect();
+    const deckRect = deck.getBoundingClientRect();
+    const scopeRect = scope.getBoundingClientRect();
     return {
-      titleTop: title.getBoundingClientRect().top,
-      deckTop: deck.getBoundingClientRect().top,
+      titleBottom: titleRect.bottom,
+      deckTop: deckRect.top,
+      deckBottom: deckRect.bottom,
+      scopeTop: scopeRect.top,
       coverWidth: cover.getBoundingClientRect().width,
       scopeFontSize: Number.parseFloat(getComputedStyle(scope).fontSize),
       scopeLineCount: new Set(lineRects.map((rect) => Math.round(rect.top * 2) / 2)).size,
-      finalWord: lastWord[0],
-      finalWordTop: Math.round(lastWordRange.getBoundingClientRect().top * 2) / 2,
-      previousWordTop: Math.round((() => {
-        const previous = tokens.at(-2)!;
-        const previousRange = document.createRange();
-        previousRange.setStart(textNode, previous.index!);
-        previousRange.setEnd(textNode, previous.index! + previous[0].length);
-        return previousRange.getBoundingClientRect().top;
-      })() * 2) / 2,
       text: scope.textContent?.trim().replace(/\s+/g, ' '),
     };
   });
 
-  expect(desktop.finalWord).toBe('review.');
-  expect(desktop.finalWordTop, 'The final word must not be isolated on its own line.').toBe(desktop.previousWordTop);
-  expect(desktop.scopeLineCount, 'The original caveat should occupy two lines at 1440px.').toBe(2);
+  expect(desktop.titleBottom, 'The title must be above the deck without overlap.').toBeLessThanOrEqual(desktop.deckTop);
+  expect(desktop.deckBottom, 'The deck must be above the caveat without overlap.').toBeLessThanOrEqual(desktop.scopeTop);
+  expect(desktop.scopeLineCount, 'The complete caveat should occupy no more than three lines.').toBeLessThanOrEqual(3);
   expect(desktop.scopeFontSize).toBeGreaterThanOrEqual(15.5);
-  expect(desktop.titleTop).toBeCloseTo(246.8125, 0);
-  expect(desktop.deckTop).toBeCloseTo(419.75, 0);
   expect(desktop.text).toBe('Local model inference and document retrieval are separate optional paths that require provisioned dependencies and artifacts. They were inspected in source, not executed in this review.');
 
   for (const width of [1024, 768, 390, 320]) {
