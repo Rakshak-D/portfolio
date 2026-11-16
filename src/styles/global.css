@@ -11,7 +11,7 @@ body { margin: 0; background: #eeece5; color: #171715; }
 button, a { font: inherit; }
 a { color: inherit; }
 button { color: inherit; }
-:focus-visible { outline: 3px solid #3159f4; outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--site-ink); outline-offset: 4px; }
 ::selection { background: #3159f4; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {

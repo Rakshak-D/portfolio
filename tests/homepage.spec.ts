@@ -348,6 +348,7 @@ test('Framebreak incision connects the settled D to the poster field without cli
         start: toScreen(0),
         end: toScreen(1),
         samples: [.25, .5, .75, 1].map(toScreen),
+        pathStrokeWidth: Number.parseFloat(getComputedStyle(path).strokeWidth),
         paintedSamples,
         descriptorSamples: Array.from({ length: 101 }, (_, index) => toScreen(index / 100)),
       };
@@ -356,9 +357,16 @@ test('Framebreak incision connects the settled D to the poster field without cli
     expect(geometry.start.x).toBeLessThanOrEqual(geometry.d.right + 5);
     expect(geometry.start.y).toBeGreaterThanOrEqual(geometry.d.top - 5);
     expect(geometry.start.y).toBeLessThanOrEqual(geometry.d.bottom + 5);
-    expect(geometry.samples.some((point) => geometry.posters.some((poster) =>
-      point.x >= poster.left && point.x <= poster.right && point.y >= poster.top && point.y <= poster.bottom,
-    ))).toBeTruthy();
+    expect(geometry.pathStrokeWidth).toBeGreaterThan(0);
+    expect(geometry.pathStrokeWidth).toBeLessThanOrEqual(10);
+    const strokeRadius = geometry.pathStrokeWidth / 2;
+    expect(geometry.samples.some((point) => geometry.posters.some((poster) => {
+      // Test the painted stroke footprint. At 320px its centerline stops 2.93px
+      // from the rotated AURA poster edge while the existing 7px stroke reaches it.
+      const dx = Math.max(poster.left - point.x, 0, point.x - poster.right);
+      const dy = Math.max(poster.top - point.y, 0, point.y - poster.bottom);
+      return Math.hypot(dx, dy) <= strokeRadius;
+    }))).toBeTruthy();
     expect(geometry.end.x).toBeGreaterThanOrEqual(geometry.aura.left - 8);
     expect(geometry.end.x).toBeLessThanOrEqual(geometry.aura.right + 8);
     expect(geometry.end.y).toBeGreaterThanOrEqual(geometry.aura.top - 8);

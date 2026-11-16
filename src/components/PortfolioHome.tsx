@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type AnimationEvent as ReactAnimationEvent, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { homepageContent, homepageProjects, secondaryProjects } from '../data/homepage';
+import { featuredCaseStudyCount, homepageContent, homepageProjects, secondaryProjects } from '../data/homepage';
+import { prefersReducedMotion, subscribeMotionPreference } from '../lib/motion-preference';
 import ProjectPosterArtwork from './ProjectPosterArtwork';
 
 type View = 'identity' | 'work' | 'project';
@@ -79,12 +80,9 @@ export default function PortfolioHome() {
   }, []);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const clearHandoffForReducedMotion = () => {
-      if (reducedMotion.matches) setHandoffActive(false);
-    };
-    reducedMotion.addEventListener('change', clearHandoffForReducedMotion);
-    return () => reducedMotion.removeEventListener('change', clearHandoffForReducedMotion);
+    return subscribeMotionPreference(({ mode }) => {
+      if (mode === 'still') setHandoffActive(false);
+    });
   }, []);
 
   useEffect(() => {
@@ -160,9 +158,11 @@ export default function PortfolioHome() {
     } else if (view === 'work') {
       if (restoreProjectFocusAfterLayoutRef.current) {
         const focusGeneration = ++focusGenerationRef.current;
+        const focusBeforeDeferredRestore = document.activeElement;
         const frame = window.requestAnimationFrame(() => {
           if (focusGenerationRef.current !== focusGeneration) return;
           restoreProjectFocusAfterLayoutRef.current = false;
+          if (document.activeElement !== focusBeforeDeferredRestore) return;
           selectedIndexRef.current?.focus({ preventScroll: true });
         });
         return () => {
@@ -206,7 +206,7 @@ export default function PortfolioHome() {
   }, []);
 
   const startExploration = (event: ReactPointerEvent<HTMLAnchorElement>) => {
-    if (view !== 'work' || event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (view !== 'work' || event.button !== 0) return;
     const scene = event.currentTarget.closest<HTMLElement>('.portfolio__scene');
     if (!scene) return;
 
@@ -261,6 +261,7 @@ export default function PortfolioHome() {
   const finishExploration = (event: ReactPointerEvent<HTMLAnchorElement>) => {
     const gesture = explorationRef.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
+    if (event.type === 'pointercancel' || event.type === 'lostpointercapture') gesture.cancelled = true;
     explorationRef.current = null;
     gesture.target.dataset.exploring = 'false';
     if (gesture.moved || gesture.cancelled) {
@@ -282,7 +283,7 @@ export default function PortfolioHome() {
     focusGenerationRef.current += 1;
     activeTriggerRef.current = event.currentTarget;
     restoreFocusRef.current = event.currentTarget;
-    setHandoffActive(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setHandoffActive(!prefersReducedMotion());
     setView('work');
   };
 
@@ -292,7 +293,7 @@ export default function PortfolioHome() {
     focusGenerationRef.current += 1;
     restoreFocusRef.current = event.currentTarget;
     if (window.location.hash !== '#work-index') window.history.pushState(null, '', '#work-index');
-    setHandoffActive(view === 'identity' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setHandoffActive(view === 'identity' && !prefersReducedMotion());
     setView('work');
     window.requestAnimationFrame(() => document.querySelector<HTMLElement>('.portfolio__scene')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
   };
@@ -538,7 +539,7 @@ export default function PortfolioHome() {
             <section className="portfolio__about-work" aria-labelledby="about-work-heading">
               <div className="portfolio__about-work-intro">
                 <p className="portfolio__section-label">Engineering work</p>
-                <h3 id="about-work-heading">Three case studies, grounded in repository evidence.</h3>
+                <h3 id="about-work-heading">{featuredCaseStudyCount} featured case studies, grounded in repository evidence.</h3>
               </div>
               <nav aria-label="Engineering case studies">
                 <ol>
