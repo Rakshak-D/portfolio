@@ -1,6 +1,8 @@
 # M10-D1 — Case-Study Copy and Shared-Template Proposal
 
-**Status: DRAFT — OWNER APPROVAL REQUIRED**
+**Review status: OWNER-APPROVED FOR M10-D2 AFTER THE TWO FINAL CORRECTIONS**
+
+**Approval boundary:** This is conditional editorial and structural approval. It does not approve new media, public deployment, indexing, publication, or public launch.
 
 **Round:** Documentation-only proposal. No production route, content, style, test, or shared data was changed.
 
@@ -24,15 +26,15 @@ The current homepage data and route definitions in [homepage.ts](../../src/data/
 
 The current routes are [RAG-PDF](../../src/pages/work/rag-pdf.astro), [SEO-Sensei](../../src/pages/work/seo-sensei.astro), [AURA](../../src/pages/work/aura.astro), and [Sentinel](../../src/pages/work/sentinel.astro). They share [PortfolioLayout](../../src/layouts/PortfolioLayout.astro) and [case-study.css](../../src/styles/case-study.css), while retaining individual project stylesheets and artwork. The shared layer currently covers the page surface, skip link, common header/navigation, focus treatment, and links. Project styles retain their separate editorial compositions, diagrams, and responsive behavior.
 
-The homepage data in [homepage.ts](../../src/data/homepage.ts) keeps featured order RAG-PDF → SEO-Sensei → AURA and Sentinel secondary. The source revisions and claim-by-claim provenance for the following drafts are consolidated in the editorial evidence matrix immediately after them. The draft copy is not in a production route.
+The homepage data in [homepage.ts](../../src/data/homepage.ts) keeps featured order RAG-PDF → SEO-Sensei → AURA and Sentinel secondary. The source revisions and claim-by-claim provenance for these approved M10-D2 narratives are consolidated in the editorial evidence matrix immediately after them. The approved copy remains outside production routes.
 
 Sources reviewed include [M10 content and test triage](M10_CONTENT_AND_TEST_TRIAGE.md), [project evidence](PROJECT_EVIDENCE.md), [AURA source audit](AURA_SOURCE_AUDIT.md), and [project-lineup decision](PROJECT_LINEUP_DECISION.md), as well as all four routes, the shared layout/styles, homepage project data, and the current case-study test files.
 
-## 3. Featured case-study drafts
+## 3. Featured case-study narratives
 
-**DRAFT — OWNER APPROVAL REQUIRED.** Section headings below define the proposed structure. The paragraphs are written as visitor-facing copy; source links and review notes are identified separately.
+**Approved for M10-D2 after the two final corrections.** The six sections below define the approved structure. The paragraphs are visitor-facing copy; source links and review notes are identified separately.
 
-### RAG-PDF — DRAFT — OWNER APPROVAL REQUIRED
+### RAG-PDF — APPROVED FOR M10-D2
 
 #### 1. Overview
 
@@ -58,7 +60,7 @@ This remains an experimental notebook pipeline, not a verified deployed product 
 
 Portfolio route: [`/work/rag-pdf`](../../src/pages/work/rag-pdf.astro). Pinned source: [RAG-PDF at `7e9522618296af6a7f25652cc8161009d9a92685`](https://github.com/Rakshak-D/rag-pdf/tree/7e9522618296af6a7f25652cc8161009d9a92685). Repository: [Rakshak-D/rag-pdf](https://github.com/Rakshak-D/rag-pdf). The source references below point to the notebook pipeline and its configuration.
 
-### SEO-Sensei — DRAFT — OWNER APPROVAL REQUIRED
+### SEO-Sensei — APPROVED FOR M10-D2
 
 #### 1. Overview
 
@@ -84,7 +86,7 @@ The score is an engineering heuristic over selected HTML signals, not a Google r
 
 Portfolio route: [`/work/seo-sensei`](../../src/pages/work/seo-sensei.astro). Technical source pin: [SEO-Sensei at `eefd2393cb3447d15e4068159b5c1bdd6dd1605c`](https://github.com/Rakshak-D/SEO-Sensei/tree/eefd2393cb3447d15e4068159b5c1bdd6dd1605c). Repository: [Rakshak-D/SEO-Sensei](https://github.com/Rakshak-D/SEO-Sensei). The technical evidence is dated October 5, 2026; it is distinct from the October 2025 hackathon version.
 
-### AURA — DRAFT — OWNER APPROVAL REQUIRED
+### AURA — APPROVED FOR M10-D2
 
 #### 1. Overview
 
@@ -104,7 +106,7 @@ The pinned implementation links below cover the API, persistence models, schedul
 
 #### 5. Limitations
 
-The one-host, one-worker assumption matters: SQLite state, scheduler execution, and WebSocket connections are process-local, which limits multi-worker operation without additional coordination. Reminder delivery is at-least-once, so retries or a crash can produce duplicate notifications. The local model and retrieval paths were not runtime-verified, and no model-quality result was established. The source manifest names Phi-3 Mini, but no local model was loaded or evaluated for this case study. The source does not establish public deployment, an autonomous assistant, or outcomes for users. “Self-hosted” describes the project’s intended operating model; it should not be read as a public deployment claim.
+Application records persist in SQLite. The reviewed deployment supports one host and one Uvicorn worker; scheduler execution and WebSocket connections rely on that single-process setup. Supporting multiple workers would require additional coordination. Reminder delivery is at-least-once, so retries or a crash can produce duplicate notifications. The local model and retrieval paths were not runtime-verified, and no model-quality result was established. The source manifest names Phi-3 Mini, but no local model was loaded or evaluated for this case study. The source does not establish public deployment, an autonomous assistant, or outcomes for users. “Self-hosted” describes the project’s intended operating model; it should not be read as a public deployment claim.
 
 #### 6. Links
 
@@ -122,7 +124,7 @@ This matrix preserves the source and contribution basis for the drafts. Status l
 | SEO-Sensei hackathon contribution | OWNER-CONFIRMED | October 2025 project: four-person team; owner primarily worked on the analyzer and Chrome extension. | Applies only to the October 2025 hackathon version; do not infer other team roles or later authorship. |
 | SEO-Sensei technical mechanisms | SOURCE-VERIFIED at the later pinned revision | Commit [`eefd2393cb3447d15e4068159b5c1bdd6dd1605c`](https://github.com/Rakshak-D/SEO-Sensei/tree/eefd2393cb3447d15e4068159b5c1bdd6dd1605c), dated October 5, 2026; [`engine.py`](https://github.com/Rakshak-D/SEO-Sensei/blob/eefd2393cb3447d15e4068159b5c1bdd6dd1605c/backend/app/seo/engine.py), [`fetcher.py`](https://github.com/Rakshak-D/SEO-Sensei/blob/eefd2393cb3447d15e4068159b5c1bdd6dd1605c/backend/app/security/fetcher.py), [`gemini.py`](https://github.com/Rakshak-D/SEO-Sensei/blob/eefd2393cb3447d15e4068159b5c1bdd6dd1605c/backend/app/ai/gemini.py). Current upstream `main` is `77a6b9757decf708514823b2950edec1afd0dff6`. | These 2026 mechanisms are not evidence of the October 2025 delivery. The current rebuild continues beyond the pin and has not been fully audited for this narrative. |
 | SEO-Sensei score, Gemini, fetch, deployment and outcome claims | SOURCE-VERIFIED limitations; live Gemini behavior NOT RUNTIME-VERIFIED; outcomes UNVERIFIED | Pinned analyzer/fetcher and fake-client Gemini tests; portfolio [project evidence](PROJECT_EVIDENCE.md). | Score is heuristic; no ranking/traffic prediction, live Gemini quality, deployment, or real-world outcome claim. Fetch controls are bounded mitigations, not guarantees. |
-| AURA project-level contribution | OWNER-CONFIRMED | Owner confirmation recorded in [project evidence](PROJECT_EVIDENCE.md) and [AURA source audit](AURA_SOURCE_AUDIT.md). | Say “I developed AURA”; do not claim independent authorship of every subsystem. |
+| AURA project-level contribution | OWNER-CONFIRMED | Owner-confirmed during subsequent portfolio planning. The pinned source audit establishes implementation behavior, not individual authorship. | Preserve “I developed AURA”; do not claim independent authorship of every subsystem. |
 | AURA persistence, schedule, reminder, and notification mechanisms | SOURCE-VERIFIED at the pinned revision | Pin [`b3e46b8f3f24b67919a396d4b93517fd5dec46b8`](https://github.com/Rakshak-D/AURA/tree/b3e46b8f3f24b67919a396d4b93517fd5dec46b8); [`main.py`](https://github.com/Rakshak-D/AURA/blob/b3e46b8f3f24b67919a396d4b93517fd5dec46b8/backend/app/main.py), [`schedule_service.py`](https://github.com/Rakshak-D/AURA/blob/b3e46b8f3f24b67919a396d4b93517fd5dec46b8/backend/app/services/schedule_service.py), [`reminder_service.py`](https://github.com/Rakshak-D/AURA/blob/b3e46b8f3f24b67919a396d4b93517fd5dec46b8/backend/app/services/reminder_service.py). Exact-pin [CI run](https://github.com/Rakshak-D/AURA/actions/runs/37729957665) succeeded. Current upstream `main` is `9e98b50387c9149fb2bbe59380fc6c4618d6c065`. | SQLite persists application records. Examined deployment assumes one host/one Uvicorn worker; scheduler/WebSocket behavior is process-local; reminders are at-least-once and can duplicate. No public deployment or user-outcome inference. |
 | AURA local model and document-retrieval paths | SOURCE-VERIFIED as optional definitions; NOT RUNTIME-VERIFIED | [`llm_models.py`](https://github.com/Rakshak-D/AURA/blob/b3e46b8f3f24b67919a396d4b93517fd5dec46b8/backend/app/models/llm_models.py), [`rag_service.py`](https://github.com/Rakshak-D/AURA/blob/b3e46b8f3f24b67919a396d4b93517fd5dec46b8/backend/app/services/rag_service.py), [model manifest](https://github.com/Rakshak-D/AURA/blob/b3e46b8f3f24b67919a396d4b93517fd5dec46b8/backend/model_manifest.json). | Keep optional from the tested core; no model-quality result, autonomous-assistant, or runtime claim. |
 
@@ -189,19 +191,26 @@ For D2, every test disposition should be mapped by current test name to a replac
 
 ## 9. Owner approvals and verification gaps
 
-The following contribution decisions are already supplied and should not be asked again: RAG-PDF was developed by the owner with Codex-assisted frontend work; AURA was developed by the owner; the October 2025 SEO-Sensei hackathon version was a four-person team project and the owner primarily worked on the analyzer and Chrome extension. No Sentinel contribution statement has been supplied.
+The following contribution decisions remain the approved basis for this proposal: RAG-PDF was developed by the owner, with separate frontend work involving Codex assistance; AURA was developed by the owner; the October 2025 SEO-Sensei hackathon version was a four-person team project, and the owner primarily worked on the analyzer and Chrome extension. No Sentinel personal-contribution statement has been supplied.
 
-Before M10-D2 writes copy into production, owner review is requested for:
+**Approved for M10-D2 after the two corrections recorded above:**
 
-1. Approve, edit, or reject each of the three complete draft narratives, including whether the proposed “How it works” detail and limitations are readable for the intended audience.
-2. Confirm whether “I developed RAG-PDF, with Codex assistance on frontend work” and “I developed AURA” accurately express the intended personal attribution.
-3. Confirm the preferred wording for the October 2025 SEO-Sensei team contribution and approve keeping the current rebuild explicitly separate until its source and authorship are checked.
-4. Decide whether the owner wants to provide a personally verified Sentinel contribution statement later; otherwise omit that section's personal claim.
-5. Approve or decline each media class in the matrix, and separately review any particular poster, diagram, or notebook output before use. Real product captures remain a distinct approval, with M10-B still blocked.
-6. Confirm the shared-shell direction: common semantic structure and navigation, project-specific content/components and styles, additive fragment compatibility, and native disclosures/no-JS reading.
+- The RAG-PDF, SEO-Sensei, and AURA narratives.
+- The shared Astro structural shell with project-specific visual identity and components.
+- The Sentinel preservation plan, without a personal-contribution claim.
 
-Verification gaps remain: the current SEO-Sensei rebuild's precise source basis, runtime behavior, and authorship need their own review; current upstream SEO/AURA/Sentinel SHAs differ from the immutable pins; optional RAG-PDF and AURA model paths were not runtime-verified; and media licensing/privacy/provenance must be reviewed for any selected asset. None of these gaps is filled by this proposal.
+This approval is limited to the copy and structural direction for M10-D2. It is not approval to publish or deploy the portfolio.
+
+**Still unapproved or unresolved:**
+
+- Any new media selection or publication. Running-project screenshots for the first M10-B Work scene still require owner approval; M10-B remains blocked pending that capture decision.
+- Any Sentinel personal-contribution claim.
+- Public deployment, publication, indexing, or public launch.
+- Runtime, quality, or authorship claims that have not been verified.
+- The current SEO-Sensei rebuild's precise source basis, runtime behavior, and authorship; the current upstream SEO/AURA/Sentinel revisions differ from the immutable pins; optional RAG-PDF and AURA model paths were not runtime-verified; and licensing, privacy, and provenance require review for any selected media.
+
+These unresolved items do not change the approval recorded above and must not be treated as verified or approved by it.
 
 ## 10. M10-D2 boundary
 
-M10-D2 may implement only after owner approval of the copy and shared-template direction. It may introduce the shared structural shell and focused replacement tests while preserving each project's individual artwork, technical explanation, caveats, source pins, fragments, and styles where they carry identity. It may not invent contribution details, change project order, generalize SEO-Sensei hackathon authorship to the rebuild, add a Sentinel authorship claim, include unapproved media, claim runtime or deployment behavior not demonstrated by evidence, or implement M10-B scenes. The production routes remain unchanged until that next round is explicitly authorized.
+M10-D2 may implement the approved narratives and shared structural shell while preserving each project's individual artwork, technical explanation, caveats, source pins, fragments, and styles where they carry identity. It may not invent contribution details, change project order, generalize SEO-Sensei hackathon authorship to the rebuild, add a Sentinel authorship claim, include unapproved media, claim runtime or deployment behavior not demonstrated by evidence, or implement M10-B scenes. This approval does not authorize media publication, public deployment, indexing, or launch; production changes must remain within M10-D2's scope and review process.
