@@ -186,11 +186,19 @@ const chapterLinks = [
 
       try {
         await navigator.clipboard.writeText(email);
-        button.textContent = 'Copied';
         feedback.textContent = 'Copied';
       } catch {
         feedback.textContent = 'Copy unavailable. Use the email link.';
       }
+    });
+  }
+
+  const mobileNavigation = document.querySelector<HTMLDetailsElement>('.press-room__mobile-navigation');
+  const mobileChapterLinks = mobileNavigation?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]') ?? [];
+  for (const link of mobileChapterLinks) {
+    link.addEventListener('click', () => {
+      const disclosure = link.closest<HTMLDetailsElement>('details');
+      if (disclosure) disclosure.open = false;
     });
   }
 
