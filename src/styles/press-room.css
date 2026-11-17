@@ -74,9 +74,9 @@ body:has(.press-room) {
   text-decoration: none;
 }
 
-.press-room__header nav { min-width: 0; }
+.press-room__desktop-navigation { min-width: 0; }
 
-.press-room__header ol {
+.press-room__desktop-navigation ol {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -85,6 +85,8 @@ body:has(.press-room) {
   padding: 0;
   list-style: none;
 }
+
+.press-room__mobile-navigation { display: none; }
 
 .press-room__chapter-link {
   display: inline-flex;
@@ -240,13 +242,13 @@ body:has(.press-room) {
 .press-room__statement .press-room__chapter-meta { align-items: center; }
 
 .press-room__statement > p {
-  max-width: 22ch;
+  max-width: 26ch;
   margin-top: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 6.8vw, 6.8rem);
+  font-size: clamp(3.5rem, 6.2vw, 6.25rem);
   font-weight: 700;
-  letter-spacing: -.055em;
-  line-height: 1.02;
+  letter-spacing: -.02em;
+  line-height: 1.1;
 }
 
 .press-room__work {
@@ -526,7 +528,6 @@ body:has(.press-room) {
   .press-room__chapter { padding-inline: clamp(1rem, 5vw, 2rem); }
   .press-room__hero { min-height: min(760px, calc(100svh - 115px)); }
   .press-room__hero h1 { font-size: clamp(3.2rem, 12.2vw, 6rem); letter-spacing: -.075em; }
-  .press-room__statement > p { max-width: 24ch; font-size: clamp(2.5rem, 8vw, 4.8rem); }
   .press-room__project-list article { grid-template-columns: 3.1rem minmax(0, 1fr); gap: .65rem 1rem; }
   .press-room__project-number { grid-row: 1 / span 2; }
   .press-room__project-list article nav { grid-column: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
@@ -540,9 +541,7 @@ body:has(.press-room) {
 
 @media (max-width: 420px) {
   .press-room__chapter { padding-inline: clamp(.75rem, 5vw, 7rem); }
-  .press-room__header { align-items: start; gap: .35rem .6rem; padding-inline: .7rem; }
-  .press-room__mark { padding-top: .25rem; }
-  .press-room__header ol { column-gap: .12rem; row-gap: 0; }
+  .press-room__header { gap: .35rem .6rem; padding-inline: .7rem; }
   .press-room__chapter-link { padding-inline: .16rem; font-size: .84rem; }
   .press-room__chapter-meta { gap: .8rem; }
   .press-room__hero { min-height: 620px; }
@@ -560,6 +559,73 @@ body:has(.press-room) {
   .press-room__about dl > div { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
   .press-room__contact .press-room__chapter-meta h2 { font-size: clamp(2.2rem, 10vw, 3rem); }
   .press-room__contact-grid nav { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .press-room__header {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .6rem;
+    padding-inline: .7rem;
+  }
+
+  .press-room__desktop-navigation { display: none; }
+
+  .press-room__mobile-navigation {
+    position: relative;
+    display: block;
+    justify-self: end;
+  }
+
+  .press-room__mobile-navigation > summary {
+    display: inline-flex;
+    min-width: 92px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+    border: 1px solid rgba(var(--site-paper-rgb), .5);
+    color: var(--site-paper);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .press-room__mobile-navigation > summary::-webkit-details-marker { display: none; }
+  .press-room__mobile-navigation > summary::after { content: '+'; color: var(--site-coral); }
+  .press-room__mobile-navigation[open] > summary::after { content: '−'; }
+
+  .press-room__mobile-navigation > nav {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + .4rem);
+    right: 0;
+    width: min(20rem, calc(100vw - 1.5rem));
+    padding: .4rem .65rem;
+    border: 1px solid rgba(var(--site-paper-rgb), .5);
+    background: var(--site-ink);
+    color: var(--site-paper);
+  }
+
+  .press-room__mobile-navigation ol {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .press-room__mobile-navigation li + li { border-top: 1px solid rgba(var(--site-paper-rgb), .24); }
+
+  .press-room__mobile-navigation .press-room__chapter-link {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    justify-content: flex-start;
+    padding-inline: .75rem;
+    font-size: .94rem;
+  }
+
+  .press-room__statement > p { max-width: 24ch; font-size: clamp(1.5rem, 7.2vw, 4.8rem); }
 }
 
 @media (max-width: 340px) {

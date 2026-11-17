@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 
 const projects = [
   { slug: 'rag-pdf', route: '/work/rag-pdf', title: /RAG.*PDF/, repo: 'https://github.com/Rakshak-D/rag-pdf', details: '.rag-study__details', overview: '.rag-study__overview', qualifier: '.rag-study__overview-limit', limitations: '.rag-study__limits', limitId: 'limits' },
@@ -114,7 +115,7 @@ test('no-JavaScript Work navigation reaches the index and native technical discl
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
   const home = await context.newPage();
   await home.goto('/');
-  await home.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Work' }).click();
+  await (await getMainChapterNavigation(home)).getByRole('link', { name: 'Work' }).click();
   await expect(home).toHaveURL(/#work$/);
   await expect(home.locator('#work')).toBeInViewport();
   await expect(home.locator('#work article')).toHaveCount(3);

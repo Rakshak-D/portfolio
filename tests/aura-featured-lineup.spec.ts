@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 
 const featuredOrder = ['rag-pdf', 'seo-sensei', 'aura'];
 const auraSourceCommit = 'b3e46b8f3f24b67919a396d4b93517fd5dec46b8';
@@ -34,7 +35,7 @@ test('AURA case-study link works by touch at mobile and narrow widths', async ({
     const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     await page.goto('/');
-    const workLink = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Work' });
+    const workLink = (await getMainChapterNavigation(page)).getByRole('link', { name: 'Work' });
     await workLink.tap();
     await expect(page).toHaveURL(/#work$/);
     const aura = page.locator('#work-aura').getByRole('link', { name: 'Read case study' });

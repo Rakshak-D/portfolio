@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 
 type RGB = [number, number, number];
 
@@ -103,14 +104,16 @@ test('focus indicators retain a 3:1 palette edge on light and dark surfaces at d
         if (await technicalSummary.count()) await technicalSummary.click();
       }
       await page.keyboard.press('Tab');
-      const target = page.locator(scenario.selector).first();
+      const target = scenario.selector === '.press-room__chapter-link[href="#about"]' && viewport.width <= 600
+        ? (await getMainChapterNavigation(page)).getByRole('link', { name: 'About' })
+        : page.locator(scenario.selector).first();
       await target.focus();
       await expectFocusRing(target);
     }
 
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready.then(() => true));
-    const chapterLink = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Statement' });
+    const chapterLink = (await getMainChapterNavigation(page)).getByRole('link', { name: 'Statement' });
     await chapterLink.focus();
     await expectFocusRing(chapterLink);
   }
@@ -327,7 +330,7 @@ test('paper-surface source links keep readable text contrast when hovered', asyn
 test('the homepage exposes semantic chapter names and keeps essential links out of hidden regions', async ({ page }) => {
   await page.goto('/');
   await expectNoFocusableContentInsideHiddenRegions(page);
-  await expect(page.getByRole('navigation', { name: 'Main chapter navigation' })).toBeVisible();
+  await expect((await getMainChapterNavigation(page))).toBeVisible();
   for (const label of ['Rakshak D', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Get in touch']) {
     await expect(page.getByRole('region', { name: label, exact: true })).toBeVisible();
   }

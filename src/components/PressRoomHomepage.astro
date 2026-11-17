@@ -17,13 +17,23 @@ const chapterLinks = [
 
   <header class="press-room__header">
     <a class="press-room__mark" href="#hero" aria-label="Rakshak D, home">RD</a>
-    <nav aria-label="Main chapter navigation">
+    <nav class="press-room__desktop-navigation" aria-label="Main chapter navigation">
       <ol>
         {chapterLinks.map((chapter) => (
           <li><a class="press-room__chapter-link" href={`#${chapter.id}`}>{chapter.label}</a></li>
         ))}
       </ol>
     </nav>
+    <details class="press-room__mobile-navigation">
+      <summary>Chapters</summary>
+      <nav aria-label="Main chapter navigation">
+        <ol>
+          {chapterLinks.map((chapter) => (
+            <li><a class="press-room__chapter-link" href={`#${chapter.id}`}>{chapter.label}</a></li>
+          ))}
+        </ol>
+      </nav>
+    </details>
   </header>
 
   <main id="main" tabindex="-1">

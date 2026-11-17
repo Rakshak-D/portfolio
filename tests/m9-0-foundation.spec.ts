@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 import {
   countFeaturedCaseStudies,
   featuredCaseStudyCount,
@@ -261,7 +262,7 @@ test('homepage focus indicators retain at least 3:1 contrast on paper, coral, an
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const samples = [
-    { selector: '.press-room__chapter-link[href="#statement"]', section: '.press-room__header' },
+    { selector: '.press-room__desktop-navigation .press-room__chapter-link[href="#statement"]', section: '.press-room__header' },
     { selector: '#work-rag-pdf a[href="/work/rag-pdf"]', section: '#work' },
     { selector: '#secondary-work a[href="/work/sentinel"]', section: '#also-built' },
     { selector: '.press-room__email-link', section: '#contact' },
@@ -293,10 +294,16 @@ test('primary homepage and case-study controls retain 44px touch targets at narr
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    const homeTargets = await page.locator('.press-room__mark, .press-room__chapter-link, .press-room__hero-action, .press-room__hero-email, #work a, #secondary-work a, #contact button, #contact a').evaluateAll((elements) => elements.map((element) => {
+    const navigation = await getMainChapterNavigation(page);
+    const navigationTargets = await navigation.getByRole('link').evaluateAll((elements) => elements.map((element) => {
       const rect = element.getBoundingClientRect();
       return { text: element.textContent?.trim(), width: rect.width, height: rect.height };
     }));
+    const otherTargets = await page.locator('.press-room__mark, .press-room__mobile-navigation > summary, .press-room__hero-action, .press-room__hero-email, #work a, #secondary-work a, #contact button, #contact a').evaluateAll((elements) => elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { text: element.textContent?.trim(), width: rect.width, height: rect.height };
+    }));
+    const homeTargets = [...navigationTargets, ...otherTargets];
     expect(homeTargets.length).toBeGreaterThan(0);
     expect(homeTargets.filter((target) => target.width < 1 || target.height < 1)).toEqual([]);
     expect(homeTargets.filter((target) => target.width < 44 || target.height < 44)).toEqual([]);
@@ -342,7 +349,7 @@ test('homepage chapter navigation and case-study headers reflow at all widths an
       await page.goto(route);
       await expectNoOverflow(page);
       const links = route === '/'
-        ? page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link')
+        ? (await getMainChapterNavigation(page)).getByRole('link')
         : page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link');
       await expect(links).toHaveCount(route === '/' ? 7 : 4);
       for (const link of await links.all()) {
@@ -359,7 +366,7 @@ test('homepage chapter navigation and case-study headers reflow at all widths an
     await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
     await expectNoOverflow(page);
     const links = route === '/'
-      ? page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link')
+      ? (await getMainChapterNavigation(page)).getByRole('link')
       : page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link');
     for (const link of await links.all()) {
       const bounds = await link.boundingBox();

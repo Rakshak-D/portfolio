@@ -1,4 +1,5 @@
 import { mkdir } from 'node:fs/promises';
+import { getMainChapterNavigation } from './press-room-navigation';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { homepageContent } from '../src/data/homepage';
@@ -66,7 +67,7 @@ test('About, Contact, and project links work without JavaScript', async ({ brows
   const page = await context.newPage();
   await page.goto('/');
 
-  const nav = page.getByRole('navigation', { name: 'Main chapter navigation' });
+  const nav = (await getMainChapterNavigation(page));
   await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('href', '#about');
   await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
   await expect(page.locator('astro-island')).toHaveCount(0);
@@ -92,7 +93,7 @@ test('contact links retain visible keyboard focus and a real touch path', async 
   await page.goto('/');
 
   const email = page.locator('#contact').getByRole('link', { name: homepageContent.emailAddress });
-  const contactLink = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Contact' });
+  const contactLink = (await getMainChapterNavigation(page)).getByRole('link', { name: 'Contact' });
   await contactLink.focus();
   await expect(contactLink).toBeFocused();
   await expect(contactLink).toHaveCSS('outline-style', 'solid');
@@ -107,7 +108,7 @@ test('contact links retain visible keyboard focus and a real touch path', async 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const touchPage = await context.newPage();
   await touchPage.goto('http://127.0.0.1:4321/');
-  const touchWorkLink = touchPage.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Work' });
+  const touchWorkLink = (await getMainChapterNavigation(touchPage)).getByRole('link', { name: 'Work' });
   await touchWorkLink.tap();
   await expect(touchPage).toHaveURL(/#work$/);
   await expect(touchPage.locator('#work')).toBeInViewport();
@@ -129,7 +130,7 @@ test('keyboard navigation reaches all chapter anchors without forced focus movem
   await expect(page).toHaveURL(/#main$/);
   await expect(page.locator('main#main')).toBeFocused();
 
-  const nav = page.getByRole('navigation', { name: 'Main chapter navigation' });
+  const nav = (await getMainChapterNavigation(page));
   for (const label of ['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']) {
     const link = nav.getByRole('link', { name: label });
     await link.focus();

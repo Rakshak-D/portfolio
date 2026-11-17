@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 import { homepageContent, homepageProjects, secondaryProjects } from '../src/data/homepage';
 
 const chapterOrder = ['hero', 'statement', 'work', 'also-built', 'toolbox', 'about', 'contact'] as const;
@@ -49,7 +50,7 @@ test('the approved Statement is large, readable, and not repeated elsewhere', as
 
 test('the seven primary chapters retain their approved order and stable anchors', async ({ page }) => {
   await page.goto('/');
-  const links = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link');
+  const links = (await getMainChapterNavigation(page)).getByRole('link');
   await expect(links).toHaveText(['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']);
   for (let index = 0; index < chapterOrder.length; index += 1) {
     await expect(links.nth(index)).toHaveAttribute('href', `#${chapterOrder[index]}`);
@@ -120,7 +121,7 @@ test('the server-rendered homepage exposes its sections and links without JavaSc
   await expect(page.locator('astro-island')).toHaveCount(0);
   await expect(page.locator('main#main')).toBeVisible();
   await expect(page.locator('#work article')).toHaveCount(3);
-  await page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Toolbox' }).click();
+  await (await getMainChapterNavigation(page)).getByRole('link', { name: 'Toolbox' }).click();
   await expect(page).toHaveURL(/#toolbox$/);
   await expect(page.locator('#toolbox')).toBeInViewport();
   await page.locator('#work-aura').getByRole('link', { name: 'Read case study' }).click();
@@ -133,7 +134,7 @@ test('reduced motion keeps all chapters, links, and native anchors usable', asyn
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   for (const id of chapterOrder) await expect(page.locator(`#${id}`)).toBeVisible();
-  await page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Work' }).click();
+  await (await getMainChapterNavigation(page)).getByRole('link', { name: 'Work' }).click();
   await expect(page).toHaveURL(/#work$/);
   await expect(page.locator('#work')).toBeInViewport();
 });
@@ -143,14 +144,15 @@ test('all primary chapters remain in bounds across desktop, tablet, and narrow p
     await page.setViewportSize(viewport);
     await page.goto('/');
     await expectNoOverflow(page);
+    const navigation = await getMainChapterNavigation(page);
+    const targetHeights = await navigation.getByRole('link').evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
     const sizes = await page.evaluate(() => ({
       heroBody: Number.parseFloat(getComputedStyle(document.querySelector('.press-room__hero-introduction')!).fontSize),
       statement: Number.parseFloat(getComputedStyle(document.querySelector('#statement p')!).fontSize),
-      targetHeights: [...document.querySelectorAll<HTMLElement>('.press-room__chapter-link')].map((link) => link.getBoundingClientRect().height),
     }));
     if (viewport.width <= 390) expect(sizes.heroBody).toBeGreaterThanOrEqual(16);
     expect(sizes.statement).toBeGreaterThanOrEqual(16);
-    expect(sizes.targetHeights.every((height) => height >= 44)).toBe(true);
+    expect(targetHeights.every((height) => height >= 44)).toBe(true);
   }
 });
 
@@ -158,7 +160,7 @@ test('touch users can reach Work and open the AURA case study without a drag int
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321/');
-  await page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Work' }).tap();
+  await (await getMainChapterNavigation(page)).getByRole('link', { name: 'Work' }).tap();
   await expect(page).toHaveURL(/#work$/);
   await page.locator('#work-aura').getByRole('link', { name: 'Read case study' }).tap();
   await expect(page).toHaveURL(/\/work\/aura$/);
@@ -182,7 +184,7 @@ test('keyboard navigation skips to main content and can reach project links', as
 
 test('native hash navigation records and restores Work and Contact history', async ({ page }) => {
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main chapter navigation' });
+  const nav = (await getMainChapterNavigation(page));
   await nav.getByRole('link', { name: 'Work' }).click();
   await expect(page).toHaveURL(/#work$/);
   await nav.getByRole('link', { name: 'Contact' }).click();

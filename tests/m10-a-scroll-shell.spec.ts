@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 import { homepageProjects } from '../src/data/homepage';
 
 const approvedStatement = "RAG-PDF searches a PDF's text and images and keeps the page and position of every passage it finds.";
 
 test('the seven primary destinations are ordered and point to real chapters', async ({ page }) => {
   await page.goto('/');
-  const links = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link');
+  const links = (await getMainChapterNavigation(page)).getByRole('link');
   await expect(links).toHaveText(['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']);
 
   const hrefs = await links.evaluateAll((items) => items.map((item) => item.getAttribute('href')));
@@ -29,6 +30,105 @@ test('the Statement proof line is exact and appears only once in the homepage', 
   await page.goto('/');
   await expect(page.locator('#statement').getByText(approvedStatement, { exact: true })).toBeVisible();
   await expect(page.getByText(approvedStatement, { exact: true })).toHaveCount(1);
+});
+
+test('desktop Statement keeps open tracking, clear line spacing, and readable wrapping', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#statement');
+  const typography = await page.locator('#statement p').evaluate((element) => {
+    const style = getComputedStyle(element);
+    const fontSize = Number.parseFloat(style.fontSize);
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const lineCount = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+
+    return {
+      fontSize,
+      trackingEm: Number.parseFloat(style.letterSpacing) / fontSize,
+      lineHeightRatio: lineHeight / fontSize,
+      lineCount,
+    };
+  });
+
+  expect(typography.fontSize).toBeGreaterThanOrEqual(64);
+  expect(typography.trackingEm).toBeGreaterThanOrEqual(-0.03);
+  expect(typography.lineHeightRatio).toBeGreaterThanOrEqual(1.08);
+  expect(typography.lineCount).toBeGreaterThanOrEqual(2);
+  expect(typography.lineCount).toBeLessThanOrEqual(5);
+});
+
+test('narrow mobile navigation uses a compact chapter disclosure with full-size targets', async ({ page }) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const header = page.locator('.press-room__header');
+    const details = page.locator('.press-room__mobile-navigation');
+    const summary = details.locator('summary');
+
+    await expect(details).toBeVisible();
+    await expect(page.locator('.press-room__desktop-navigation')).toBeHidden();
+    await expect(details).not.toHaveAttribute('open', '');
+
+    const headerBox = await header.boundingBox();
+    const summaryBox = await summary.boundingBox();
+    expect(headerBox!.height).toBeLessThanOrEqual(80);
+    expect(summaryBox!.height).toBeGreaterThanOrEqual(44);
+
+    await summary.focus();
+    await expect(summary).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveAttribute('open', '');
+
+    const links = details.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link');
+    await expect(links).toHaveText(['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']);
+    const targets = await links.evaluateAll((items) => items.map((item) => {
+      const rect = item.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    }));
+    expect(targets.every(({ width: targetWidth, height }) => targetWidth >= 44 && height >= 44)).toBe(true);
+    await page.keyboard.press('Tab');
+    for (const link of await links.all()) {
+      await expect(link).toBeFocused();
+      await page.keyboard.press('Tab');
+    }
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    }));
+    expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
+
+test('mobile chapter disclosure navigates without JavaScript and preserves hash history', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/#hero');
+  const details = page.locator('.press-room__mobile-navigation');
+  const summary = details.locator('summary');
+
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(details).toHaveAttribute('open', '');
+
+  const navigation = details.getByRole('navigation', { name: 'Main chapter navigation' });
+  const links = navigation.getByRole('link');
+  await expect(links).toHaveText(['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']);
+  const workLink = navigation.getByRole('link', { name: 'Work' });
+  await workLink.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.locator('#work')).toBeInViewport();
+
+  const contactLink = navigation.getByRole('link', { name: 'Contact' });
+  await contactLink.focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#contact$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#work$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/#contact$/);
+  await context.close();
 });
 
 test('featured project order, source links, case-study routes, and one status line stay data-backed', async ({ page }) => {
@@ -135,7 +235,7 @@ test('keyboard skip navigation and chapter links use native anchors without focu
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#main$/);
   await page.keyboard.press('Tab');
-  const statementLink = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Statement' });
+  const statementLink = (await getMainChapterNavigation(page)).getByRole('link', { name: 'Statement' });
   await statementLink.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#statement$/);
@@ -148,7 +248,7 @@ test('keyboard skip navigation and chapter links use native anchors without focu
 
 test('chapter links update native history and return through browser Back and Forward', async ({ page }) => {
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'Main chapter navigation' });
+  const nav = (await getMainChapterNavigation(page));
   await nav.getByRole('link', { name: 'Work' }).click();
   await expect(page).toHaveURL(/#work$/);
   await nav.getByRole('link', { name: 'Contact' }).click();
@@ -166,7 +266,7 @@ test('the homepage is server-rendered and all chapter and project links work wit
   await expect(page.locator('astro-island')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
   await expect(page.locator('#work article')).toHaveCount(3);
-  await page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Also built' }).click();
+  await (await getMainChapterNavigation(page)).getByRole('link', { name: 'Also built' }).click();
   await expect(page).toHaveURL(/#also-built$/);
   await expect(page.locator('#also-built')).toBeInViewport();
   await expect(page.locator('#also-built').getByRole('link', { name: 'Read the Sentinel case study' })).toHaveAttribute('href', '/work/sentinel');
@@ -195,16 +295,16 @@ test('all chapters reflow at desktop, tablet, and narrow phone widths without cl
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    const navigation = await getMainChapterNavigation(page);
     const dimensions = await page.evaluate(() => ({
       client: document.documentElement.clientWidth,
       scroll: document.documentElement.scrollWidth,
       bodySize: getComputedStyle(document.querySelector('#statement p')!).fontSize,
-      navTargets: [...document.querySelectorAll<HTMLElement>('.press-room__chapter-link')]
-        .map((element) => element.getBoundingClientRect().height),
     }));
+    const navTargets = await navigation.getByRole('link').evaluateAll((items) => items.map((element) => element.getBoundingClientRect().height));
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
     expect(Number.parseFloat(dimensions.bodySize)).toBeGreaterThanOrEqual(16);
-    expect(dimensions.navTargets.every((height) => height >= 44)).toBe(true);
+    expect(navTargets.every((height) => height >= 44)).toBe(true);
   }
 });
 

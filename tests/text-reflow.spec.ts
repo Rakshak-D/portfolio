@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 
 const enlargedWidths = [320, 390] as const;
 
@@ -7,8 +8,10 @@ async function enlargeRootText(page: Page) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
 }
 
-async function expectTextGeometry(page: Page, selector: string) {
-  const failures = await page.locator(selector).evaluateAll((elements) => {
+async function expectTextGeometry(page: Page, target: string | Locator) {
+  const selector = typeof target === 'string' ? target : 'selected navigation link';
+  const locator = typeof target === 'string' ? page.locator(target) : target;
+  const failures = await locator.evaluateAll((elements) => {
     const viewportWidth = document.documentElement.clientWidth;
     const issues: string[] = [];
 
@@ -57,8 +60,7 @@ async function expectTextGeometry(page: Page, selector: string) {
   expect(failures, `${selector} should remain readable inside its rendered boxes`).toEqual([]);
 }
 
-async function expectNavigationUsable(page: Page, viewportWidth: number) {
-  const navigation = page.getByRole('navigation').first();
+async function expectNavigationUsable(page: Page, viewportWidth: number, navigation: Locator) {
   const links = navigation.getByRole('link');
   expect(await links.count()).toBeGreaterThan(0);
   for (const link of await links.all()) {
@@ -67,7 +69,7 @@ async function expectNavigationUsable(page: Page, viewportWidth: number) {
     expect(box, await link.innerText()).toBeTruthy();
     expect(box!.x).toBeGreaterThanOrEqual(0);
     expect(box!.x + box!.width).toBeLessThanOrEqual(viewportWidth + 1);
-    await expectTextGeometry(page, `nav a[href="${await link.getAttribute('href')}"]`);
+    await expectTextGeometry(page, link);
   }
 }
 
@@ -94,14 +96,14 @@ test('homepage chapters, project links and personal sections reflow at 200% root
     await page.goto('/');
     await enlargeRootText(page);
 
-    const mainNavigation = page.getByRole('navigation', { name: 'Main chapter navigation' });
-    await expectNavigationUsable(page, width);
+    const mainNavigation = (await getMainChapterNavigation(page));
+    await expectNavigationUsable(page, width, mainNavigation);
     for (const label of ['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']) {
       const link = mainNavigation.getByRole('link', { name: label });
       await expect(link).toBeVisible();
       await link.focus();
       await expect(link).toBeFocused();
-      await expectTextGeometry(page, `.press-room__chapter-link[href="#${label.toLowerCase().replaceAll(' ', '-')}"]`);
+      await expectTextGeometry(page, mainNavigation.getByRole('link', { name: label }));
     }
 
     await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
@@ -204,7 +206,7 @@ test('case study navigation, titles, reading content and diagrams reflow at 200%
       if (await technicalSummary.count()) await technicalSummary.click();
 
       await expect(page.getByRole('heading', { level: 1, name: study.heading })).toBeVisible();
-      await expectNavigationUsable(page, width);
+      await expectNavigationUsable(page, width, nav);
       await expect(workLink).toBeVisible();
       const workBounds = await workLink.boundingBox();
       expect(workBounds).toBeTruthy();
@@ -275,7 +277,7 @@ test('enlarged technical reading and navigation remain present without JavaScrip
   await page.waitForTimeout(150);
   await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
   await expect(page.locator('astro-island')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link')).toHaveText([
+  await expect((await getMainChapterNavigation(page)).getByRole('link')).toHaveText([
     'Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact',
   ]);
   await expect(page.locator('#statement')).toContainText("RAG-PDF searches a PDF's text and images and keeps the page and position of every passage it finds.");
@@ -302,7 +304,7 @@ test('enlarged technical reading and navigation remain present without JavaScrip
   const secondary = page.locator('#secondary-work');
   await expect(secondary.getByRole('heading', { name: 'Sentinel' })).toBeVisible();
   await expect(secondary.getByRole('link', { name: /Read the Sentinel case study/i })).toHaveAttribute('href', '/work/sentinel');
-  await expect(page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
+  await expect((await getMainChapterNavigation(page)).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
 
   await context.close();
 });
