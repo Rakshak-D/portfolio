@@ -1,17 +1,18 @@
 ---
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import CaseStudyShell from '../../components/CaseStudyShell.astro';
 import ProjectPosterArtwork from '../../components/ProjectPosterArtwork';
 import { homepageProjects } from '../../data/homepage';
+import { featuredCaseStudyMetadata } from '../../data/case-study-metadata';
 import '../../styles/seo-sensei.css';
 
 const project = homepageProjects.find((candidate) => candidate.id === 'seo-sensei');
 if (!project) throw new Error('SEO-Sensei content is missing from the project index.');
 
 const sourceBase = 'https://github.com/Rakshak-D/SEO-Sensei';
-const sourceCommit = 'eefd2393cb3447d15e4068159b5c1bdd6dd1605c';
+const sourceCommit = featuredCaseStudyMetadata['seo-sensei'].sourceRevision;
 const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
 const sourceTree = `${sourceBase}/tree/${sourceCommit}`;
-const workReturnUrl = `/?project=${project.id}#work-index`;
 const description = 'A source-grounded engineering case study of SEO-Sensei: bounded HTML fetching, deterministic page-signal analysis, weighted scoring, and optional Gemini recommendations.';
 
 const weights = [
@@ -27,20 +28,7 @@ const weights = [
 ---
 
 <PortfolioLayout title="SEO-Sensei — Rakshak D" description={description}>
-  <div class="seo-study">
-    <a class="seo-study__skip" href="#main">Skip to case study</a>
-
-    <header class="portfolio__header seo-study__header">
-      <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
-      <nav class="portfolio__navigation" aria-label="Main navigation">
-        <a href="/">Home</a>
-        <a href={workReturnUrl}>Work</a>
-        <a href="/#about">About</a>
-        <a href="/#contact">Contact</a>
-      </nav>
-    </header>
-
-    <main id="main">
+  <CaseStudyShell projectId="seo-sensei">
       <section class="seo-study__hero" aria-labelledby="seo-study-title">
         <p class="seo-study__eyebrow">Engineering case study <span>SEO-Sensei</span></p>
         <div class="seo-study__hero-copy">
@@ -51,7 +39,6 @@ const weights = [
           </p>
           <div class="seo-study__hero-links">
             <a href="#at-a-glance">At a glance <span aria-hidden="true">↓</span></a>
-            <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
           </div>
         </div>
 
@@ -65,21 +52,34 @@ const weights = [
         <p class="seo-study__hero-foot">Observable HTML <span aria-hidden="true">→</span> checks <span aria-hidden="true">→</span> typed analysis</p>
       </section>
 
-      <section class="seo-study__overview" id="at-a-glance" aria-labelledby="overview-title">
+      <section class="seo-study__overview case-study__narrative" id="at-a-glance" data-case-study-section="overview" aria-labelledby="overview-title">
         <div class="seo-study__overview-heading">
-          <p class="seo-study__kicker">At a glance</p>
-          <h2 id="overview-title">Inspectable HTML signals, with the score kept in context.</h2>
+          <p class="seo-study__kicker">Overview</p>
+          <h2 id="overview-title">Overview</h2>
         </div>
-        <dl class="seo-study__overview-grid">
-          <div><dt>What</dt><dd>Analyzes a fetched page's technical, metadata, heading, link, image and structured-data signals.</dd></div>
-          <div><dt>Approach</dt><dd>A bounded FastAPI fetch path feeds deterministic HTML checks and a typed result; Gemini recommendations are optional and separate.</dd></div>
-          <div><dt>Scope</dt><dd>The score is an engineering heuristic. It does not predict search rank, traffic or page quality.</dd></div>
-        </dl>
-        <p class="seo-study__overview-evidence">The examined source has parser fixtures and fetch-boundary tests. Gemini tests use a fake client; no live provider quality or deployment was verified.</p>
+        <p class="case-study__approved-copy" data-approved-copy>SEO-Sensei spans two distinct versions. The original October 2025 hackathon project was a four-person team effort. The technical mechanisms described here come from a later implementation at commit eefd2393cb3447d15e4068159b5c1bdd6dd1605c, dated October 5, 2026; they should not be read as a description of what the team delivered at the hackathon. Current rebuilding work continues beyond that source pin and has not been fully audited for this case study.</p>
         <nav class="seo-study__overview-links" aria-label="Case study sections">
-          <a href="#technical-details">Explore technical evidence <span aria-hidden="true">↓</span></a>
+          <a href="#my-contribution">My contribution <span aria-hidden="true">↓</span></a>
+          <a href="#how-it-works">How it works <span aria-hidden="true">↓</span></a>
+          <a href="#evidence">Evidence <span aria-hidden="true">↓</span></a>
           <a href="#limits">Read limitations <span aria-hidden="true">↓</span></a>
         </nav>
+      </section>
+
+      <section class="seo-study__section case-study__narrative seo-study__contribution" id="my-contribution" data-case-study-section="my-contribution" aria-labelledby="contribution-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">My contribution</p>
+          <h2 id="contribution-title">My contribution</h2>
+          <p class="case-study__approved-copy" data-approved-copy>During the October 2025 hackathon, I primarily worked on the SEO analyzer and Chrome extension as part of the four-person team. This contribution statement applies to that hackathon version. It does not assign the later implementation or current rebuild to me or to the earlier team.</p>
+        </div>
+      </section>
+
+      <section class="seo-study__section case-study__narrative seo-study__how" id="how-it-works" data-case-study-section="how-it-works" aria-labelledby="how-it-works-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">How it works</p>
+          <h2 id="how-it-works-title">How it works</h2>
+          <p class="case-study__approved-copy" data-approved-copy>In the pinned 2026 implementation, a client sends a URL to an authenticated API endpoint. The service validates the address, fetches the page’s HTML within configured limits, and parses its visible technical and content signals into a typed result. The deterministic analyzer covers metadata, headings, links, images, structured data, social markup, and indexability signals. An optional Gemini path can suggest recommendations after the deterministic analysis; it does not change the score. The Streamlit dashboard and browser extension use the API, while the extension does not fetch the target page itself. The fetch path checks destinations, validates network addresses, and rechecks same-host redirects, with limits on redirect count, response size, and request time.</p>
+        </div>
       </section>
 
       <details class="seo-study__details">
@@ -241,23 +241,35 @@ const weights = [
         </div>
       </details>
 
-      <section class="seo-study__section seo-study__limits" id="limits" aria-labelledby="limits-title">
+      <section class="seo-study__section seo-study__system seo-study__approved-evidence case-study__narrative" id="evidence" data-case-study-section="evidence" aria-labelledby="evidence-title">
         <div class="seo-study__section-heading">
-          <p class="seo-study__kicker">Limits and scope</p>
-          <h2 id="limits-title">HTML signals are not search outcomes.</h2>
-          <p>
-            SEO-Sensei reports observable conditions in one fetched document. It does not know whether a search engine will crawl, index, rank, or send visitors to that page.
-          </p>
+          <p class="seo-study__kicker">Evidence</p>
+          <h2 id="evidence-title">Evidence</h2>
+          <p class="case-study__approved-copy" data-approved-copy>The pinned revision provides parser and fetch-boundary tests for HTML fixtures, unsafe destinations, and redirect handling. The API, analyzer, fetcher, and Gemini boundary can be inspected in the source links below. Those tests exercise selected code paths; they do not show live Gemini recommendation quality or establish that the current rebuild behaves identically.</p>
         </div>
-        <div class="seo-study__limits-copy">
-          <p class="seo-study__limits-summary">The heuristic omits backlinks, authority, traffic, page speed, Core Web Vitals, search intent and content quality. Deployment, adoption, measured outcomes and individual contribution scope are not established by this source review.</p>
+        <nav class="seo-study__source-row" aria-label="SEO-Sensei evidence references">
+          <a href={`${sourceAt}/tests/test_seo_engine.py`} target="_blank" rel="noopener noreferrer">HTML analyzer tests ↗</a>
+          <a href={`${sourceAt}/tests/test_safe_fetcher.py`} target="_blank" rel="noopener noreferrer">Fetch-boundary tests ↗</a>
+          <a href={`${sourceAt}/tests/test_gemini_service.py`} target="_blank" rel="noopener noreferrer">Optional Gemini boundary tests ↗</a>
+        </nav>
+      </section>
+
+      <section class="seo-study__section seo-study__limits case-study__narrative" id="limits" data-case-study-section="limits" aria-labelledby="limits-title">
+        <div class="seo-study__section-heading">
+          <p class="seo-study__kicker">Limitations</p>
+          <h2 id="limits-title">Limitations</h2>
+          <p class="case-study__approved-copy" data-approved-copy>The score is an engineering heuristic over selected HTML signals, not a Google ranking or a prediction of traffic. It describes the fetched HTML, not how a search engine ultimately ranks a page. The inspected implementation does not establish backlink authority, page speed, Core Web Vitals, search intent, or overall content quality. Gemini is optional, and fake-client tests do not demonstrate live provider behavior. Fetch safeguards reduce exposure to unsafe requests but depend on the HTTP stack, operating system, DNS, and network path; they are not a universal security guarantee. Deployment and real-world outcomes were not established by the pinned source. The later rebuild’s functionality and authorship need separate review before making claims about it. The repository image <code>assests/images/Extension.png</code> is excluded because its provenance and displayed score are unverified.</p>
         </div>
       </section>
 
-      <section class="seo-study__closing" aria-label="Return to Work">
-        <p>SEO-Sensei</p>
-        <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
+      <section class="seo-study__closing case-study__links" id="links" data-case-study-section="links" aria-labelledby="links-title">
+        <h2 id="links-title">Links</h2>
+        <nav aria-label="SEO-Sensei project links">
+          <a href={featuredCaseStudyMetadata['seo-sensei'].workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
+          <a href="/work/seo-sensei">Case study route</a>
+          <a href={sourceTree} target="_blank" rel="noopener noreferrer">Pinned technical source revision ↗</a>
+          <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository ↗</a>
+        </nav>
       </section>
-    </main>
-  </div>
+  </CaseStudyShell>
 </PortfolioLayout>

@@ -127,7 +127,7 @@ test('representative body and secondary text meet WCAG AA after foreground compo
     { route: '/work/rag-pdf', selector: '.rag-study__opening-foot span' },
     { route: '/work/rag-pdf', selector: '.rag-study__retrieval-join span:nth-child(2)' },
     { route: '/work/rag-pdf', selector: '.rag-study__evidence-rule span' },
-    { route: '/work/rag-pdf', selector: '.rag-study__scope' },
+    { route: '/work/rag-pdf', selector: '#limits [data-approved-copy]' },
     { route: '/work/sentinel', selector: '.sentinel-study__authorship-note' },
     { route: '/work/seo-sensei', selector: '.seo-study__verification-note' },
   ];

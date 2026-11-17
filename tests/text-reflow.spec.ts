@@ -165,15 +165,15 @@ test('homepage chapters, project links and personal sections reflow at 200% root
 const studyCases = [
   {
     path: '/work/seo-sensei',
-    selectors: '.seo-study__header nav a, .seo-study__hero h1, .seo-study__lead, .seo-study__hero-links a, .seo-study__section-heading h2, .seo-study__limits-copy p',
+    selectors: '.seo-study__header nav a, .seo-study__hero h1, .seo-study__lead, .seo-study__hero-links a, .seo-study__section-heading h2, .seo-study [data-approved-copy]',
     heading: /SEO– Sensei/,
-    required: ['.seo-study__lead', '.seo-study__hero-links a', '.seo-study__flow-steps li', '.seo-study__limits-copy p'],
+    required: ['.seo-study__lead', '.seo-study__hero-links a', '.seo-study__flow-steps li', '#limits [data-approved-copy]'],
   },
   {
     path: '/work/rag-pdf',
-    selectors: '.rag-study__header nav a, .rag-study__opening h1, .rag-study__deck, .rag-study__lead, .rag-study__opening-links a, .rag-study__section-heading h2, .rag-study__map-notes li',
+    selectors: '.rag-study__header nav a, .rag-study__opening h1, .rag-study__deck, .rag-study__opening-links a, .rag-study__section-heading h2, .rag-study [data-approved-copy], .rag-study__map-notes li',
     heading: /RAG PDF/,
-    required: ['.rag-study__deck', '.rag-study__lead', '.rag-study__opening-links a', '.rag-study__map-notes li'],
+    required: ['.rag-study__deck', '.rag-study__opening-links a', '.rag-study__map-notes li', '#limits [data-approved-copy]'],
   },
   {
     path: '/work/sentinel',
@@ -183,9 +183,9 @@ const studyCases = [
   },
   {
     path: '/work/aura',
-    selectors: '.aura-study__header nav a, .aura-study__cover-rail span, .aura-study__cover h1, .aura-study__deck, .aura-study__lead, .aura-study__scope, .aura-study__cover-links a, .aura-study__cover-index strong, .aura-study__cover-index span, .aura-study__overview h2, .aura-study__section-heading h2, .aura-study__map-equivalent li, .aura-study__limits-heading h2, .aura-study__limits li, .aura-study__authorship-note, .aura-study__references h2, .aura-study__closing a',
+    selectors: '.aura-study__header nav a, .aura-study__cover-rail span, .aura-study__cover h1, .aura-study__deck, .aura-study__cover-links a, .aura-study__cover-index strong, .aura-study__cover-index span, .aura-study__overview h2, .aura-study__section-heading h2, .aura-study [data-approved-copy], .aura-study__map-equivalent li, .aura-study__limits-heading h2, .aura-study__closing a',
     heading: /^AURA$/,
-    required: ['.aura-study__deck', '.aura-study__lead', '.aura-study__scope', '.aura-study__cover-links a', '.aura-study__map-equivalent li'],
+    required: ['.aura-study__deck', '.aura-study__overview [data-approved-copy]', '.aura-study__cover-links a', '.aura-study__map-equivalent li', '#limits [data-approved-copy]'],
   },
 ] as const;
 
@@ -266,8 +266,9 @@ test('enlarged technical reading and navigation remain present without JavaScrip
     await page.waitForLoadState('load');
     await page.waitForTimeout(150);
     await expect(page.getByRole('heading', { level: 1, name: study.heading })).toBeVisible();
-      const expectedWorkUrl = study.path === '/work/sentinel' ? /#secondary-work$/ : /\?project=.*#work-index$/;
-      await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Work' })).toHaveAttribute('href', expectedWorkUrl);
+    const projectId = study.path.split('/').at(-1);
+    const expectedWorkUrl = projectId === 'sentinel' ? /#secondary-work$/ : new RegExp(`/#work-${projectId}$`);
+    await expect(page.getByRole('navigation').first().getByRole('link', { name: 'Work' })).toHaveAttribute('href', expectedWorkUrl);
     const technicalSummary = page.locator('details > summary').filter({ hasText: 'Technical evidence:' });
     if (await technicalSummary.count()) await technicalSummary.click();
     for (const selector of study.required) await expect(page.locator(selector).first()).toBeVisible();

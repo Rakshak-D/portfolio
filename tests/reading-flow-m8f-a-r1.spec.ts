@@ -7,6 +7,8 @@ const studies = [
     header: '.rag-study__header',
     overview: '.rag-study__overview',
     details: '.rag-study__details',
+    overviewTarget: '#how-it-works',
+    target: '#how-it-works',
     limits: '.rag-study__limits',
     limitsLink: '#limits',
   },
@@ -16,6 +18,8 @@ const studies = [
     header: '.sentinel-study__header',
     overview: '.sentinel-study__overview',
     details: '.sentinel-study__details',
+    overviewTarget: '#technical-details',
+    target: '#technical-details',
     limits: '.sentinel-study__limits',
     limitsLink: '#boundaries',
   },
@@ -25,6 +29,8 @@ const studies = [
     header: '.seo-study__header',
     overview: '.seo-study__overview',
     details: '.seo-study__details',
+    overviewTarget: '#how-it-works',
+    target: '#how-it-works',
     limits: '.seo-study__limits',
     limitsLink: '#limits',
   },
@@ -49,7 +55,7 @@ async function expectAnchorClearOfStickyHeader(page: Page, target: string, heade
   expect(targetBox!.y).toBeGreaterThanOrEqual(headerBox!.y + headerBox!.height - 1);
 }
 
-test('case-study cover actions lead to At a Glance and appendix links reveal their targets', async ({ page }) => {
+test('case-study cover and section links reach visible reading targets', async ({ page }) => {
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
 
@@ -63,14 +69,14 @@ test('case-study cover actions lead to At a Glance and appendix links reveal the
       await expect(page.locator(study.overview)).toBeInViewport();
       await expectAnchorClearOfStickyHeader(page, study.overview, study.header);
 
-      const detailsLink = page.locator(`${study.overview} a[href="#technical-details"]`);
-      await expect(detailsLink).toBeVisible();
-      await detailsLink.focus();
+      const sectionLink = page.locator(`${study.overview} a[href="${study.overviewTarget}"]`);
+      await expect(sectionLink).toBeVisible();
+      await sectionLink.focus();
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(new RegExp(`${study.route.replaceAll('/', '\\/')}#technical-details$`));
-      await expect(page.locator(study.details)).toHaveAttribute('open', '');
-      await expect(page.locator('#technical-details')).toBeInViewport();
-      await expectAnchorClearOfStickyHeader(page, '#technical-details', study.header);
+      await expect(page).toHaveURL(new RegExp(`${study.route.replaceAll('/', '\\/')}\\${study.target}$`));
+      await expect(page.locator(study.target)).toBeInViewport();
+      await expectAnchorClearOfStickyHeader(page, study.target, study.header);
+      if (study.target === '#technical-details') await expect(page.locator(study.details)).toHaveAttribute('open', '');
 
       const limitationsLink = page.locator(`${study.overview} a[href="${study.limitsLink}"]`);
       await limitationsLink.focus();
@@ -99,13 +105,13 @@ test('cover, overview and native technical disclosure remain navigable without J
       await expect(page.locator(study.overview)).toBeInViewport();
       await expectAnchorClearOfStickyHeader(page, study.overview, study.header);
 
-      const detailsLink = page.locator(`${study.overview} a[href="#technical-details"]`);
-      await detailsLink.focus();
+      const sectionLink = page.locator(`${study.overview} a[href="${study.overviewTarget}"]`);
+      await sectionLink.focus();
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(new RegExp(`${study.route.replaceAll('/', '\\/')}#technical-details$`));
-      await expect(page.locator(study.details)).toHaveAttribute('open', '');
-      await expect(page.locator('#technical-details')).toBeInViewport();
-      await expectAnchorClearOfStickyHeader(page, '#technical-details', study.header);
+      await expect(page).toHaveURL(new RegExp(`${study.route.replaceAll('/', '\\/')}\\${study.target}$`));
+      await expect(page.locator(study.target)).toBeInViewport();
+      await expectAnchorClearOfStickyHeader(page, study.target, study.header);
+      if (study.target === '#technical-details') await expect(page.locator(study.details)).toHaveAttribute('open', '');
 
       const limitationsLink = page.locator(`${study.overview} a[href="${study.limitsLink}"]`);
       await limitationsLink.focus();
