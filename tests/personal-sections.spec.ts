@@ -189,3 +189,105 @@ test('captures the approved homepage shell for design review', async ({ page }) 
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.locator('#statement').screenshot({ path: path.join(evidenceDirectory, 'reduced-motion-statement-390x844.png') });
 });
+
+test('keyboard chapter navigation closes its disclosure after choosing an anchor', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/');
+
+  const disclosure = page.locator('.press-room__mobile-navigation');
+  const summary = disclosure.locator('summary');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(disclosure).toHaveAttribute('open', '');
+
+  const links = disclosure.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link');
+  for (let index = 0; index < 6; index += 1) {
+    await page.keyboard.press('Tab');
+    await expect(links.nth(index)).toBeFocused();
+  }
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/#about$/);
+  await expect(page.locator('#about')).toBeInViewport();
+  await expect(disclosure).not.toHaveAttribute('open', '');
+});
+
+test('touch chapter navigation closes its disclosure after choosing an anchor', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4321/');
+
+  const disclosure = page.locator('.press-room__mobile-navigation');
+  await disclosure.locator('summary').tap();
+  await expect(disclosure).toHaveAttribute('open', '');
+  await disclosure.getByRole('link', { name: 'About' }).tap();
+
+  await expect(page).toHaveURL(/#about$/);
+  await expect(page.locator('#about')).toBeInViewport();
+  await expect(disclosure).not.toHaveAttribute('open', '');
+  await context.close();
+});
+
+test('Copy email keeps its action name after success followed by clipboard failure', async ({ page }) => {
+  await page.addInitScript(() => {
+    let attempts = 0;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          attempts += 1;
+          if (attempts === 1) {
+            (window as Window & { copiedEmail?: string }).copiedEmail = value;
+            return;
+          }
+          throw new Error('clipboard blocked');
+        },
+      },
+    });
+  });
+
+  await page.goto('/#contact');
+  const copyButton = page.locator('[data-copy-email]');
+  await copyButton.focus();
+  await expect(copyButton).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Copied');
+  await expect(copyButton).toHaveAccessibleName('Copy email');
+  expect(await page.evaluate(() => (window as Window & { copiedEmail?: string }).copiedEmail)).toBe('rakshakmce@gmail.com');
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Copy unavailable. Use the email link.');
+  await expect(copyButton).toHaveAccessibleName('Copy email');
+  await expect(page.locator('#contact').getByRole('link', { name: 'rakshakmce@gmail.com' })).toHaveAttribute('href', 'mailto:rakshakmce@gmail.com');
+});
+
+test('Copy email reports an unavailable clipboard API while keeping the mail link', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+  });
+
+  await page.goto('/#contact');
+  await page.getByRole('button', { name: 'Copy email' }).click();
+  await expect(page.getByRole('status')).toHaveText('Copy unavailable. Use the email link.');
+  await expect(page.locator('#contact').getByRole('link', { name: 'rakshakmce@gmail.com' })).toHaveAttribute('href', 'mailto:rakshakmce@gmail.com');
+});
+
+test('Copy email is available to touch users with a full-size target', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => undefined },
+    });
+  });
+  await page.goto('http://127.0.0.1:4321/#contact');
+
+  const copyButton = page.getByRole('button', { name: 'Copy email' });
+  const box = await copyButton.boundingBox();
+  expect(box && box.height).toBeGreaterThanOrEqual(44);
+  await copyButton.tap();
+  await expect(page.getByRole('status')).toHaveText('Copied');
+  await expect(copyButton).toHaveAccessibleName('Copy email');
+  await context.close();
+});

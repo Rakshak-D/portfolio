@@ -141,7 +141,8 @@ test('homepage chapters, project links and personal sections reflow at 200% root
     await expect(page.getByRole('heading', { level: 2, name: 'About' })).toBeVisible();
     await expectTextGeometry(page, '#about h2, #about dt, #about dd');
 
-    const contact = mainNavigation.getByRole('link', { name: 'Contact' });
+    const contactNavigation = await getMainChapterNavigation(page);
+    const contact = contactNavigation.getByRole('link', { name: 'Contact' });
     await contact.click();
     await expect(page).toHaveURL(/#contact$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Get in touch' })).toBeVisible();
