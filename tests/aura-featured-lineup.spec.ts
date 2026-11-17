@@ -15,19 +15,37 @@ test('Work features exactly RAG-PDF, SEO-Sensei, and AURA in the approved order'
   await expect(page.locator('#also-built h3')).toHaveText(['Sentinel']);
 });
 
-test('AURA is keyboard-reachable and browser Back restores the Work index', async ({ page }) => {
+test('AURA is keyboard-reachable and browser Back restores its Work entry', async ({ page }) => {
   await page.goto('/#work');
+  const work = page.locator('#work');
+  await expect.poll(async () => work.evaluate((element) => {
+    const expectedTop = Number.parseFloat(getComputedStyle(element).scrollMarginTop);
+    return Math.abs(element.getBoundingClientRect().top - expectedTop);
+  })).toBeLessThan(1);
+
+  const ragPdfCaseStudy = page.locator('#work-rag-pdf').getByRole('link', { name: 'Read case study' });
+  const ragPdfSource = page.locator('#work-rag-pdf').getByRole('link', { name: 'View source' });
+  const seoSenseiCaseStudy = page.locator('#work-seo-sensei').getByRole('link', { name: 'Read case study' });
+  const seoSenseiSource = page.locator('#work-seo-sensei').getByRole('link', { name: 'View source' });
   const aura = page.locator('#work-aura').getByRole('link', { name: 'Read case study' });
-  await aura.focus();
+  await ragPdfCaseStudy.focus();
+  await expect(ragPdfCaseStudy).toBeFocused();
+  for (const link of [ragPdfSource, seoSenseiCaseStudy, seoSenseiSource, aura]) {
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+  }
+  await expect(aura).toBeInViewport();
   await expect(aura).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/work\/aura$/);
   await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#work$/);
-  await expect(page.locator('#work')).toBeInViewport();
-  await aura.scrollIntoViewIfNeeded();
   await expect(aura).toBeVisible();
+  await expect(aura).toBeInViewport();
+  await page.goForward();
+  await expect(page).toHaveURL(/\/work\/aura$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
 });
 
 test('AURA case-study link works by touch at mobile and narrow widths', async ({ browser }) => {
