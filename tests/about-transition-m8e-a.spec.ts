@@ -62,6 +62,11 @@ test('About and its project references remain readable through direct anchors wi
 
 test('keyboard navigation replaces the retired Work selection and Escape flow', async ({ page }) => {
   await page.goto('/#work');
+  const work = page.locator('#work');
+  await expect.poll(async () => work.evaluate((element) => {
+    const expectedTop = Number.parseFloat(getComputedStyle(element).scrollMarginTop);
+    return Math.abs(element.getBoundingClientRect().top - expectedTop);
+  })).toBeLessThan(1);
   const aboutLink = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'About' });
   await aboutLink.focus();
   await expect(aboutLink).toBeFocused();
