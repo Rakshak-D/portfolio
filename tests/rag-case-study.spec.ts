@@ -1,8 +1,5 @@
-import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
-const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'rag-pdf');
 const sourceUrl = 'https://github.com/Rakshak-D/rag-pdf';
 const sourceCommit = '7e9522618296af6a7f25652cc8161009d9a92685';
 const viewports = [
@@ -90,30 +87,21 @@ test('RAG-PDF case study is source-grounded and readable at review widths', asyn
   expect(errors).toEqual([]);
 });
 
-test('RAG-PDF Work link opens the case study while other candidate links stay accurate', async ({ page }) => {
+test('RAG-PDF Work link opens its case study while other project links stay accurate', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.locator('.portfolio__poster--rag-pdf').click();
-
-  const index = page.locator('.portfolio__work-index');
-  const rag = index.getByRole('link', { name: /RAG-PDF/ });
-  await rag.click();
-  const introduction = page.getByRole('region', { name: 'RAG-PDF project introduction' });
-  await expect(introduction.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/rag-pdf');
-  await introduction.getByRole('link', { name: /View case study/ }).click();
+  const rag = page.locator('#work-rag-pdf');
+  await expect(rag.getByRole('link', { name: 'Read case study' })).toHaveAttribute('href', '/work/rag-pdf');
+  await expect(rag.getByRole('link', { name: 'View source' })).toHaveAttribute('href', sourceUrl);
+  await rag.getByRole('link', { name: 'Read case study' }).click();
   await expect(page).toHaveURL(/\/work\/rag-pdf$/);
   await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
 
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.locator('.portfolio__poster--rag-pdf').click();
-  const homepageIndex = page.locator('.portfolio__work-index');
-  await homepageIndex.getByRole('link', { name: /AURA/ }).click();
-  await expect(page.getByRole('region', { name: 'AURA project introduction' }).getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/aura');
+  const aura = page.locator('#work-aura');
+  await expect(aura.getByRole('link', { name: 'Read case study' })).toHaveAttribute('href', '/work/aura');
   const sentinelSecondaryLink = page.locator('#secondary-work').getByRole('link', { name: /Sentinel.*case study/i });
   await expect(sentinelSecondaryLink).toHaveAttribute('href', '/work/sentinel');
-  await homepageIndex.getByRole('link', { name: /SEO-Sensei/ }).click();
-  await expect(page.getByRole('region', { name: 'SEO-Sensei project introduction' }).getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/seo-sensei');
+  await expect(page.locator('#work-seo-sensei').getByRole('link', { name: 'Read case study' })).toHaveAttribute('href', '/work/seo-sensei');
 });
 
 test('case-study reading and Work return remain available without JavaScript', async ({ browser }) => {
@@ -135,10 +123,10 @@ test('case-study reading and Work return remain available without JavaScript', a
 
   const home = await context.newPage();
   await home.goto('/');
-  const staticRag = home.locator('.portfolio__static #project-rag-pdf');
-  await expect(staticRag.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/rag-pdf');
-  await expect(staticRag.getByRole('link', { name: /View source/ })).toHaveCount(0);
-  await staticRag.getByRole('link', { name: /View case study/ }).click();
+  const staticRag = home.locator('#work-rag-pdf');
+  await expect(staticRag.getByRole('link', { name: 'Read case study' })).toHaveAttribute('href', '/work/rag-pdf');
+  await expect(staticRag.getByRole('link', { name: 'View source' })).toHaveAttribute('href', sourceUrl);
+  await staticRag.getByRole('link', { name: 'Read case study' }).click();
   await expect(home).toHaveURL(/\/work\/rag-pdf$/);
   await expect(home.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
   await context.close();
@@ -155,34 +143,9 @@ test('reduced motion preserves the RAG-PDF composition and readable page model',
   await expectNoHorizontalOverflow(page);
 });
 
-test('captures actual RAG-PDF browser evidence', async ({ page }) => {
-  await mkdir(evidenceDirectory, { recursive: true });
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('the RAG-PDF case-study action is a native homepage link', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.locator('.portfolio__poster--rag-pdf').click();
-  await page.locator('.portfolio__work-index').getByRole('link', { name: /RAG-PDF/ }).click();
-  await page.screenshot({ path: path.join(evidenceDirectory, 'homepage-rag-pdf-arrival-1440x900.png') });
-
-  await page.goto('/work/rag-pdf');
-  await waitForPage(page);
-  await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-fullpage-1440x900.png'), fullPage: true });
-  await page.locator('.rag-study__details > summary').click();
-  await page.locator('.rag-study__map').evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await page.evaluate(() => window.scrollBy(0, -90));
-  await page.addStyleTag({ content: '.rag-study__header { visibility: hidden !important; }' });
-  await page.locator('.rag-study__map').screenshot({ path: path.join(evidenceDirectory, 'page-model-diagram-1440x900.png') });
-
-  for (const viewport of viewports.slice(1)) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto('/work/rag-pdf');
-    await waitForPage(page);
-    await page.screenshot({ path: path.join(evidenceDirectory, `case-study-${viewport.label}.png`), fullPage: true });
-  }
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/rag-pdf');
-  await waitForPage(page);
-  await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-reduced-motion-390x844.png'), fullPage: true });
+  await page.locator('#work-rag-pdf').getByRole('link', { name: 'Read case study' }).click();
+  await expect(page).toHaveURL(/\/work\/rag-pdf$/);
+  await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
 });

@@ -1,8 +1,5 @@
-import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
-const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'seo-sensei');
 const sourceUrl = 'https://github.com/Rakshak-D/SEO-Sensei';
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },
@@ -10,11 +7,6 @@ const viewports = [
   { label: '390x844', width: 390, height: 844 },
   { label: '320x844', width: 320, height: 844 },
 ] as const;
-
-async function waitForHydration(page: Page) {
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-}
 
 async function expectNoHorizontalOverflow(page: Page) {
   const widths = await page.evaluate(() => ({
@@ -97,23 +89,18 @@ test('SEO-Sensei case study is direct-loadable, source-linked, and readable at r
   expect(errors).toEqual([]);
 });
 
-test('SEO-Sensei case-study link is real, and Work navigation returns to the spatial field', async ({ page }) => {
+test('SEO-Sensei case-study link is real, and Work navigation returns to its index entry', async ({ page }) => {
   await page.goto('/');
-  await waitForHydration(page);
-  await page.locator('.portfolio__poster--rag-pdf').click();
-  const index = page.locator('.portfolio__work-index');
-  await index.getByRole('link', { name: /SEO-Sensei/ }).click();
-  const introduction = page.getByRole('region', { name: 'SEO-Sensei project introduction' });
-  await expect(introduction.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/seo-sensei');
-  await introduction.getByRole('link', { name: /View case study/ }).click();
+  const caseStudyLink = page.locator('#work-seo-sensei').getByRole('link', { name: 'Read case study' });
+  await expect(caseStudyLink).toHaveAttribute('href', '/work/seo-sensei');
+  await caseStudyLink.click();
   await expect(page).toHaveURL(/\/work\/seo-sensei$/);
   await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/\?project=seo-sensei#work-index$/);
-  await waitForHydration(page);
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(page.locator('.portfolio__poster--rag-pdf')).toBeVisible();
+  await expect(page).toHaveURL(/#work-seo-sensei$/);
+  await expect(page.locator('#work-seo-sensei')).toBeInViewport();
+  await expect(page.locator('#work-seo-sensei').getByRole('heading', { level: 3, name: 'SEO-Sensei' })).toBeVisible();
 });
 
 test('technical excerpts and relationships expose their intended group names', async ({ page }) => {
@@ -144,9 +131,9 @@ test('case-study content and navigation remain available without JavaScript', as
 
   const home = await context.newPage();
   await home.goto('/');
-  const staticSeo = home.locator('.portfolio__static #project-seo-sensei');
-  await expect(staticSeo.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/seo-sensei');
-  await staticSeo.getByRole('link', { name: /View case study/ }).click();
+  const staticSeo = home.locator('#work-seo-sensei');
+  await expect(staticSeo.getByRole('link', { name: 'Read case study' })).toHaveAttribute('href', '/work/seo-sensei');
+  await staticSeo.getByRole('link', { name: 'Read case study' }).click();
   await expect(home).toHaveURL(/\/work\/seo-sensei$/);
   await expect(home.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
   await context.close();
@@ -162,34 +149,14 @@ test('reduced motion keeps the editorial artwork and document readable', async (
   await expectNoHorizontalOverflow(page);
 });
 
-test('captures actual browser evidence for the project introduction and case study', async ({ page }) => {
-  await mkdir(evidenceDirectory, { recursive: true });
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('the homepage opens the SEO-Sensei case study from its separate primary action', async ({ page }) => {
   await page.goto('/');
-  await waitForHydration(page);
-  await page.locator('.portfolio__poster--rag-pdf').click();
-  await page.locator('.portfolio__work-index').getByRole('link', { name: /SEO-Sensei/ }).click();
-  await page.screenshot({ path: path.join(evidenceDirectory, 'homepage-seo-sensei-arrival-1440x900.png') });
-
-  await page.goto('/work/seo-sensei');
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-  await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-fullpage-1440x900.png'), fullPage: true });
-  await page.locator('.seo-study__details > summary').click();
-  await page.locator('.seo-study__flow').evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await page.evaluate(() => window.scrollBy(0, -96));
-  await page.addStyleTag({ content: '.seo-study__header { visibility: hidden !important; }' });
-  await page.locator('.seo-study__flow').screenshot({ path: path.join(evidenceDirectory, 'request-flow-1440x900.png') });
-
-  for (const viewport of viewports.slice(1)) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto('/work/seo-sensei');
-    await page.evaluate(() => document.fonts.ready.then(() => true));
-    await page.screenshot({ path: path.join(evidenceDirectory, `case-study-${viewport.label}.png`), fullPage: true });
-  }
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/seo-sensei');
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-  await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-reduced-motion-390x844.png'), fullPage: true });
+  const row = page.locator('#work-seo-sensei');
+  const caseStudy = row.getByRole('link', { name: 'Read case study' });
+  const source = row.getByRole('link', { name: 'View source' });
+  await expect(caseStudy).toHaveAttribute('href', '/work/seo-sensei');
+  await expect(source).toHaveAttribute('href', sourceUrl);
+  await caseStudy.click();
+  await expect(page).toHaveURL(/\/work\/seo-sensei$/);
+  await expect(page.getByRole('heading', { level: 1, name: /SEO– Sensei/ })).toBeVisible();
 });

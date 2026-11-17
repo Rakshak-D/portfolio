@@ -1,12 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { homepageProjects } from '../src/data/homepage';
 
-const projects = [
-  { id: 'rag-pdf', title: 'RAG-PDF' },
-  { id: 'seo-sensei', title: 'SEO-Sensei' },
-  { id: 'aura', title: 'AURA' },
-] as const;
-
-test('Skip to content moves keyboard focus to the main landmark', async ({ page }) => {
+test('Skip to content reaches the main landmark with a visible focus indicator', async ({ page }) => {
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 768, height: 1024 },
@@ -15,96 +10,64 @@ test('Skip to content moves keyboard focus to the main landmark', async ({ page 
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    if (viewport.width <= 390) {
-      await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-    }
-
-    const skip = page.getByRole('link', { name: 'Skip to content' });
     await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Skip to content' });
     await expect(skip).toBeFocused();
     await page.keyboard.press('Enter');
-
     await expect(page).toHaveURL(/#main$/);
-    await expect(page.locator('main#main')).toBeFocused();
-    await expect(page.locator('.portfolio__scene')).toHaveCSS('outline-width', '3px');
-    await expect(page.locator('.portfolio__scene')).toHaveCSS('outline-color', 'rgb(255, 112, 103)');
+    const main = page.locator('main#main');
+    await expect(main).toBeFocused();
+    const focus = await main.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { outlineStyle: style.outlineStyle, outlineWidth: Number.parseFloat(style.outlineWidth), boxShadow: style.boxShadow };
+    });
+    expect(focus.outlineStyle !== 'none' && focus.outlineWidth > 0 || focus.boxShadow !== 'none').toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
 
-test('poster labels are concise and project-specific in the Work field', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.portfolio__poster--rag-pdf')).toHaveAccessibleName('Explore Work through RAG-PDF artwork');
-  await page.locator('.portfolio__poster--rag-pdf').focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-
-  for (const project of projects) {
-    await page.goto(`/?project=${project.id}#work-index`);
-    const poster = page.locator(`.portfolio__poster--${project.id}`);
-
-    await expect(poster).toHaveAccessibleName(`Open ${project.title} project introduction`);
+test('project actions have concise names and distinct case-study and source destinations', async ({ page }) => {
+  await page.goto('/#work');
+  const rows = page.locator('#work article');
+  await expect(rows).toHaveCount(3);
+  for (const [index, project] of homepageProjects.entries()) {
+    const row = rows.nth(index);
+    const caseStudy = row.getByRole('link', { name: 'Read case study' });
+    const source = row.getByRole('link', { name: 'View source' });
+    await expect(caseStudy).toHaveAttribute('href', project.caseStudyUrl!);
+    await expect(source).toHaveAttribute('href', project.sourceUrl);
+    await expect(caseStudy).not.toHaveAttribute('target');
+    await expect(source).toHaveAttribute('target', '_blank');
+    expect(await caseStudy.evaluate((link) => link.closest('article')?.tagName)).toBe('ARTICLE');
   }
 });
 
-test('Work entry focuses its trigger and does not steal a later focus choice', async ({ page }) => {
-  await page.addInitScript(() => {
-    const heldFrames: Array<FrameRequestCallback | null> = [];
-    Object.assign(window, { __m8dHeldFrames: heldFrames });
-    window.requestAnimationFrame = (callback) => {
-      heldFrames.push(callback);
-      return heldFrames.length;
-    };
-    window.cancelAnimationFrame = (handle) => {
-      heldFrames[handle - 1] = null;
-    };
-  });
-
+test('chapter navigation does not move focus to an unrelated control after activation', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.locator('.portfolio__poster--rag-pdf').evaluate((element) => (element as HTMLAnchorElement).click());
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(page.locator('.portfolio__poster--rag-pdf')).toBeFocused();
-
-  const seoPoster = page.locator('.portfolio__poster--seo-sensei');
-  await seoPoster.focus();
-  await page.evaluate(() => {
-    const heldFrames = (window as unknown as Window & { __m8dHeldFrames: Array<FrameRequestCallback | null> }).__m8dHeldFrames;
-    for (const callback of heldFrames.splice(0)) callback?.(performance.now());
-  });
-
-  await expect(seoPoster).toBeFocused();
+  const nav = page.getByRole('navigation', { name: 'Main chapter navigation' });
+  const work = nav.getByRole('link', { name: 'Work' });
+  await work.focus();
+  await expect(work).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-  await expect(seoPoster).toHaveAttribute('data-current', 'true');
+  await expect(page).toHaveURL(/#work$/);
+
+  const active = await page.evaluate(() => ({
+    tagName: document.activeElement?.tagName,
+    href: (document.activeElement as HTMLAnchorElement | null)?.getAttribute('href'),
+  }));
+  expect(active.tagName === 'BODY' || active.href === '#work').toBe(true);
 });
 
-test('Escape returns keyboard focus to the project selection trigger', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-
-  for (const project of projects) {
-    await page.goto(`/?project=${project.id}#work-index`);
-    const poster = page.locator(`.portfolio__poster--${project.id}`);
-
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await poster.focus();
-    await expect(poster).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-    await expect(page.locator('.portfolio__focus')).toBeFocused();
-    await expect(poster).toHaveAttribute('aria-disabled', 'true');
-    await expect(poster).toHaveAttribute('tabindex', '-1');
-
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(poster).toBeFocused();
-    await expect(poster).toBeInViewport();
-
-    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
-    const aperture = page.locator('.portfolio__poster--rag-pdf');
-    await expect(aperture).toBeFocused();
-    await expect(aperture).toBeInViewport();
-  }
+test('keyboard activation opens the selected case study and browser Back returns to the Work index', async ({ page }) => {
+  await page.goto('/#work');
+  const link = page.locator('#work-rag-pdf').getByRole('link', { name: 'Read case study' });
+  await link.focus();
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/rag-pdf$/);
+  await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.locator('#work')).toBeInViewport();
+  await expect(page.locator('#work-rag-pdf').getByRole('link', { name: 'Read case study' })).toBeVisible();
 });

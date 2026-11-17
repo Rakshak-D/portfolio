@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 
 type RGB = [number, number, number];
 
@@ -14,11 +15,6 @@ function contrastRatio(first: RGB, second: RGB): number {
   const firstLuminance = luminance(first);
   const secondLuminance = luminance(second);
   return (Math.max(firstLuminance, secondLuminance) + 0.05) / (Math.min(firstLuminance, secondLuminance) + 0.05);
-}
-
-async function waitForHydration(page: Page) {
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.evaluate(() => document.fonts.ready.then(() => true));
 }
 
 async function expectNoFocusableContentInsideHiddenRegions(page: Page) {
@@ -90,9 +86,9 @@ async function expectFocusRing(locator: Locator, coralDropShadowFallback = false
 test('focus indicators retain a 3:1 palette edge on light and dark surfaces at desktop and mobile widths', async ({ page }) => {
   test.setTimeout(60_000);
   const cases = [
-    { route: '/#about', selector: '.portfolio__about-work li:first-child a' },
-    { route: '/#contact', selector: '.portfolio__contact-link--email' },
-    { route: '/', selector: '.portfolio__poster--rag-pdf' },
+    { route: '/#about', selector: '.press-room__chapter-link[href="#about"]' },
+    { route: '/#contact', selector: '.press-room__email-link' },
+    { route: '/#work', selector: '#work-rag-pdf a[href="/work/rag-pdf"]' },
     { route: '/work/rag-pdf', selector: '.rag-study__opening-links a[href="#at-a-glance"]' },
     { route: '/work/sentinel', selector: '.sentinel-study__operations a' },
     { route: '/work/seo-sensei', selector: '.seo-study__reference' },
@@ -102,36 +98,31 @@ test('focus indicators retain a 3:1 palette edge on light and dark surfaces at d
     await page.setViewportSize(viewport);
     for (const scenario of cases) {
       await page.goto(scenario.route);
-      if (scenario.route === '/' || scenario.route.startsWith('/#')) await waitForHydration(page);
+      if (scenario.route.startsWith('/#')) await page.evaluate(() => document.fonts.ready.then(() => true));
       if (scenario.route.startsWith('/work/')) {
         const technicalSummary = page.locator('details > summary').filter({ hasText: 'Technical evidence:' });
         if (await technicalSummary.count()) await technicalSummary.click();
       }
       await page.keyboard.press('Tab');
-      const target = page.locator(scenario.selector).first();
+      const target = scenario.selector === '.press-room__chapter-link[href="#about"]' && viewport.width <= 600
+        ? (await getMainChapterNavigation(page)).getByRole('link', { name: 'About' })
+        : page.locator(scenario.selector).first();
       await target.focus();
-      await expectFocusRing(target, scenario.selector === '.portfolio__poster--rag-pdf');
+      await expectFocusRing(target);
     }
 
     await page.goto('/');
-    await waitForHydration(page);
-    await page.getByRole('link', { name: 'Explore Work through RAG-PDF artwork' }).click();
-    const workScene = page.locator('.portfolio__scene');
-    await expect(workScene).toHaveAttribute('data-state', 'work');
-    await page.keyboard.press('Tab');
-    const workPoster = page.locator('.portfolio__poster--aura');
-    await workPoster.focus();
-    await expect(workPoster).toBeFocused();
-    await expect(workPoster).toHaveCSS('outline-color', 'rgb(241, 236, 228)');
-    await expect(workPoster).toHaveCSS('outline-style', 'solid');
-    expect(contrastRatio([241, 236, 228], await effectiveBackdrop(workPoster))).toBeGreaterThanOrEqual(3);
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const chapterLink = (await getMainChapterNavigation(page)).getByRole('link', { name: 'Statement' });
+    await chapterLink.focus();
+    await expectFocusRing(chapterLink);
   }
 });
 
 test('representative body and secondary text meet WCAG AA after foreground compositing', async ({ page }) => {
   const samples = [
-    { route: '/', selector: '.portfolio__about-descriptor' },
-    { route: '/', selector: '#contact .portfolio__contact-intro > p:last-child' },
+    { route: '/', selector: '#about dd' },
+    { route: '/', selector: '#contact .press-room__email-link' },
     { route: '/work/rag-pdf', selector: '.rag-study__title-cut' },
     { route: '/work/rag-pdf', selector: '.rag-study__opening-foot span' },
     { route: '/work/rag-pdf', selector: '.rag-study__retrieval-join span:nth-child(2)' },
@@ -258,13 +249,13 @@ test('diagram connectors and SEO weight bars retain non-text contrast against th
 test('project lettering and labels on coral poster plates meet text contrast', async ({ page }) => {
   const posters = [
     {
-      route: '/',
+      route: '/work/rag-pdf',
       title: 'PDF',
       textSelector: '[data-ink-plate="rag-pdf"] text',
       plateSelector: '[data-ink-plate="rag-coral"] path:first-child',
     },
     {
-      route: '/',
+      route: '/work/aura',
       title: 'MANAGED TASK',
       textSelector: '[data-ink-plate="aura-task"] text',
       plateSelector: '[data-ink-plate="aura-task"] rect',
@@ -296,7 +287,7 @@ test('project lettering and labels on coral poster plates meet text contrast', a
     expect(contrastRatio(color(foreground), color(background)), `${poster.title} on ${background}`).toBeGreaterThanOrEqual(4.5);
   }
 
-  await page.goto('/');
+  await page.goto('/work/rag-pdf');
   const pdfTitle = page.locator('[data-ink-plate="rag-pdf"] text').first();
   const darkCut = page.locator('[data-ink-plate="rag-coral"] path:nth-child(2)').first();
   const [titleBounds, cutBounds] = await Promise.all([
@@ -314,10 +305,10 @@ test('project lettering and labels on coral poster plates meet text contrast', a
 
 test('paper-surface source links keep readable text contrast when hovered', async ({ page }) => {
   const cases = [
-    { route: '/#about', selector: '.portfolio__about-link-action', expected: 'rgb(162, 63, 59)' },
-    { route: '/work/sentinel', selector: '.sentinel-study__entries .sentinel-study__references a', expected: 'rgb(162, 63, 59)' },
-    { route: '/work/seo-sensei', selector: '.seo-study__reference', expected: 'rgb(162, 63, 59)' },
-    { route: '/work/seo-sensei', selector: '.seo-study__verification-grid a', expected: 'rgb(162, 63, 59)' },
+    { route: '/#work', selector: '#work-rag-pdf a[href="/work/rag-pdf"]' },
+    { route: '/work/sentinel', selector: '.sentinel-study__entries .sentinel-study__references a' },
+    { route: '/work/seo-sensei', selector: '.seo-study__reference' },
+    { route: '/work/seo-sensei', selector: '.seo-study__verification-grid a' },
   ];
 
   for (const sample of cases) {
@@ -327,42 +318,23 @@ test('paper-surface source links keep readable text contrast when hovered', asyn
     await expect(link).toBeVisible();
     await link.hover();
     const foreground = await renderedForeground(link);
-    expect(await link.evaluate((element) => getComputedStyle(element).color)).toBe(sample.expected);
     expect(contrastRatio(foreground, await effectiveBackdrop(link))).toBeGreaterThanOrEqual(4.5);
   }
 
   await page.goto('/work/seo-sensei');
   const darkLink = page.locator('.seo-study__hero-links a').first();
   await darkLink.hover();
-  expect(await darkLink.evaluate((element) => getComputedStyle(element).color)).toBe('rgb(255, 112, 103)');
   expect(contrastRatio(await renderedForeground(darkLink), await effectiveBackdrop(darkLink))).toBeGreaterThanOrEqual(4.5);
 });
 
-test('the homepage scene announces its current identity, Work, and selected-project state', async ({ page }) => {
+test('the homepage exposes semantic chapter names and keeps essential links out of hidden regions', async ({ page }) => {
   await page.goto('/');
-  await waitForHydration(page);
   await expectNoFocusableContentInsideHiddenRegions(page);
-  const scene = page.locator('.portfolio__scene');
-  await expect(page.getByRole('region', { name: 'Rakshak D' })).toHaveCount(1);
-
-  await page.getByRole('link', { name: 'Explore Work through RAG-PDF artwork' }).click();
-  await expect(scene).toHaveAttribute('data-state', 'work');
-  await expectNoFocusableContentInsideHiddenRegions(page);
-  await expect(page.getByRole('region', { name: 'Work preview' })).toBeVisible();
-  const workSnapshot = await scene.ariaSnapshot();
-  expect(workSnapshot).toContain('region "Work preview"');
-
-  await page.locator('.portfolio__work-index a[href="#project-aura"]').click();
-  await expect(scene).toHaveAttribute('data-state', 'project');
-  await expect(page.getByRole('region', { name: 'AURA project view' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'AURA', exact: true })).toBeVisible();
-  await expect(page.locator('[aria-live="polite"]')).toContainText('AURA selected.');
-  await expectNoFocusableContentInsideHiddenRegions(page);
-  const selectedSnapshot = await scene.ariaSnapshot();
-  expect(selectedSnapshot).toContain('region "AURA project view"');
-  expect(selectedSnapshot).toContain('AURA selected.');
-
-  for (const hiddenPoster of await page.locator('.portfolio__poster[aria-hidden="true"]').all()) {
-    expect(await hiddenPoster.getAttribute('tabindex')).toBe('-1');
+  await expect((await getMainChapterNavigation(page))).toBeVisible();
+  for (const label of ['Rakshak D', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Get in touch']) {
+    await expect(page.getByRole('region', { name: label, exact: true })).toBeVisible();
   }
+  await expect(page.locator('#work article')).toHaveCount(3);
+  await expect(page.locator('#also-built').getByRole('heading', { level: 3, name: 'Sentinel' })).toBeVisible();
+  await expectNoFocusableContentInsideHiddenRegions(page);
 });

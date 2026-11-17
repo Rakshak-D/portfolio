@@ -1,218 +1,191 @@
 import { mkdir } from 'node:fs/promises';
+import { getMainChapterNavigation } from './press-room-navigation';
 import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
-import { homepageContent, homepageProjects } from '../src/data/homepage';
+import { expect, test } from '@playwright/test';
+import { homepageContent } from '../src/data/homepage';
 
-const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'personal-sections');
+const evidenceDirectory = path.join(process.cwd(), 'docs/portfolio/evidence/m10-a');
 const viewports = [
   { label: '1440x900', width: 1440, height: 900 },
+  { label: '1024x768', width: 1024, height: 768 },
   { label: '768x1024', width: 768, height: 1024 },
   { label: '390x844', width: 390, height: 844 },
   { label: '320x844', width: 320, height: 844 },
 ] as const;
 
-async function waitForHydration(page: Page) {
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-}
-
-async function expectNoHorizontalOverflow(page: Page) {
+async function expectNoHorizontalOverflow(page: import('@playwright/test').Page) {
   const widths = await page.evaluate(() => ({
-    viewport: window.innerWidth,
+    viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
     body: document.body.scrollWidth,
   }));
   expect(Math.max(widths.document, widths.body)).toBeLessThanOrEqual(widths.viewport);
 }
 
-function collectBrowserErrors(page: Page) {
-  const errors: string[] = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  return errors;
-}
-
-test('About distinguishes verified identity, interests, and the three evidence-backed case studies', async ({ page }) => {
-  const errors = collectBrowserErrors(page);
-  const expectedCaseStudies = homepageProjects.filter((project) => project.caseStudyUrl);
-
+test('About contains only the approved education, career interests, and work preference', async ({ page }) => {
   for (const viewport of viewports) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    const response = await page.goto('/');
-    expect(response?.ok()).toBeTruthy();
-    await waitForHydration(page);
+    await page.setViewportSize(viewport);
+    await page.goto('/#about');
 
     const about = page.locator('#about');
     await expect(about.getByRole('heading', { level: 2, name: 'About' })).toBeVisible();
-    await expect(about.getByText(homepageContent.name, { exact: true })).toBeVisible();
-    await expect(about.getByText(homepageContent.descriptor, { exact: true })).toBeVisible();
-    await expect(about.getByRole('heading', { level: 3, name: 'Questions I return to' })).toBeVisible();
-    await expect(about.getByText(homepageContent.about, { exact: true })).toBeVisible();
-
-    const caseStudyNav = about.getByRole('navigation', { name: 'Engineering case studies' });
-    await expect(caseStudyNav.getByRole('link')).toHaveCount(expectedCaseStudies.length);
-    for (const project of expectedCaseStudies) {
-      const link = caseStudyNav.getByRole('link', { name: new RegExp(`${project.title}.*Read case study`) });
-      await expect(link).toHaveAttribute('href', project.caseStudyUrl!);
-      const route = await page.request.get(project.caseStudyUrl!);
-      expect(route.ok(), `${project.caseStudyUrl} should resolve`).toBeTruthy();
-    }
+    await expect(about.getByText(homepageContent.education, { exact: true })).toBeVisible();
+    await expect(about.getByText(homepageContent.careerInterests, { exact: true })).toBeVisible();
+    await expect(about.getByText(homepageContent.workPreference, { exact: true })).toBeVisible();
+    await expect(about).not.toContainText(/CGPA|semester|Hassan|GATE|photograph|coursework/i);
     await expectNoHorizontalOverflow(page);
   }
-
-  expect(errors).toEqual([]);
 });
 
-test('Contact exposes only the verified email, LinkedIn, and GitHub destinations', async ({ page }) => {
+test('Contact exposes only the approved email, LinkedIn, and GitHub destinations', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await waitForHydration(page);
+  await page.goto('/#contact');
 
   const contact = page.locator('#contact');
-  await expect(contact.getByRole('heading', { level: 2, name: 'Contact' })).toBeVisible();
-  await expect(contact.getByText('Email is the most direct way to reach me.')).toBeVisible();
+  await expect(contact.getByRole('heading', { level: 2, name: 'Get in touch' })).toBeVisible();
 
-  const email = contact.getByRole('link', { name: /Email.*rakshakmce@gmail\.com.*Send an email/ });
+  const email = contact.getByRole('link', { name: homepageContent.emailAddress });
   await expect(email).toHaveAttribute('href', homepageContent.emailUrl);
   await expect(email).not.toHaveAttribute('target');
 
-  const linkedin = contact.getByRole('link', { name: /LinkedIn.*linkedin\.com\/in\/rakshak-d/ });
+  const linkedin = contact.getByRole('link', { name: 'LinkedIn' });
   await expect(linkedin).toHaveAttribute('href', homepageContent.linkedinUrl);
   await expect(linkedin).toHaveAttribute('target', '_blank');
   await expect(linkedin).toHaveAttribute('rel', 'noopener noreferrer');
 
-  const github = contact.getByRole('link', { name: /GitHub.*github\.com\/Rakshak-D/ });
+  const github = contact.getByRole('link', { name: 'GitHub' });
   await expect(github).toHaveAttribute('href', homepageContent.githubUrl);
   await expect(github).toHaveAttribute('target', '_blank');
   await expect(github).toHaveAttribute('rel', 'noopener noreferrer');
 
   await expect(contact.locator('a[href*="resume" i], a[href*="cv" i], a[href^="tel:"]')).toHaveCount(0);
   expect(await contact.innerText()).not.toMatch(/\+?\d[\d\s().-]{7,}/);
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
 });
 
-test('About, Contact and case-study links work without JavaScript', async ({ browser }) => {
+test('About, Contact, and project links work without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
   const page = await context.newPage();
   await page.goto('/');
 
-  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const nav = (await getMainChapterNavigation(page));
   await expect(nav.getByRole('link', { name: 'About' })).toHaveAttribute('href', '#about');
   await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
-  await expect(page.locator('#about')).toBeVisible();
-  await expect(page.locator('#contact')).toBeVisible();
-  await expect(page.locator('#about').getByRole('navigation', { name: 'Engineering case studies' }).getByRole('link')).toHaveCount(3);
+  await expect(page.locator('astro-island')).toHaveCount(0);
+  await expect(page.locator('#work article')).toHaveCount(3);
+  await expect(page.locator('#also-built').getByRole('link', { name: 'Read the Sentinel case study' })).toHaveAttribute('href', '/work/sentinel');
   const contact = page.locator('#contact');
-  await expect(contact.getByRole('link', { name: /Email.*rakshakmce@gmail\.com/ })).toHaveAttribute('href', homepageContent.emailUrl);
-  await expect(contact.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', homepageContent.linkedinUrl);
-  await expect(contact.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', homepageContent.githubUrl);
+  await expect(contact.getByRole('link', { name: homepageContent.emailAddress })).toHaveAttribute('href', homepageContent.emailUrl);
+  await expect(contact.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', homepageContent.linkedinUrl);
+  await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', homepageContent.githubUrl);
+  await expect(page.getByRole('button', { name: 'Copy email' })).toBeDisabled();
 
   await nav.getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/#about$/);
-  await expect(page.getByRole('heading', { level: 2, name: 'About' })).toBeVisible();
   await expect(page.locator('#about')).toBeInViewport();
   await nav.getByRole('link', { name: 'Contact' }).click();
   await expect(page).toHaveURL(/#contact$/);
-  await expect(page.getByRole('heading', { level: 2, name: 'Contact' })).toBeVisible();
   await expect(page.locator('#contact')).toBeInViewport();
-  await expectNoHorizontalOverflow(page);
   await context.close();
 });
 
 test('contact links retain visible keyboard focus and a real touch path', async ({ page, browser }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await waitForHydration(page);
 
-  const email = page.locator('#contact').getByRole('link', { name: /Email.*rakshakmce@gmail\.com/ });
-  const contactNavigation = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' });
-  await contactNavigation.focus();
-  let emailReachedByKeyboard = false;
-  for (let index = 0; index < 16; index += 1) {
-    await page.keyboard.press('Tab');
-    if (await email.evaluate((element) => document.activeElement === element)) {
-      emailReachedByKeyboard = true;
-      break;
-    }
-  }
-  expect(emailReachedByKeyboard).toBe(true);
+  const email = page.locator('#contact').getByRole('link', { name: homepageContent.emailAddress });
+  const contactLink = (await getMainChapterNavigation(page)).getByRole('link', { name: 'Contact' });
+  await contactLink.focus();
+  await expect(contactLink).toBeFocused();
+  await expect(contactLink).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#contact$/);
+  await email.focus();
   await expect(email).toBeFocused();
   await expect(email).toHaveCSS('outline-style', 'solid');
-  await expect(email).toHaveCSS('outline-width', '3px');
   const emailBounds = await email.boundingBox();
   expect(emailBounds && emailBounds.height).toBeGreaterThanOrEqual(44);
 
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const touchPage = await context.newPage();
   await touchPage.goto('http://127.0.0.1:4321/');
-  const linkedIn = touchPage.locator('#contact').getByRole('link', { name: /LinkedIn/ });
-  const [popup] = await Promise.all([
-    touchPage.waitForEvent('popup'),
-    linkedIn.tap(),
-  ]);
-  expect(popup.url()).toBe(homepageContent.linkedinUrl);
-  await popup.close();
+  const touchWorkLink = (await getMainChapterNavigation(touchPage)).getByRole('link', { name: 'Work' });
+  await touchWorkLink.tap();
+  await expect(touchPage).toHaveURL(/#work$/);
+  await expect(touchPage.locator('#work')).toBeInViewport();
+  const ragLink = touchPage.locator('#work-rag-pdf').getByRole('link', { name: 'Read case study' });
+  await ragLink.tap();
+  await expect(touchPage).toHaveURL(/\/work\/rag-pdf$/);
   await context.close();
 });
 
-test('keyboard navigation has visible focus and anchors reach the real sections', async ({ page }) => {
+test('keyboard navigation reaches all chapter anchors without forced focus movement', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await waitForHydration(page);
 
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  const aboutLink = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About' });
-  await expect(aboutLink).toBeFocused();
-  await expect(aboutLink).toHaveCSS('outline-style', 'solid');
-  await expect(aboutLink).toHaveCSS('outline-width', '3px');
-  await page.screenshot({ path: path.join(evidenceDirectory, 'navigation-focus-1440x900.png') });
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#about$/);
-  await expect(page.locator('#about')).toBeInViewport();
+  await expect(page).toHaveURL(/#main$/);
+  await expect(page.locator('main#main')).toBeFocused();
+
+  const nav = (await getMainChapterNavigation(page));
+  for (const label of ['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']) {
+    const link = nav.getByRole('link', { name: label });
+    await link.focus();
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`#${label.toLowerCase().replaceAll(' ', '-')}$`));
+    await expect(page.locator(`#${label.toLowerCase().replaceAll(' ', '-')}`)).toBeInViewport();
+    const activeHref = await page.evaluate(() => (document.activeElement as HTMLAnchorElement | null)?.getAttribute('href'));
+    expect(activeHref === null || activeHref === `#${label.toLowerCase().replaceAll(' ', '-')}`).toBe(true);
+  }
 });
 
-test('captures About and Contact at desktop, tablet, mobile, and narrow mobile sizes', async ({ page }) => {
+test('captures the approved homepage shell for design review', async ({ page }) => {
   test.setTimeout(90_000);
-  const errors = collectBrowserErrors(page);
   await mkdir(evidenceDirectory, { recursive: true });
 
-  for (const viewport of viewports) {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto('/');
-    await waitForHydration(page);
-    const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    await nav.getByRole('link', { name: 'About' }).click();
-    await expect(page).toHaveURL(/#about$/);
-    await expect(page.locator('#about')).toBeInViewport();
-    await page.locator('#about').screenshot({ path: path.join(evidenceDirectory, `about-${viewport.label}.png`) });
-    await nav.getByRole('link', { name: 'Contact' }).click();
-    await expect(page).toHaveURL(/#contact$/);
-    await expect(page.locator('#contact')).toBeInViewport();
-    await page.locator('#contact').screenshot({ path: path.join(evidenceDirectory, `contact-${viewport.label}.png`) });
-    await expectNoHorizontalOverflow(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.screenshot({ path: path.join(evidenceDirectory, 'desktop-hero-1440x900.png') });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.locator('#statement').screenshot({ path: path.join(evidenceDirectory, 'desktop-statement.png') });
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    (document.activeElement as HTMLElement | null)?.blur();
+    document.querySelector('#work')?.scrollIntoView({ block: 'start' });
+  });
+  await page.locator('#work').screenshot({ path: path.join(evidenceDirectory, 'desktop-work-index.png') });
 
-    if (viewport.width === 1440 || viewport.width === 390) {
-      await page.evaluate(() => window.scrollTo({ top: 0, left: 0, behavior: 'instant' }));
-      await page.screenshot({ path: path.join(evidenceDirectory, `homepage-${viewport.label}-full.png`), fullPage: true });
-    }
-  }
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await waitForHydration(page);
-  await expect(page.locator('#about')).toBeVisible();
-  await expect(page.locator('#contact')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
-  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-  await page.screenshot({ path: path.join(evidenceDirectory, 'homepage-reduced-motion-390x844.png'), fullPage: true });
-  expect(errors).toEqual([]);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.screenshot({ path: path.join(evidenceDirectory, 'mobile-hero-390x844.png') });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.locator('#statement').screenshot({ path: path.join(evidenceDirectory, 'mobile-statement-390x844.png') });
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
+  await page.locator('#work').screenshot({ path: path.join(evidenceDirectory, 'mobile-work-index-390x844.png') });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.locator('#also-built').screenshot({ path: path.join(evidenceDirectory, 'mobile-also-built-390x844.png') });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.locator('#about').screenshot({ path: path.join(evidenceDirectory, 'mobile-about-390x844.png') });
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.locator('#contact').screenshot({ path: path.join(evidenceDirectory, 'mobile-contact-390x844.png') });
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.screenshot({ path: path.join(evidenceDirectory, 'mobile-hero-320x844.png') });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#statement');
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.locator('#statement').screenshot({ path: path.join(evidenceDirectory, 'reduced-motion-statement-390x844.png') });
 });

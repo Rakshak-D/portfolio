@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { getMainChapterNavigation } from './press-room-navigation';
 
 const projects = [
   { slug: 'rag-pdf', route: '/work/rag-pdf', title: /RAG.*PDF/, repo: 'https://github.com/Rakshak-D/rag-pdf', details: '.rag-study__details', overview: '.rag-study__overview', qualifier: '.rag-study__overview-limit', limitations: '.rag-study__limits', limitId: 'limits' },
@@ -12,27 +13,29 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(Math.max(widths.document, widths.body)).toBeLessThanOrEqual(widths.viewport);
 }
 
-test('homepage identifies the person and engineering focus before the Work field', async ({ page }) => {
+test('homepage presents the approved identity and Statement before the Work index', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
-  await expect(page.locator('#home .portfolio__descriptor')).toHaveText('Final-year B.E. AI/ML student');
-  await expect(page.locator('.portfolio__identity-statement')).toBeVisible();
+  await expect(page.locator('.press-room__hero').getByText('AI/ML Developer', { exact: true })).toBeVisible();
+  await expect(page.locator('.press-room__hero-introduction')).toHaveText('AI/ML student interested in retrieval and local language models. I build small tools to try them out.');
+  await expect(page.locator('#statement p')).toBeVisible();
 
-  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const label of ['Home', 'Work', 'About', 'Contact']) await expect(navigation.getByRole('link', { name: label })).toBeVisible();
+  const navigation = page.getByRole('navigation', { name: 'Main chapter navigation' });
+  await expect(navigation.getByRole('link')).toHaveText(['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']);
+  const order = await page.evaluate(() => ['hero', 'statement', 'work'].map((id) => document.getElementById(id)!.compareDocumentPosition(document.getElementById('work')!) & Node.DOCUMENT_POSITION_FOLLOWING));
+  expect(order[0]).toBe(4);
+  expect(order[1]).toBe(4);
 
   await navigation.getByRole('link', { name: 'Work' }).click();
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(page.locator('#work-index')).toBeInViewport();
-  await navigation.getByRole('link', { name: 'Home' }).click();
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
-  await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.locator('#work')).toBeInViewport();
 });
 
-test('identity copy and featured artwork retain distinct readable geometry at all review widths', async ({ page }) => {
+test('hero and Statement text retain readable geometry at all review widths', async ({ page }) => {
   for (const viewport of [
     { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
     { width: 768, height: 1024 },
     { width: 390, height: 844 },
     { width: 320, height: 844 },
@@ -40,20 +43,25 @@ test('identity copy and featured artwork retain distinct readable geometry at al
     await page.setViewportSize(viewport);
     await page.goto('/');
     const bounds = await page.evaluate(() => {
-      const copy = document.querySelector('.portfolio__identity-copy')!.getBoundingClientRect();
-      const poster = document.querySelector('.portfolio__poster--rag-pdf')!.getBoundingClientRect();
-      const statement = document.querySelector('.portfolio__identity-statement')!;
+      const hero = document.querySelector('#hero')!.getBoundingClientRect();
+      const title = document.querySelector('#hero h1')!.getBoundingClientRect();
+      const introduction = document.querySelector('.press-room__hero-introduction')!.getBoundingClientRect();
+      const statement = document.querySelector('#statement p')!;
       return {
-        copy: { left: copy.left, right: copy.right, top: copy.top, bottom: copy.bottom },
-        poster: { left: poster.left, right: poster.right, top: poster.top, bottom: poster.bottom },
-        statementHeight: statement.getBoundingClientRect().height,
+        hero,
+        title,
+        introduction,
         statementScrollWidth: (statement as HTMLElement).scrollWidth,
         statementClientWidth: (statement as HTMLElement).clientWidth,
+        statementFontSize: Number.parseFloat(getComputedStyle(statement).fontSize),
       };
     });
-    expect(bounds.copy.right).toBeLessThanOrEqual(bounds.poster.left + 1);
-    expect(bounds.statementHeight).toBeGreaterThan(0);
+    expect(bounds.title.left).toBeGreaterThanOrEqual(bounds.hero.left);
+    expect(bounds.introduction.left).toBeGreaterThanOrEqual(bounds.hero.left);
+    expect(bounds.title.right).toBeLessThanOrEqual(bounds.hero.right);
+    expect(bounds.introduction.right).toBeLessThanOrEqual(bounds.hero.right);
     expect(bounds.statementScrollWidth).toBeLessThanOrEqual(bounds.statementClientWidth + 1);
+    if (viewport.width <= 390) expect(bounds.statementFontSize).toBeGreaterThanOrEqual(16);
     await expectNoHorizontalOverflow(page);
   }
 });
@@ -92,15 +100,14 @@ test('technical appendix fragment opens the native disclosure and limitations re
 
 test('project introduction keeps the internal case study as its primary action', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.locator('.portfolio__poster--rag-pdf').click();
-
   for (const project of projects.filter((candidate) => candidate.slug !== 'sentinel')) {
-    const indexLink = page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(project.slug === 'rag-pdf' ? 'RAG-PDF' : project.slug === 'seo-sensei' ? 'SEO-Sensei' : 'AURA') });
-    await indexLink.click();
-    const introduction = page.locator('.portfolio__project-introduction');
-    await expect(introduction.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', project.route);
-    await expect(introduction.getByRole('link', { name: /GitHub/ })).toHaveCount(0);
+    const row = page.locator(`#work-${project.slug}`);
+    const caseStudy = row.getByRole('link', { name: 'Read case study' });
+    const source = row.getByRole('link', { name: 'View source' });
+    await expect(caseStudy).toHaveAttribute('href', project.route);
+    await expect(source).toHaveAttribute('href', project.repo);
+    await expect(caseStudy).not.toHaveAttribute('target');
+    await expect(source).toHaveAttribute('target', '_blank');
   }
 });
 
@@ -108,13 +115,13 @@ test('no-JavaScript Work navigation reaches the index and native technical discl
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
   const home = await context.newPage();
   await home.goto('/');
-  await home.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
-  await expect(home).toHaveURL(/#work-index$/);
-  await expect(home.locator('#work-index')).toBeInViewport();
-  const ragLink = home.locator('#work-index').getByRole('link', { name: /RAG-PDF/ });
-  await ragLink.click();
-  await expect(home).toHaveURL(/#project-rag-pdf$/);
-  await expect(home.locator('.portfolio__static #project-rag-pdf')).toBeInViewport();
+  await (await getMainChapterNavigation(home)).getByRole('link', { name: 'Work' }).click();
+  await expect(home).toHaveURL(/#work$/);
+  await expect(home.locator('#work')).toBeInViewport();
+  await expect(home.locator('#work article')).toHaveCount(3);
+  await home.locator('#work-rag-pdf').getByRole('link', { name: 'Read case study' }).click();
+  await expect(home).toHaveURL(/\/work\/rag-pdf$/);
+  await expect(home.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
 
   const study = await context.newPage();
   await study.goto('/work/rag-pdf');
@@ -127,27 +134,19 @@ test('no-JavaScript Work navigation reaches the index and native technical discl
   await context.close();
 });
 
-test('reduced-motion, keyboard selection, Escape restoration and browser history still work', async ({ page }) => {
+test('reduced-motion reading, keyboard navigation, and browser history still work', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.portfolio__poster--rag-pdf')).toBeVisible();
-  const work = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' });
-  await work.focus();
-  await expect(work).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-
-  const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+  await expect(page.locator('#work')).toBeVisible();
+  const aura = page.locator('#work-aura').getByRole('link', { name: 'Read case study' });
   await aura.focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await expect(aura).toBeFocused();
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Home' }).click();
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/aura$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
   await page.goBack();
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#work-aura')).toHaveCount(1);
   await page.goForward();
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'identity');
+  await expect(page).toHaveURL(/\/work\/aura$/);
 });

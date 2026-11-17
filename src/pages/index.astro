@@ -1,12 +1,11 @@
 ---
-import PortfolioHome from '../components/PortfolioHome';
-import HomepageStaticFallback from '../components/HomepageStaticFallback.astro';
+import '../styles/press-room.css';
+import PressRoomHomepage from '../components/PressRoomHomepage.astro';
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
 import { homepageContent } from '../data/homepage';
 
-const description = `Personal portfolio of ${homepageContent.name}, a final-year B.E. AI/ML student interested in retrieval systems, language models, and agents.`;
+const description = `Portfolio of ${homepageContent.name}, ${homepageContent.professionalDesignation}.`;
 ---
-<PortfolioLayout title="Rakshak D — AI/ML student" description={description}>
-  <PortfolioHome client:load />
-  <noscript><HomepageStaticFallback /></noscript>
+<PortfolioLayout title="Rakshak D — AI/ML Developer" description={description}>
+  <PressRoomHomepage />
 </PortfolioLayout>

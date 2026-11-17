@@ -2,8 +2,12 @@ import type { ProjectArtworkId } from './project-artwork';
 
 export const homepageContent = {
   name: 'Rakshak D',
-  descriptor: 'Final-year B.E. AI/ML student',
-  about: 'At Malnad College of Engineering in Hassan, I’m completing a B.E. in Artificial Intelligence & Machine Learning. I’m curious about retrieval systems, local language-model applications and practical AI tools.',
+  professionalDesignation: 'AI/ML Developer',
+  heroIntroduction: 'AI/ML student interested in retrieval and local language models. I build small tools to try them out.',
+  statement: "RAG-PDF searches a PDF's text and images and keeps the page and position of every passage it finds.",
+  education: "I'm pursuing a B.E. in Artificial Intelligence & Machine Learning at Malnad College of Engineering, with graduation expected in 2027.",
+  careerInterests: "I'm looking for AI/ML internships and entry-level roles focused on LLMs, retrieval systems, and AI agents.",
+  workPreference: 'Open to opportunities in Bengaluru and remote roles.',
   emailUrl: 'mailto:rakshakmce@gmail.com',
   emailAddress: 'rakshakmce@gmail.com',
   linkedinUrl: 'https://www.linkedin.com/in/rakshak-d',
@@ -16,6 +20,7 @@ export type HomepageProject = {
   artwork: ProjectArtworkId;
   summary: string;
   details: readonly string[];
+  statusLine?: string;
   sourceUrl: string;
   caseStudyUrl?: string;
 };
@@ -25,6 +30,7 @@ export const projectCatalog: Readonly<Record<ProjectArtworkId, HomepageProject>>
     id: 'rag-pdf',
     title: 'RAG-PDF',
     artwork: 'rag-pdf',
+    statusLine: 'Experimental notebook pipeline.',
     summary: 'An experimental notebook pipeline for querying PDF content through text and image retrieval.',
     details: [
       'PDF loading extracts page-level text blocks and images with their page and position metadata.',
@@ -37,6 +43,7 @@ export const projectCatalog: Readonly<Record<ProjectArtworkId, HomepageProject>>
     id: 'seo-sensei',
     title: 'SEO-Sensei',
     artwork: 'seo-sensei',
+    statusLine: 'Working analyzer; interface being rebuilt.',
     summary: 'A deterministic analyzer for observable technical and content signals in webpage HTML, with optional Gemini recommendations.',
     details: [
       'Checks cover metadata, headings, links, images, structured data, and social markup.',
@@ -49,6 +56,7 @@ export const projectCatalog: Readonly<Record<ProjectArtworkId, HomepageProject>>
     id: 'aura',
     title: 'AURA',
     artwork: 'aura',
+    statusLine: 'Working self-hosted app; being rewritten.',
     summary: 'A self-hosted productivity application with authenticated task, reminder, and schedule workflows alongside optional local model and document-retrieval paths.',
     details: [
       'FastAPI routes and SQLAlchemy persist user-scoped task, reminder, routine, and chat records in SQLite.',
@@ -61,6 +69,7 @@ export const projectCatalog: Readonly<Record<ProjectArtworkId, HomepageProject>>
     id: 'sentinel',
     title: 'Sentinel',
     artwork: 'sentinel',
+    statusLine: 'In progress.',
     summary: 'An in-progress local-first Python CLI for manually managed tasks and source-cited evidence from an offline fixture.',
     details: [
       'Manual task entries can be created, listed, completed, and reopened in local storage.',
@@ -82,3 +91,26 @@ export function countFeaturedCaseStudies(projects: readonly HomepageProject[]): 
 }
 
 export const featuredCaseStudyCount = countFeaturedCaseStudies(homepageProjects);
+
+export const toolboxGroups = [
+  {
+    project: 'RAG-PDF',
+    area: 'Retrieval',
+    technologies: ['PyMuPDF', 'BGE embeddings', 'OpenCLIP', 'ChromaDB', 'BM25', 'Cross-encoder reranking'],
+  },
+  {
+    project: 'RAG-PDF',
+    area: 'Language models',
+    technologies: ['Ollama'],
+  },
+  {
+    project: 'AURA',
+    area: 'Language models / backend',
+    technologies: ['llama.cpp with Phi-3 Mini', 'Python', 'FastAPI'],
+  },
+  {
+    project: 'SEO-Sensei',
+    area: 'Backend / optional language models',
+    technologies: ['Python', 'FastAPI', 'Gemini API (optional)'],
+  },
+] as const;
