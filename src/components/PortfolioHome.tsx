@@ -379,8 +379,8 @@ export default function PortfolioHome() {
               <span>Rakshak</span><span className="portfolio__initial">D</span>
             </h1>
             <div className="portfolio__identity-copy">
-              <p className="portfolio__descriptor">Final-year B.E. <em>AI/ML student</em></p>
-              <p className="portfolio__identity-statement">I work on retrieval systems, local language-model applications, and practical AI tools.</p>
+              <p className="portfolio__descriptor">{homepageContent.professionalDesignation}</p>
+              <p className="portfolio__identity-statement">{homepageContent.heroIntroduction}</p>
             </div>
           </div>
 
@@ -526,14 +526,16 @@ export default function PortfolioHome() {
             <p className="portfolio__section-label">About</p>
             <h2 id="about-heading">About</h2>
             <p className="portfolio__about-name">{homepageContent.name}</p>
-            <p className="portfolio__about-descriptor">{homepageContent.descriptor}</p>
+            <p className="portfolio__about-descriptor">{homepageContent.professionalDesignation}</p>
           </header>
 
           <div className="portfolio__about-body">
             <section className="portfolio__about-interests" aria-labelledby="about-interests-heading">
               <p className="portfolio__section-label">Study & interests</p>
               <h3 id="about-interests-heading">Questions I return to</h3>
-              <p>{homepageContent.about}</p>
+              <p>{homepageContent.education}</p>
+              <p>{homepageContent.careerInterests}</p>
+              <p>{homepageContent.workPreference}</p>
             </section>
 
             <section className="portfolio__about-work" aria-labelledby="about-work-heading">

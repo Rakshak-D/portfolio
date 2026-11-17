@@ -1,8 +1,5 @@
-import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
-const evidenceDirectory = path.join(process.cwd(), 'test-results', 'evidence', 'sentinel');
 const sourceUrl = 'https://github.com/Rakshak-D/sentinel';
 const sourceCommit = '63b8e3450e7837be02a77dc10bdf036487753d29';
 const viewports = [
@@ -107,7 +104,7 @@ test('Sentinel is discoverable as secondary work and returns to that section', a
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const secondary = page.locator('#secondary-work');
-  const caseStudyLink = secondary.getByRole('link', { name: /Sentinel.*case study/i });
+  const caseStudyLink = secondary.getByRole('link', { name: 'Read the Sentinel case study' });
   await expect(caseStudyLink).toHaveAttribute('href', '/work/sentinel');
   await caseStudyLink.click();
   await expect(page).toHaveURL(/\/work\/sentinel$/);
@@ -115,7 +112,6 @@ test('Sentinel is discoverable as secondary work and returns to that section', a
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
   await expect(page).toHaveURL(/\/#secondary-work$/);
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
   await expect(page.locator('#secondary-work')).toBeInViewport();
 });
 
@@ -142,9 +138,9 @@ test('Sentinel reading and Work navigation are available without JavaScript', as
 
   const home = await context.newPage();
   await home.goto('/');
-  const staticProject = home.locator('.portfolio__static-secondary');
-  await expect(staticProject.getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/sentinel');
-  await staticProject.getByRole('link', { name: /View case study/ }).click();
+  const staticProject = home.locator('#secondary-work');
+  await expect(staticProject.getByRole('link', { name: 'Read the Sentinel case study' })).toHaveAttribute('href', '/work/sentinel');
+  await staticProject.getByRole('link', { name: 'Read the Sentinel case study' }).click();
   await expect(home).toHaveURL(/\/work\/sentinel$/);
   await expect(home.getByRole('heading', { level: 1, name: 'Sentinel' })).toBeVisible();
   await context.close();
@@ -161,36 +157,11 @@ test('reduced motion preserves the poster, evidence explanation, and mobile read
   await expectNoHorizontalOverflow(page);
 });
 
-test('captures actual Sentinel case-study browser evidence', async ({ page }) => {
-  test.setTimeout(90_000);
-  await mkdir(evidenceDirectory, { recursive: true });
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('the Sentinel case-study entry stays a direct native link from Also built', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-portfolio-hydrated', 'true');
-  await page.locator('.portfolio__poster--rag-pdf').click();
-  await page.locator('#secondary-work').getByRole('link', { name: /Sentinel.*case study/i }).click();
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: path.join(evidenceDirectory, 'homepage-sentinel-case-study-entry-1440x900.png'), fullPage: true });
-
-  await page.goto('/work/sentinel');
-  await waitForFonts(page);
-  await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-arrival-1440x900.png') });
-  await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-fullpage-1440x900.png'), fullPage: true });
-  await page.locator('.sentinel-study__details > summary').click();
-  await page.locator('.sentinel-study__map').evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await page.addStyleTag({ content: '.sentinel-study__header { visibility: hidden !important; }' });
-  await page.locator('.sentinel-study__map').screenshot({ path: path.join(evidenceDirectory, 'implementation-map-1440x900.png') });
-
-  for (const viewport of viewports.slice(1)) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-    await page.goto('/work/sentinel');
-    await waitForFonts(page);
-    await page.screenshot({ path: path.join(evidenceDirectory, `case-study-${viewport.label}.png`), fullPage: true });
-  }
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/sentinel');
-  await waitForFonts(page);
-  await page.screenshot({ path: path.join(evidenceDirectory, 'case-study-reduced-motion-390x844.png'), fullPage: true });
+  const link = page.locator('#secondary-work').getByRole('link', { name: 'Read the Sentinel case study' });
+  await expect(link).toHaveAttribute('href', '/work/sentinel');
+  await link.click();
+  await expect(page).toHaveURL(/\/work\/sentinel$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Sentinel' })).toBeVisible();
 });

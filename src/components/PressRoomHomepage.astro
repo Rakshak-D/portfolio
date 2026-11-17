@@ -1,0 +1,197 @@
+---
+import { homepageContent, homepageProjects, secondaryProjects, toolboxGroups } from '../data/homepage';
+
+const chapterLinks = [
+  { id: 'hero', label: 'Hero' },
+  { id: 'statement', label: 'Statement' },
+  { id: 'work', label: 'Work' },
+  { id: 'also-built', label: 'Also built' },
+  { id: 'toolbox', label: 'Toolbox' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
+] as const;
+---
+
+<div class="press-room">
+  <a class="press-room__skip" href="#main">Skip to content</a>
+
+  <header class="press-room__header">
+    <a class="press-room__mark" href="#hero" aria-label="Rakshak D, home">RD</a>
+    <nav aria-label="Main chapter navigation">
+      <ol>
+        {chapterLinks.map((chapter) => (
+          <li><a class="press-room__chapter-link" href={`#${chapter.id}`}>{chapter.label}</a></li>
+        ))}
+      </ol>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="press-room__chapter press-room__hero" id="hero" aria-labelledby="hero-title">
+      <div class="press-room__chapter-meta">
+        <span>01 / 07</span>
+        <span>{homepageContent.professionalDesignation}</span>
+      </div>
+      <div class="press-room__hero-copy">
+        <h1 id="hero-title">Rakshak <span>D</span></h1>
+        <p class="press-room__hero-introduction">{homepageContent.heroIntroduction}</p>
+        <div class="press-room__hero-actions">
+          <a class="press-room__hero-action" href="#work-rag-pdf">
+            <span>See the work</span>
+            <span aria-hidden="true">01 <span class="press-room__arrow">↘</span></span>
+          </a>
+          <a class="press-room__hero-email" href={homepageContent.emailUrl}>Email me</a>
+        </div>
+      </div>
+      <div class="press-room__hero-rule" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <section class="press-room__chapter press-room__statement" id="statement" aria-labelledby="statement-heading">
+      <div class="press-room__chapter-meta">
+        <span>02 / 07</span>
+        <h2 id="statement-heading">Statement</h2>
+      </div>
+      <p>{homepageContent.statement}</p>
+    </section>
+
+    <section class="press-room__chapter press-room__work" id="work" aria-labelledby="work-index">
+      <div class="press-room__chapter-meta">
+        <span>03 / 07</span>
+        <h2 id="work-index">Work</h2>
+      </div>
+      <ol class="press-room__project-list">
+        {homepageProjects.map((project, index) => (
+          <li>
+            <article id={`work-${project.id}`} aria-labelledby={`work-${project.id}-title`}>
+              <span class="press-room__project-number" aria-hidden="true">0{index + 1}</span>
+              <div class="press-room__project-copy">
+                <h3 id={`work-${project.id}-title`}>{project.title}</h3>
+                <p class="press-room__project-status" data-project-status>{project.statusLine}</p>
+                <p class="press-room__project-summary">{project.summary}</p>
+              </div>
+              <nav aria-label={`${project.title} links`}>
+                {project.caseStudyUrl && <a href={project.caseStudyUrl}>Read case study <span aria-hidden="true">↗</span></a>}
+                <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a>
+              </nav>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="press-room__chapter press-room__also-built" id="also-built" aria-labelledby="also-built-heading">
+      <div class="press-room__chapter-meta">
+        <span>04 / 07</span>
+        <h2 id="also-built-heading">Also built</h2>
+      </div>
+      {secondaryProjects.map((project) => (
+        <article
+          class="press-room__secondary-project"
+          id={project.id === 'sentinel' ? 'secondary-work' : undefined}
+          aria-labelledby={`secondary-${project.id}-title`}
+        >
+          <div class="press-room__secondary-copy">
+            <h3 id={`secondary-${project.id}-title`}>{project.title}</h3>
+            <p class="press-room__project-status">{project.statusLine}</p>
+            <p>{project.summary}</p>
+          </div>
+          <nav aria-label={`${project.title} links`}>
+            {project.caseStudyUrl && <a href={project.caseStudyUrl}>Read the {project.title} case study <span aria-hidden="true">↗</span></a>}
+            <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">View {project.title} source <span aria-hidden="true">↗</span></a>
+          </nav>
+        </article>
+      ))}
+    </section>
+
+    <section class="press-room__chapter press-room__toolbox" id="toolbox" aria-labelledby="toolbox-heading">
+      <div class="press-room__chapter-meta">
+        <span>05 / 07</span>
+        <h2 id="toolbox-heading">Toolbox</h2>
+      </div>
+      <div class="press-room__tool-groups">
+        {toolboxGroups.map((group) => (
+          <article>
+            <h3>{group.project} <span>—</span> {group.area}</h3>
+            <ul>{group.technologies.map((technology) => <li>{technology}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="press-room__chapter press-room__about" id="about" aria-labelledby="about-heading">
+      <div class="press-room__chapter-meta">
+        <span>06 / 07</span>
+        <h2 id="about-heading">About</h2>
+      </div>
+      <dl>
+        <div>
+          <dt>Education</dt>
+          <dd>{homepageContent.education}</dd>
+        </div>
+        <div>
+          <dt>Looking for</dt>
+          <dd>{homepageContent.careerInterests}</dd>
+        </div>
+        <div>
+          <dt>Open to</dt>
+          <dd>{homepageContent.workPreference}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="press-room__chapter press-room__contact" id="contact" aria-labelledby="contact-heading">
+      <div class="press-room__chapter-meta">
+        <span>07 / 07</span>
+        <h2 id="contact-heading">Get in touch</h2>
+      </div>
+      <div class="press-room__contact-grid">
+        <div class="press-room__email-block">
+          <p>Email</p>
+          <a class="press-room__email-link" href={homepageContent.emailUrl}>{homepageContent.emailAddress}</a>
+          <button type="button" data-copy-email={homepageContent.emailAddress} disabled>Copy email</button>
+          <p class="press-room__copy-feedback" id="copy-email-feedback" role="status" aria-live="polite"></p>
+        </div>
+        <nav aria-label="Other contact links">
+          <a href={homepageContent.githubUrl} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a href={homepageContent.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="press-room__footer">
+    <span>Rakshak D</span>
+    <a href="#hero">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+</div>
+
+<script>
+  const copyButtons = document.querySelectorAll<HTMLButtonElement>('[data-copy-email]');
+  for (const button of copyButtons) {
+    button.disabled = false;
+    button.addEventListener('click', async () => {
+      const email = button.dataset.copyEmail;
+      const feedback = document.getElementById('copy-email-feedback');
+      if (!email || !feedback) return;
+
+      try {
+        await navigator.clipboard.writeText(email);
+        button.textContent = 'Copied';
+        feedback.textContent = 'Copied';
+      } catch {
+        feedback.textContent = 'Copy unavailable. Use the email link.';
+      }
+    });
+  }
+
+  const legacyProject = new URL(window.location.href).searchParams.get('project');
+  if (legacyProject === 'sentinel') {
+    window.location.replace('/work/sentinel');
+  } else if (['rag-pdf', 'seo-sensei', 'aura'].includes(legacyProject ?? '')) {
+    const target = document.getElementById(`work-${legacyProject}`);
+    if (target) {
+      window.history.replaceState(null, '', `/#work-${legacyProject}`);
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+</script>

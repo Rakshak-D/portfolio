@@ -1,5 +1,3 @@
-import { mkdir } from 'node:fs/promises';
-import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
 const featuredOrder = ['rag-pdf', 'seo-sensei', 'aura'];
@@ -7,48 +5,45 @@ const auraSourceCommit = 'b3e46b8f3f24b67919a396d4b93517fd5dec46b8';
 
 test('Work features exactly RAG-PDF, SEO-Sensei, and AURA in the approved order', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
-
-  const posters = page.locator('.portfolio__art-field > .portfolio__poster');
-  await expect(posters).toHaveCount(3);
-  await expect.poll(() => posters.evaluateAll((items) => items.map((item) => item.classList[1]?.replace('portfolio__poster--', '')))).toEqual(featuredOrder);
-  await expect(page.locator('.portfolio__work-index ol li')).toHaveCount(3);
-  await expect(page.locator('.portfolio__poster--sentinel')).toHaveCount(0);
+  const work = page.locator('#work');
+  await expect(work.getByRole('heading', { level: 2, name: 'Work' })).toBeVisible();
+  const rows = work.locator('article');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.locator('h3')).toHaveText(['RAG-PDF', 'SEO-Sensei', 'AURA']);
+  expect(await rows.evaluateAll((items) => items.map((item) => item.id.replace('work-', '')))).toEqual(featuredOrder);
+  await expect(page.locator('#also-built h3')).toHaveText(['Sentinel']);
 });
 
-test('AURA is keyboard-selectable and Escape restores its index focus', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
-  const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+test('AURA is keyboard-reachable and browser Back restores the Work index', async ({ page }) => {
+  await page.goto('/#work');
+  const aura = page.locator('#work-aura').getByRole('link', { name: 'Read case study' });
   await aura.focus();
-  await page.keyboard.press('Enter');
-
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-  await expect(page.getByRole('heading', { level: 2, name: 'AURA' })).toBeVisible();
-  await expect(page.locator('.portfolio__poster--aura')).toHaveAttribute('data-current', 'true');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
   await expect(aura).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/aura$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(page.locator('#work')).toBeInViewport();
+  await aura.scrollIntoViewIfNeeded();
+  await expect(aura).toBeVisible();
 });
 
-test('AURA can be selected and returned by touch at mobile and narrow widths', async ({ browser }) => {
+test('AURA case-study link works by touch at mobile and narrow widths', async ({ browser }) => {
   for (const width of [390, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     await page.goto('/');
-    await page.locator('.portfolio__poster--rag-pdf').tap();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-
-    const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
+    const workLink = page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Work' });
+    await workLink.tap();
+    await expect(page).toHaveURL(/#work$/);
+    const aura = page.locator('#work-aura').getByRole('link', { name: 'Read case study' });
     await aura.tap();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-    await expect(page.getByRole('heading', { level: 2, name: 'AURA' })).toBeVisible();
-    await expect(page.locator('.portfolio__poster--aura')).toHaveAttribute('data-current', 'true');
-
-    await page.getByRole('button', { name: /Back to Work/ }).tap();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(aura).toBeFocused();
-    await expect(aura).toBeInViewport();
+    await expect(page).toHaveURL(/\/work\/aura$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/#work$/);
+    await expect(page.locator('#work')).toBeInViewport();
     await context.close();
   }
 });
@@ -95,8 +90,8 @@ test('Sentinel remains reachable as secondary work and its Work return lands the
   await page.goto('/');
   const secondary = page.locator('#secondary-work');
   await expect(secondary).toBeVisible();
-  await expect(secondary.getByRole('heading', { name: /Other engineering work/ })).toBeVisible();
-  await expect(secondary.getByRole('link', { name: /Sentinel.*case study/i })).toHaveAttribute('href', '/work/sentinel');
+  await expect(secondary.getByRole('heading', { name: 'Sentinel' })).toBeVisible();
+  await expect(secondary.getByRole('link', { name: 'Read the Sentinel case study' })).toHaveAttribute('href', '/work/sentinel');
 
   await page.goto('/work/sentinel');
   const workLink = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' });
@@ -111,13 +106,14 @@ test('AURA and secondary Sentinel descriptions remain available without JavaScri
   const page = await context.newPage();
   await page.goto('/');
 
-  await expect(page.locator('.portfolio__static #project-aura')).toContainText('authenticated task');
-  await expect(page.locator('.portfolio__static-secondary')).toContainText('Sentinel');
-  await expect(page.locator('.portfolio__static-secondary').getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/sentinel');
+  await expect(page.locator('#work-aura')).toContainText('authenticated task');
+  await expect(page.locator('#secondary-work')).toContainText('Sentinel');
+  await expect(page.locator('#secondary-work').getByRole('link', { name: 'Read the Sentinel case study' })).toHaveAttribute('href', '/work/sentinel');
 
   await page.goto('/?project=sentinel#work-index');
-  await expect(page.locator('.portfolio__static-secondary')).toContainText('Sentinel');
-  await expect(page.locator('.portfolio__static-secondary').getByRole('link', { name: /View case study/ })).toHaveAttribute('href', '/work/sentinel');
+  await expect(page).toHaveURL(/\?project=sentinel#work-index$/);
+  await expect(page.locator('#secondary-work')).toContainText('Sentinel');
+  await expect(page.locator('#secondary-work').getByRole('link', { name: 'Read the Sentinel case study' })).toHaveAttribute('href', '/work/sentinel');
 
   await page.goto('/work/aura');
   await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
@@ -129,97 +125,36 @@ test('AURA and secondary Sentinel descriptions remain available without JavaScri
   await context.close();
 });
 
-test('AURA poster and reading layout stay in bounds across review widths', async ({ page }) => {
+test('AURA Work entry and reading layout stay in bounds across review widths', async ({ page }) => {
   for (const viewport of [
     { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
     { width: 768, height: 1024 },
     { width: 390, height: 844 },
     { width: 320, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto('/');
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' }).click();
-    const auraPoster = page.locator('.portfolio__poster--aura');
-    await expect(auraPoster).toBeVisible();
-    await auraPoster.focus();
-    const bounds = await auraPoster.boundingBox();
+    await page.goto('/#work-aura');
+    const auraRow = page.locator('#work-aura');
+    await expect(auraRow).toBeVisible();
+    const bounds = await auraRow.boundingBox();
     expect(bounds).toBeTruthy();
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(viewport.width + 1);
-    const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+    const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }));
     expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+    await expect(auraRow.getByRole('link', { name: 'Read case study' })).toBeVisible();
   }
 });
 
-test('captures the AURA project journey and responsive reading evidence', async ({ browser }, testInfo) => {
-  const evidenceDirectory = testInfo.outputPath('m8h-b-evidence');
-  const videoDirectory = path.join(evidenceDirectory, 'video');
-  const evidenceFile = (name: string) => path.join(evidenceDirectory, name);
-  await mkdir(videoDirectory, { recursive: true });
-  const journeyContext = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    recordVideo: { dir: videoDirectory, size: { width: 1440, height: 900 } },
-  });
-  const journey = await journeyContext.newPage();
-  const journeyVideo = journey.video();
-  await journey.goto('/');
-  await journey.locator('.portfolio__poster--rag-pdf').click();
-  await expect(journey.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(journey.locator('.portfolio-home')).not.toHaveAttribute('data-handoff', 'active');
-  await journey.waitForFunction(() => [...document.querySelectorAll('.poster-plate')].every((plate) => (
-    plate.getAnimations().filter((animation) => animation instanceof CSSAnimation && animation.animationName === 'atlas-ink-registration')
-      .every((animation) => animation.playState === 'finished')
-  )));
-  await journey.locator('.portfolio__work-index a[href="#project-aura"]').click();
-  await expect(journey.getByRole('region', { name: 'AURA project introduction' })).toBeVisible();
-  await journey.waitForFunction(() => [...document.querySelectorAll('.portfolio__scene')].flatMap((scene) => scene.getAnimations({ subtree: true }))
-    .every((animation) => animation.playState === 'finished'));
-  await journey.screenshot({ path: evidenceFile('desktop-work-aura-selected-1440x900.png') });
-  await journey.locator('.portfolio__project-introduction a[href="/work/aura"]').click();
-  await expect(journey).toHaveURL(/\/work\/aura$/);
-  await expect(journey.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
-  await journey.screenshot({ path: evidenceFile('desktop-aura-arrival-1440x900.png') });
-  await journey.screenshot({ path: evidenceFile('desktop-aura-full-1440x900.png'), fullPage: true });
-  await journey.locator('.aura-study__overview-links a[href="#technical-details"]').click();
-  await expect(journey.locator('.aura-study__details')).toHaveAttribute('open', '');
-  await journey.locator('.aura-study__map').evaluate((element) => {
-    window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 88);
-  });
-  await journey.screenshot({ path: evidenceFile('desktop-aura-architecture-1440x900.png') });
-  await journey.setViewportSize({ width: 768, height: 1024 });
-  await journey.goto('/work/aura');
-  await journey.screenshot({ path: evidenceFile('tablet-aura-arrival-768x1024.png') });
-  await journeyContext.close();
-  if (journeyVideo) await journeyVideo.saveAs(evidenceFile('identity-to-aura-case-study-1440x900.webm'));
-
-  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await mobile.goto('/work/aura');
-  await mobile.screenshot({ path: evidenceFile('mobile-aura-arrival-390x844.png') });
-  await mobile.setViewportSize({ width: 320, height: 844 });
-  await mobile.screenshot({ path: evidenceFile('narrow-aura-arrival-320x844.png') });
-  const mobileWidths = await mobile.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
-  expect(mobileWidths.document).toBeLessThanOrEqual(mobileWidths.viewport);
-  await mobile.goto('/work/aura');
-  await mobile.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-  await mobile.screenshot({ path: evidenceFile('aura-320x844-root-200.png') });
-  const enlargedWidths = await mobile.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
-  expect(enlargedWidths.document).toBeLessThanOrEqual(enlargedWidths.viewport);
-  await mobile.goto('/');
-  await mobile.locator('#secondary-work').evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await mobile.screenshot({ path: evidenceFile('mobile-sentinel-secondary-320x844.png') });
-  await mobile.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-  await mobile.locator('#secondary-work').evaluate((element) => element.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await mobile.screenshot({ path: evidenceFile('mobile-sentinel-secondary-320x844-root-200.png') });
-
-  const reduced = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    reducedMotion: 'reduce',
-  });
-  const reducedPage = await reduced.newPage();
-  await reducedPage.goto('/');
-  await reducedPage.locator('.portfolio__poster--rag-pdf').click();
-  await expect(reducedPage.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-  await expect(reducedPage.locator('.portfolio__poster--aura')).toBeVisible();
-  await reducedPage.screenshot({ path: evidenceFile('reduced-motion-work-390x844.png') });
-  await reduced.close();
+test('the See the work action navigates through the index to the AURA case study', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /See the work/ }).click();
+  await expect(page).toHaveURL(/#work-rag-pdf$/);
+  const auraCaseStudy = page.locator('#work-aura').getByRole('link', { name: 'Read case study' });
+  await auraCaseStudy.click();
+  await expect(page).toHaveURL(/\/work\/aura$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#work-rag-pdf$/);
 });

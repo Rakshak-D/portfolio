@@ -88,67 +88,45 @@ async function expectWordsStayIntact(locator: ReturnType<Page['locator']>, words
   expect(lineCounts, `${words.join(', ')} should not break inside a word`).toEqual(words.map(() => 1));
 }
 
-async function expectNoGeometryOverlap(page: Page, firstSelector: string, secondSelector: string) {
-  const first = await page.locator(firstSelector).boundingBox();
-  const second = await page.locator(secondSelector).boundingBox();
-  expect(first && second).toBeTruthy();
-  const overlaps = first!.x < second!.x + second!.width - 1
-    && first!.x + first!.width > second!.x + 1
-    && first!.y < second!.y + second!.height - 1
-    && first!.y + first!.height > second!.y + 1;
-  expect(overlaps, `${firstSelector} should not overlap ${secondSelector}`).toBe(false);
-}
-
-test('homepage navigation, identity, work and personal sections reflow at 200% root text', async ({ page }) => {
+test('homepage chapters, project links and personal sections reflow at 200% root text', async ({ page }) => {
   for (const width of enlargedWidths) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     await enlargeRootText(page);
 
-    const mainNavigation = page.getByRole('navigation', { name: 'Main navigation' });
+    const mainNavigation = page.getByRole('navigation', { name: 'Main chapter navigation' });
     await expectNavigationUsable(page, width);
-    for (const label of ['Home', 'Work', 'About', 'Contact']) {
+    for (const label of ['Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact']) {
       const link = mainNavigation.getByRole('link', { name: label });
       await expect(link).toBeVisible();
       await link.focus();
       await expect(link).toBeFocused();
-      await expectTextGeometry(page, `.portfolio__navigation a[href="#${label.toLowerCase()}"]`);
+      await expectTextGeometry(page, `.press-room__chapter-link[href="#${label.toLowerCase().replaceAll(' ', '-')}"]`);
     }
 
     await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
-    await expect(page.locator('.portfolio__descriptor')).toBeVisible();
-    await expect(page.locator('.portfolio__identity-statement')).toBeVisible();
-    await expectTextGeometry(page, '.portfolio__name, .portfolio__descriptor, .portfolio__identity-statement, .portfolio__aperture-cue');
-    await expectWordsStayIntact(page.locator('.portfolio__name'), ['Rakshak']);
-    const scene = await page.locator('.portfolio__scene').boundingBox();
-    const identity = await page.locator('.portfolio__name').boundingBox();
-    const descriptor = await page.locator('.portfolio__descriptor').boundingBox();
-    const aperture = await page.locator('.portfolio__poster--rag-pdf').boundingBox();
-    expect(scene && identity && descriptor && aperture).toBeTruthy();
-    expect(identity!.x).toBeGreaterThanOrEqual(scene!.x);
-    expect(identity!.x + identity!.width).toBeLessThanOrEqual(scene!.x + scene!.width + 1);
-    expect(descriptor!.x + descriptor!.width).toBeLessThanOrEqual(scene!.x + scene!.width + 1);
-    expect(aperture!.width).toBeGreaterThan(100);
-    await expectNoGeometryOverlap(page, '.portfolio__descriptor', '.portfolio__poster--rag-pdf');
-    await expectNoGeometryOverlap(page, '.portfolio__identity-statement', '.portfolio__poster--rag-pdf');
+    await expect(page.locator('.press-room__hero-introduction')).toBeVisible();
+    await expect(page.locator('#statement').getByRole('heading', { name: 'Statement' })).toBeVisible();
+    await expectTextGeometry(page, '.press-room__hero h1, .press-room__hero-introduction, .press-room__hero-action, #statement h2, #statement > p');
+    await expectWordsStayIntact(page.locator('.press-room__hero h1'), ['Rakshak']);
 
-    const apertureLink = page.locator('.portfolio__poster--rag-pdf');
-    await apertureLink.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expectNoGeometryOverlap(page, '.portfolio__name', '.portfolio__descriptor');
-    await expectTextGeometry(page, '.portfolio__work-index a');
+    const rows = page.locator('#work article');
+    await expect(rows).toHaveCount(3);
+    await expectTextGeometry(page, '#work article h3, #work article p, #work article a');
     for (const title of ['RAG-PDF', 'SEO-Sensei', 'AURA']) {
-      await expect(page.locator('.portfolio__work-index').getByRole('link', { name: new RegExp(title) })).toBeVisible();
+      const row = rows.filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+      await expect(row.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      await expect(row.getByRole('link', { name: 'Read case study' })).toBeVisible();
+      await expect(row.getByRole('link', { name: 'View source' })).toBeVisible();
     }
 
-    const secondaryWork = page.locator('#secondary-work');
-    await secondaryWork.scrollIntoViewIfNeeded();
-    await expect(secondaryWork.getByRole('heading', { name: 'Other engineering work' })).toBeVisible();
-    await expect(secondaryWork.getByRole('heading', { name: 'Sentinel' })).toBeVisible();
-    await expectTextGeometry(page, '#secondary-work h2, #secondary-work h3, #secondary-work p, #secondary-work a');
-    await expectWordsStayIntact(secondaryWork.getByRole('heading', { name: 'Other engineering work' }), ['engineering']);
-    const sentinelCaseStudyLink = secondaryWork.getByRole('link', { name: /Sentinel.*case study/i });
+    const secondary = page.locator('#also-built');
+    await secondary.scrollIntoViewIfNeeded();
+    await expect(secondary.getByRole('heading', { name: 'Also built' })).toBeVisible();
+    await expect(secondary.getByRole('heading', { name: 'Sentinel' })).toBeVisible();
+    await expectTextGeometry(page, '#also-built h2, #also-built h3, #also-built p, #also-built a');
+    await expectWordsStayIntact(secondary.getByRole('heading', { name: 'Sentinel' }), ['Sentinel']);
+    const sentinelCaseStudyLink = secondary.getByRole('link', { name: /Read the Sentinel case study/ });
     const sentinelLinkBounds = await sentinelCaseStudyLink.boundingBox();
     expect(sentinelLinkBounds).toBeTruthy();
     expect(sentinelLinkBounds!.x).toBeGreaterThanOrEqual(0);
@@ -159,19 +137,18 @@ test('homepage navigation, identity, work and personal sections reflow at 200% r
     await about.click();
     await expect(page).toHaveURL(/#about$/);
     await expect(page.getByRole('heading', { level: 2, name: 'About' })).toBeVisible();
-    await expectTextGeometry(page, '.portfolio__about h2, .portfolio__about h3, .portfolio__about p, .portfolio__about a');
-    await expectWordsStayIntact(page.locator('.portfolio__about-name'), ['Rakshak']);
+    await expectTextGeometry(page, '#about h2, #about dt, #about dd');
 
     const contact = mainNavigation.getByRole('link', { name: 'Contact' });
     await contact.click();
     await expect(page).toHaveURL(/#contact$/);
-    await expect(page.getByRole('heading', { level: 2, name: 'Contact' })).toBeVisible();
-    const contactLinks = page.getByRole('navigation', { name: 'Professional contact links' }).getByRole('link');
+    await expect(page.getByRole('heading', { level: 2, name: 'Get in touch' })).toBeVisible();
+    const contactLinks = page.locator('#contact a');
     await expect(contactLinks).toHaveCount(3);
     await expect(contactLinks.nth(0)).toHaveAttribute('href', 'mailto:rakshakmce@gmail.com');
-    await expect(contactLinks.nth(1)).toHaveAttribute('href', 'https://www.linkedin.com/in/rakshak-d');
-    await expect(contactLinks.nth(2)).toHaveAttribute('href', 'https://github.com/Rakshak-D');
-    await expectTextGeometry(page, '.portfolio__contact h2, .portfolio__contact p, .portfolio__contact a, .portfolio__contact-destination');
+    await expect(contactLinks.nth(1)).toHaveAttribute('href', 'https://github.com/Rakshak-D');
+    await expect(contactLinks.nth(2)).toHaveAttribute('href', 'https://www.linkedin.com/in/rakshak-d');
+    await expectTextGeometry(page, '#contact h2, #contact p, #contact a');
     for (const link of await contactLinks.all()) {
       const box = await link.boundingBox();
       expect(box).toBeTruthy();
@@ -244,35 +221,26 @@ test('case study navigation, titles, reading content and diagrams reflow at 200%
   }
 });
 
-test('touch selection and reduced motion remain usable at 200% root text', async ({ browser }) => {
+test('touch anchor navigation, native scrolling and reduced motion remain usable at 200% root text', async ({ browser }) => {
   for (const width of enlargedWidths) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.goto('/');
     await enlargeRootText(page);
 
-    const aperture = page.locator('.portfolio__poster--rag-pdf');
-    await aperture.tap();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(aperture).toHaveCSS('transition-duration', '0s');
-    await expectTextGeometry(page, '.portfolio__work-index a');
+    await page.locator('.press-room__hero-action').tap();
+    await expect(page).toHaveURL(/#work-rag-pdf$/);
+    await expect(page.locator('#work-rag-pdf h3')).toBeInViewport();
+    await expectTextGeometry(page, '#work article h3, #work article p, #work article a');
 
-    const aura = page.locator('.portfolio__work-index').getByRole('link', { name: /AURA/ });
-    await aura.tap();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'project');
-    await expect(page.getByRole('heading', { level: 2, name: 'AURA' })).toBeVisible();
-    await expect(page.locator('.portfolio__poster--aura')).toBeInViewport({ ratio: 0.25 });
-    await expect(page.getByRole('button', { name: /Back to Work/ })).toBeInViewport();
-    await expectWordsStayIntact(page.locator('.portfolio__focus-band h2'), ['AURA']);
-    await expectNoGeometryOverlap(page, '.portfolio__name', '.portfolio__descriptor');
-    await expectNoGeometryOverlap(page, '.portfolio__art-field', '.portfolio__focus-band');
-    const header = await page.locator('.portfolio__header').boundingBox();
-    const focusBand = await page.locator('.portfolio__focus-band').boundingBox();
-    expect(header && focusBand).toBeTruthy();
-    expect(focusBand!.y).toBeGreaterThanOrEqual(header!.y + header!.height + 4);
-    await page.getByRole('button', { name: /Back to Work/ }).tap();
-    await expect(page.locator('.portfolio__scene')).toHaveAttribute('data-state', 'work');
-    await expect(aura).toBeFocused();
+    const beforeScroll = await page.evaluate(() => window.scrollY);
+    const client = await context.newCDPSession(page);
+    const x = Math.min(width - 20, 280);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 720, id: 1 }] });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: 330, id: 1 }] });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(beforeScroll);
+    await client.detach();
     await context.close();
   }
 });
@@ -306,9 +274,15 @@ test('enlarged technical reading and navigation remain present without JavaScrip
   await page.waitForLoadState('load');
   await page.waitForTimeout(150);
   await expect(page.getByRole('heading', { level: 1, name: 'Rakshak D' })).toBeVisible();
+  await expect(page.locator('astro-island')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link')).toHaveText([
+    'Hero', 'Statement', 'Work', 'Also built', 'Toolbox', 'About', 'Contact',
+  ]);
+  await expect(page.locator('#statement')).toContainText("RAG-PDF searches a PDF's text and images and keeps the page and position of every passage it finds.");
   const about = page.locator('#about');
-  await expect(about.getByText(/Malnad College of Engineering in Hassan/)).toBeVisible();
-  await expect(about.getByText(/retrieval systems, local language-model applications and practical AI tools/)).toBeVisible();
+  await expect(about.getByText("I'm pursuing a B.E. in Artificial Intelligence & Machine Learning at Malnad College of Engineering, with graduation expected in 2027.", { exact: true })).toBeVisible();
+  await expect(about.getByText("I'm looking for AI/ML internships and entry-level roles focused on LLMs, retrieval systems, and AI agents.", { exact: true })).toBeVisible();
+  await expect(about.getByText('Open to opportunities in Bengaluru and remote roles.', { exact: true })).toBeVisible();
   await expectTextGeometry(page, '#about h2, #about h3, #about p, #about a');
   const contact = page.locator('#contact');
   for (const href of ['mailto:rakshakmce@gmail.com', 'https://www.linkedin.com/in/rakshak-d', 'https://github.com/Rakshak-D']) {
@@ -319,16 +293,16 @@ test('enlarged technical reading and navigation remain present without JavaScrip
     { id: 'seo-sensei', title: 'SEO-Sensei' },
     { id: 'aura', title: 'AURA' },
   ]) {
-    const introduction = page.locator(`#project-${project.id}`);
+    const introduction = page.locator(`#work-${project.id}`);
     await expect(introduction.getByRole('heading', { name: project.title })).toBeVisible();
-    await expect(introduction.locator('.portfolio__project-summary')).toBeVisible();
-    await expect(introduction.getByRole('link', { name: /View source on GitHub/ })).toHaveCount(0);
-    await expect(introduction.getByRole('link', { name: /View case study/ })).toBeVisible();
+    await expect(introduction.locator('.press-room__project-summary')).toBeVisible();
+    await expect(introduction.getByRole('link', { name: 'View source' })).toBeVisible();
+    await expect(introduction.getByRole('link', { name: 'Read case study' })).toBeVisible();
   }
   const secondary = page.locator('#secondary-work');
   await expect(secondary.getByRole('heading', { name: 'Sentinel' })).toBeVisible();
-  await expect(secondary.getByRole('link', { name: /Sentinel.*case study/i })).toHaveAttribute('href', '/work/sentinel');
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
+  await expect(secondary.getByRole('link', { name: /Read the Sentinel case study/i })).toHaveAttribute('href', '/work/sentinel');
+  await expect(page.getByRole('navigation', { name: 'Main chapter navigation' }).getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contact');
 
   await context.close();
 });
