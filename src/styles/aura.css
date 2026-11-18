@@ -83,6 +83,7 @@
 .aura-study__cover-links a,
 .aura-study__entries nav a,
 .aura-study__optional-links a,
+.aura-study__verification-links a,
 .aura-study__verification a,
 .aura-study__references nav a,
 .aura-study__closing a {
@@ -224,9 +225,11 @@
 .aura-study__entries article > div > p { max-width: 72ch; color: #463b4c; line-height: 1.7; }
 .aura-study__entries nav,
 .aura-study__optional-links,
+.aura-study__verification-links,
 .aura-study__references nav { display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; }
 .aura-study__entries nav a,
 .aura-study__optional-links a,
+.aura-study__verification-links a,
 .aura-study__verification a,
 .aura-study__references nav a { color: #7f3430; }
 .aura-study__optional { border-top: 1px solid rgba(var(--site-ink-rgb),.3); border-bottom: 1px solid rgba(var(--site-ink-rgb),.3); }
@@ -247,6 +250,8 @@
 }
 .aura-study__limits .aura-study__kicker { color: var(--site-mint); }
 .aura-study__limits-heading h2 { color: var(--site-paper); font-size: clamp(2rem, 3.5vw, 3.25rem); }
+.aura-study__limits .case-study__approved-copy { margin: 0; color: rgba(var(--site-paper-rgb),.84); }
+.aura-study__limits-note { grid-column: 2; margin: 0; color: #ded1ee; font-size: 1rem; line-height: 1.5; }
 .aura-study__limits ul { margin: 0; padding-left: 1.25rem; line-height: 1.68; }
 .aura-study__limits li + li { margin-top: .55rem; }
 .aura-study__authorship-note { grid-column: 2; margin: 0; color: #ded1ee; font-size: 1rem; line-height: 1.5; }
@@ -318,10 +323,12 @@
   .aura-study__limits,
   .aura-study__references { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .aura-study__limits { width: 100%; padding: 2rem 1rem; }
+  .aura-study__limits-note { grid-column: 1; }
   .aura-study__authorship-note { grid-column: 1; }
   .aura-study__references { width: 100%; padding: 2rem 1rem; }
   .aura-study__references nav { display: grid; }
-  .aura-study__closing { width: 100%; margin-bottom: 0; padding: .9rem 1rem; }
+  .aura-study__closing { width: 100%; align-items: flex-start; flex-direction: column; margin-bottom: 0; padding: .9rem 1rem; }
+  .aura-study__closing nav { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

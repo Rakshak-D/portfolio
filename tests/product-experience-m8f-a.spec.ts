@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { getMainChapterNavigation } from './press-room-navigation';
 
 const projects = [
-  { slug: 'rag-pdf', route: '/work/rag-pdf', title: /RAG.*PDF/, repo: 'https://github.com/Rakshak-D/rag-pdf', details: '.rag-study__details', overview: '.rag-study__overview', qualifier: '.rag-study__overview-limit', limitations: '.rag-study__limits', limitId: 'limits' },
+  { slug: 'rag-pdf', route: '/work/rag-pdf', title: /RAG.*PDF/, repo: 'https://github.com/Rakshak-D/rag-pdf', details: '.rag-study__details', overview: '.rag-study__overview', qualifier: '.rag-study__overview [data-approved-copy]', limitations: '.rag-study__limits', limitId: 'limits' },
   { slug: 'sentinel', route: '/work/sentinel', title: 'Sentinel', repo: 'https://github.com/Rakshak-D/sentinel', details: '.sentinel-study__details', overview: '.sentinel-study__overview', qualifier: '.sentinel-study__overview-limit', limitations: '.sentinel-study__limits', limitId: 'boundaries' },
-  { slug: 'seo-sensei', route: '/work/seo-sensei', title: /SEO.*Sensei/, repo: 'https://github.com/Rakshak-D/SEO-Sensei', details: '.seo-study__details', overview: '.seo-study__overview', qualifier: '.seo-study__overview-evidence', limitations: '.seo-study__limits', limitId: 'limits' },
-  { slug: 'aura', route: '/work/aura', title: 'AURA', repo: 'https://github.com/Rakshak-D/AURA', details: '.aura-study__details', overview: '.aura-study__overview', qualifier: '.aura-study__overview-limit', limitations: '.aura-study__limits', limitId: 'limits' },
+  { slug: 'seo-sensei', route: '/work/seo-sensei', title: /SEO.*Sensei/, repo: 'https://github.com/Rakshak-D/SEO-Sensei', details: '.seo-study__details', overview: '.seo-study__overview', qualifier: '.seo-study__overview [data-approved-copy]', limitations: '.seo-study__limits', limitId: 'limits' },
+  { slug: 'aura', route: '/work/aura', title: 'AURA', repo: 'https://github.com/Rakshak-D/AURA', details: '.aura-study__details', overview: '.aura-study__overview', qualifier: '.aura-study__overview [data-approved-copy]', limitations: '.aura-study__limits', limitId: 'limits' },
 ] as const;
 
 async function expectNoHorizontalOverflow(page: Page) {

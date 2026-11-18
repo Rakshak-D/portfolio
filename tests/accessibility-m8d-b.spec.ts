@@ -127,7 +127,7 @@ test('representative body and secondary text meet WCAG AA after foreground compo
     { route: '/work/rag-pdf', selector: '.rag-study__opening-foot span' },
     { route: '/work/rag-pdf', selector: '.rag-study__retrieval-join span:nth-child(2)' },
     { route: '/work/rag-pdf', selector: '.rag-study__evidence-rule span' },
-    { route: '/work/rag-pdf', selector: '.rag-study__scope' },
+    { route: '/work/rag-pdf', selector: '#limits [data-approved-copy]' },
     { route: '/work/sentinel', selector: '.sentinel-study__authorship-note' },
     { route: '/work/seo-sensei', selector: '.seo-study__verification-note' },
   ];
@@ -173,6 +173,48 @@ test('representative body and secondary text meet WCAG AA after foreground compo
 
     const ratio = contrastRatio(text.foreground, text.background);
     expect(ratio, `${sample.route} ${sample.selector}; ${text.color} on ${text.backgroundLayers.join(' → ')}`).toBeGreaterThanOrEqual(text.minimum);
+  }
+});
+
+test('SEO-Sensei dark-section kickers retain readable contrast at desktop, mobile, and 200% text', async ({ page }) => {
+  const labels = [
+    { id: 'my-contribution', name: 'My contribution' },
+    { id: 'how-it-works', name: 'How it works' },
+  ];
+  const scenarios = [
+    { width: 390, height: 844, enlarged: false },
+    { width: 1440, height: 900, enlarged: false },
+    { width: 390, height: 844, enlarged: true },
+  ];
+
+  for (const scenario of scenarios) {
+    await page.setViewportSize({ width: scenario.width, height: scenario.height });
+    await page.goto('/work/seo-sensei');
+    if (scenario.enlarged) await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+
+    for (const label of labels) {
+      const kicker = page.locator(`#${label.id} .seo-study__section-heading > .seo-study__kicker`);
+      await expect(kicker).toHaveText(label.name);
+      await expect(kicker).toBeVisible();
+
+      const foreground = await renderedForeground(kicker);
+      const background = await effectiveBackdrop(kicker);
+      const ratio = contrastRatio(foreground, background);
+      expect.soft(
+        ratio,
+        `${label.name} at ${scenario.width}px${scenario.enlarged ? ' with 200% root text' : ''}: ${foreground.join(',')} on ${background.join(',')}`,
+      ).toBeGreaterThanOrEqual(4.5);
+
+      if (scenario.enlarged) {
+        const bounds = await kicker.evaluate((element) => {
+          const rect = element.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth };
+        });
+        expect(bounds.left, `${label.name} should remain within the left viewport edge`).toBeGreaterThanOrEqual(0);
+        expect(bounds.right, `${label.name} should remain within the right viewport edge`).toBeLessThanOrEqual(scenario.width);
+        expect(bounds.scrollWidth, `${label.name} should wrap without clipping`).toBeLessThanOrEqual(bounds.clientWidth);
+      }
+    }
   }
 });
 

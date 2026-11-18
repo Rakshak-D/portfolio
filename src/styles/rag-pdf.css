@@ -373,6 +373,7 @@
   padding: clamp(1.5rem, 3vw, 2.8rem);
   border-left: 5px solid var(--site-coral);
   background: #e4dcd1;
+  color: var(--site-ink);
 }
 .rag-study__limits h2 { max-width: 50rem; margin: .5rem 0 1rem; font-size: clamp(2rem, 4vw, 3.6rem); }
 .rag-study__limits > p:not(.rag-study__kicker) { max-width: 65rem; font-size: 1rem; line-height: 1.65; }

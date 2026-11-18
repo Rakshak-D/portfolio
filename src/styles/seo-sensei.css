@@ -191,6 +191,8 @@
 }
 .seo-study__fetch .seo-study__kicker { color: var(--site-mint); }
 .seo-study__limits .seo-study__kicker { color: var(--site-coral); }
+.seo-study__contribution .seo-study__kicker,
+.seo-study__how .seo-study__kicker { color: var(--site-mint); }
 .seo-study__fetch .seo-study__section-heading > p:last-child,
 .seo-study__limits .seo-study__section-heading > p:last-child { color: rgba(var(--site-paper-rgb),.84); }
 

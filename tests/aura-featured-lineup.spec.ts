@@ -83,7 +83,7 @@ test('AURA case study exposes the overview, verified boundaries, and pinned repo
   await expect(page.getByRole('link', { name: 'Open source repository' })).toHaveAttribute('href', 'https://github.com/Rakshak-D/AURA');
   await expect(page.locator('.aura-study__limits')).toContainText('one host and one Uvicorn worker');
   await expect(page.locator('.aura-study__limits')).toContainText('at-least-once');
-  await expect(page.locator('.aura-study__limits')).toContainText(/not an autonomous assistant/i);
+  await expect(page.locator('.aura-study__limits')).toContainText('does not establish public deployment, an autonomous assistant, or outcomes for users.');
   await expect(page.locator('.aura-study__details')).not.toHaveAttribute('open', '');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow, noarchive');
   const pinnedSourceLinks = page.locator(`.aura-study a[href^="https://github.com/Rakshak-D/AURA/blob/${auraSourceCommit}/"]`);
@@ -100,7 +100,11 @@ test('AURA cover and overview links reach the overview and open technical eviden
   await expect(page).toHaveURL(/#at-a-glance$/);
   await expect(page.locator('.aura-study__overview')).toBeInViewport();
 
-  await page.locator('.aura-study__overview-links a[href="#technical-details"]').click();
+  await page.locator('.aura-study__overview-links a[href="#how-it-works"]').click();
+  await expect(page).toHaveURL(/#how-it-works$/);
+  await expect(page.locator('#how-it-works')).toBeInViewport();
+
+  await page.goto('/work/aura#technical-details');
   await expect(page.locator('.aura-study__details')).toHaveAttribute('open', '');
   await expect(page.locator('#technical-details')).toBeInViewport();
 });
@@ -139,7 +143,9 @@ test('AURA and secondary Sentinel descriptions remain available without JavaScri
   await expect(page.locator('.aura-study__overview')).toBeVisible();
   await page.locator('.aura-study__cover-links a[href="#at-a-glance"]').click();
   await expect(page).toHaveURL(/#at-a-glance$/);
-  await page.locator('.aura-study__overview-links a[href="#technical-details"]').click();
+  await page.locator('.aura-study__overview-links a[href="#how-it-works"]').click();
+  await expect(page.locator('#how-it-works')).toBeInViewport();
+  await page.goto('/work/aura#technical-details');
   await expect(page.locator('.aura-study__details')).toHaveAttribute('open', '');
   await context.close();
 });

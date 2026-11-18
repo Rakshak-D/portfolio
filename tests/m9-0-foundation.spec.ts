@@ -323,9 +323,9 @@ test('primary homepage and case-study controls retain 44px touch targets at narr
 test('homepage explanatory body copy remains at least 16px at narrow mobile widths', async ({ page }) => {
   const pages = [
     { route: '/', selectors: ['.press-room__hero-introduction', '.press-room__project-summary', '#about dd'] },
-    { route: '/work/rag-pdf', selectors: ['.rag-study__scope', '.rag-study__retrieval-note p:not(.rag-study__note-index)', '.rag-study__retrieval-note-line', '.rag-study__evidence-field p', '.rag-study__notebook-record > p:not(.rag-study__kicker)', '.rag-study__limits > p:not(.rag-study__kicker)', '.rag-study__map-notes li'] },
-    { route: '/work/seo-sensei', selectors: ['.seo-study__overview-evidence', '.seo-study__score-note', '.seo-study__caveat', '.seo-study__verification-note'] },
-    { route: '/work/aura', selectors: ['.aura-study__scope', '.aura-study__authorship-note'] },
+    { route: '/work/rag-pdf', selectors: ['.rag-study [data-approved-copy]', '.rag-study__retrieval-note p:not(.rag-study__note-index)', '.rag-study__retrieval-note-line', '.rag-study__evidence-field p', '.rag-study__notebook-record > p:not(.rag-study__kicker)', '.rag-study__map-notes li'] },
+    { route: '/work/seo-sensei', selectors: ['.seo-study [data-approved-copy]', '.seo-study__score-note', '.seo-study__caveat', '.seo-study__verification-note'] },
+    { route: '/work/aura', selectors: ['.aura-study [data-approved-copy]'] },
     { route: '/work/sentinel', selectors: ['.sentinel-study__scope', '.sentinel-study__test-scope', '.sentinel-study__authorship-note'] },
   ];
   for (const width of [390, 320]) {
@@ -376,41 +376,46 @@ test('homepage chapter navigation and case-study headers reflow at all widths an
   }
 });
 
-test('AURA cover retains the original desktop composition and complete caveat wrapping', async ({ page }) => {
+test('AURA retains its title hierarchy and readable approved limitations', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work/aura');
   await page.evaluate(() => document.fonts.ready.then(() => true));
   const desktop = await page.evaluate(() => {
     const title = document.querySelector<HTMLElement>('#aura-study-title')!;
     const deck = document.querySelector<HTMLElement>('.aura-study__deck')!;
-    const scope = document.querySelector<HTMLElement>('.aura-study__scope')!;
+    const limitations = document.querySelector<HTMLElement>('#limits [data-approved-copy]')!;
     const range = document.createRange();
-    range.selectNodeContents(scope);
+    range.selectNodeContents(limitations);
     const titleRect = title.getBoundingClientRect();
     const deckRect = deck.getBoundingClientRect();
-    const scopeRect = scope.getBoundingClientRect();
+    const limitationsRect = limitations.getBoundingClientRect();
     return {
       titleBottom: titleRect.bottom,
       deckTop: deckRect.top,
       deckBottom: deckRect.bottom,
-      scopeTop: scopeRect.top,
-      scopeFontSize: Number.parseFloat(getComputedStyle(scope).fontSize),
-      scopeLineCount: new Set([...range.getClientRects()].map((rect) => Math.round(rect.top * 2) / 2)).size,
-      text: scope.textContent?.trim().replace(/\s+/g, ' '),
+      limitationsTop: limitationsRect.top,
+      limitationsLeft: limitationsRect.left,
+      limitationsRight: limitationsRect.right,
+      limitationsFontSize: Number.parseFloat(getComputedStyle(limitations).fontSize),
+      limitationsLineCount: new Set([...range.getClientRects()].map((rect) => Math.round(rect.top * 2) / 2)).size,
+      text: limitations.textContent?.trim().replace(/\s+/g, ' '),
     };
   });
   expect(desktop.titleBottom).toBeLessThanOrEqual(desktop.deckTop);
-  expect(desktop.deckBottom).toBeLessThanOrEqual(desktop.scopeTop);
-  expect(desktop.scopeLineCount).toBeLessThanOrEqual(3);
-  expect(desktop.scopeFontSize).toBeGreaterThanOrEqual(15.5);
-  expect(desktop.text).toBe('Local model inference and document retrieval are separate optional paths that require provisioned dependencies and artifacts. They were inspected in source, not executed in this review.');
+  expect(desktop.deckBottom).toBeLessThan(desktop.limitationsTop);
+  expect(desktop.limitationsLineCount).toBeGreaterThan(0);
+  expect(desktop.limitationsLeft).toBeGreaterThanOrEqual(0);
+  expect(desktop.limitationsRight).toBeLessThanOrEqual(1440);
+  expect(desktop.limitationsFontSize).toBeGreaterThanOrEqual(15.5);
+  expect(desktop.text).toContain('Application records persist in SQLite.');
+  expect(desktop.text).toContain('Reminder delivery is at-least-once');
   for (const width of [1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: width === 768 ? 1024 : 844 });
     await page.goto('/work/aura');
     const layout = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       viewportWidth: document.documentElement.clientWidth,
-      bodyFontSizes: ['.aura-study__lead', '.aura-study__scope'].map((selector) => Number.parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize)),
+      bodyFontSizes: ['.aura-study__overview [data-approved-copy]', '.aura-study__limits [data-approved-copy]'].map((selector) => Number.parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize)),
     }));
     expect(layout.scrollWidth).toBeLessThanOrEqual(layout.viewportWidth);
     if (width <= 390) expect(layout.bodyFontSizes.every((size) => size >= 16)).toBe(true);

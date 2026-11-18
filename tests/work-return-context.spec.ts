@@ -10,7 +10,7 @@ test('case-study Work links return to the matching index entry through browser h
   for (const project of projects) {
     await page.goto(project.route);
     const workLink = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Work' });
-    await expect(workLink).toHaveAttribute('href', `/?project=${project.id}#work-index`);
+    await expect(workLink).toHaveAttribute('href', `/#work-${project.id}`);
     await workLink.click();
     await expect(page).toHaveURL(new RegExp(`#work-${project.id}$`));
     const entry = page.locator(`#work-${project.id}`);

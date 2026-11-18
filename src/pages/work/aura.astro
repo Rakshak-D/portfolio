@@ -1,33 +1,21 @@
 ---
 import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import CaseStudyShell from '../../components/CaseStudyShell.astro';
 import ProjectPosterArtwork from '../../components/ProjectPosterArtwork';
 import { projectCatalog } from '../../data/homepage';
+import { featuredCaseStudyMetadata } from '../../data/case-study-metadata';
 import '../../styles/aura.css';
 
 const project = projectCatalog.aura;
 const sourceBase = project.sourceUrl;
-const sourceCommit = 'b3e46b8f3f24b67919a396d4b93517fd5dec46b8';
+const sourceCommit = featuredCaseStudyMetadata.aura.sourceRevision;
 const sourceAt = `${sourceBase}/blob/${sourceCommit}`;
 const sourceTree = `${sourceBase}/tree/${sourceCommit}`;
-const workReturnUrl = `/?project=${project.id}#work-index`;
 const description = 'A source-grounded case study of AURA’s authenticated local productivity application, deterministic task scheduling, and separately provisioned model and retrieval paths.';
 ---
 
 <PortfolioLayout title="AURA — Rakshak D" description={description}>
-  <div class="aura-study">
-    <a class="aura-study__skip" href="#main">Skip to case study</a>
-
-    <header class="portfolio__header aura-study__header">
-      <a class="portfolio__mark" href="/" aria-label="RD — Rakshak D home">RD</a>
-      <nav class="portfolio__navigation" aria-label="Main navigation">
-        <a href="/">Home</a>
-        <a href={workReturnUrl}>Work</a>
-        <a href="/#about">About</a>
-        <a href="/#contact">Contact</a>
-      </nav>
-    </header>
-
-    <main id="main">
+  <CaseStudyShell projectId="aura">
       <section class="aura-study__cover" aria-labelledby="aura-study-title">
         <div class="aura-study__cover-rail">
           <span>Engineering case study</span>
@@ -38,17 +26,8 @@ const description = 'A source-grounded case study of AURA’s authenticated loca
           <div class="aura-study__cover-copy">
             <h1 id="aura-study-title">AURA</h1>
             <p class="aura-study__deck">Deterministic routines; optional local intelligence.</p>
-            <p class="aura-study__lead">
-              AURA’s repository implements an authenticated FastAPI application for user-scoped tasks, reminders, routines and chat records.
-              SQLite persists the application state, while explicit rules combine saved routine events and due tasks into a schedule.
-            </p>
-            <p class="aura-study__scope">
-              Local model inference and document retrieval are separate optional paths that require provisioned dependencies and artifacts.
-              They were inspected in source, not executed in this review.
-            </p>
             <div class="aura-study__cover-links">
               <a href="#at-a-glance">At a glance <span aria-hidden="true">↓</span></a>
-              <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository <span aria-hidden="true">↗</span></a>
             </div>
           </div>
 
@@ -67,21 +46,34 @@ const description = 'A source-grounded case study of AURA’s authenticated loca
         </ul>
       </section>
 
-      <section class="aura-study__overview" id="at-a-glance" aria-labelledby="aura-overview-title">
+      <section class="aura-study__overview case-study__narrative" id="at-a-glance" data-case-study-section="overview" aria-labelledby="aura-overview-title">
         <div class="aura-study__overview-head">
-          <p class="aura-study__kicker">At a glance</p>
-          <h2 id="aura-overview-title">The application state stays explicit.</h2>
+          <p class="aura-study__kicker">Overview</p>
+          <h2 id="aura-overview-title">Overview</h2>
         </div>
-        <dl class="aura-study__overview-grid">
-          <div><dt>What</dt><dd>A single-host productivity service for authenticated tasks, reminders, routines and request/response chat.</dd></div>
-          <div><dt>Approach</dt><dd>FastAPI routes pass authenticated user identity to SQLAlchemy-backed SQLite records; scheduling follows explicit rules.</dd></div>
-          <div><dt>Verification</dt><dd>The pinned CI run passed application checks, tests, browser regressions and a localhost container persistence/backup smoke test.</dd></div>
-        </dl>
-        <p class="aura-study__overview-limit">The model and document-retrieval dependencies were not run here. CI does not establish public hosting, model quality, user outcomes or personal authorship of each subsystem.</p>
+        <p class="case-study__approved-copy" data-approved-copy>AURA is a productivity application for authenticated task, routine, schedule, reminder, and chat workflows. In the examined source, application records are stored through SQLAlchemy and SQLite, while the core schedule is assembled with explicit rules. Separate local-model and document-retrieval paths are also present, but they are optional and have not been demonstrated running as part of this review.</p>
         <nav class="aura-study__overview-links" aria-label="Case study sections">
-          <a href="#technical-details">Explore technical evidence <span aria-hidden="true">↓</span></a>
+          <a href="#my-contribution">My contribution <span aria-hidden="true">↓</span></a>
+          <a href="#how-it-works">How it works <span aria-hidden="true">↓</span></a>
+          <a href="#evidence">Evidence <span aria-hidden="true">↓</span></a>
           <a href="#limits">Read limitations <span aria-hidden="true">↓</span></a>
         </nav>
+      </section>
+
+      <section class="aura-study__section case-study__narrative aura-study__contribution" id="my-contribution" data-case-study-section="my-contribution" aria-labelledby="contribution-title">
+        <div class="aura-study__section-heading">
+          <p class="aura-study__kicker">My contribution</p>
+          <h2 id="contribution-title">My contribution</h2>
+          <p class="case-study__approved-copy" data-approved-copy>I developed AURA.</p>
+        </div>
+      </section>
+
+      <section class="aura-study__section case-study__narrative aura-study__how" id="how-it-works" data-case-study-section="how-it-works" aria-labelledby="how-it-works-title">
+        <div class="aura-study__section-heading">
+          <p class="aura-study__kicker">How it works</p>
+          <h2 id="how-it-works-title">How it works</h2>
+          <p class="case-study__approved-copy" data-approved-copy>FastAPI routes handle authenticated requests and user-scoped records. SQLAlchemy persists application data in SQLite. The task and routine workflow uses explicit schedule rules, while a separate reminder service manages due reminders and notification delivery. WebSocket connections carry notifications. The source also defines an authenticated, bounded chat/action path, separate from task planning. The examined deployment supports one host and one Uvicorn worker: scheduler state and WebSocket connections are process-local, so the inspected setup does not support simply adding multiple application workers while keeping those behaviors coordinated. The source also defines a lazy adapter for local inference through <code>llama-cpp-python</code> and a document-retrieval path using SentenceTransformers and ChromaDB. These optional paths are separate from the deterministic task and schedule core. In practice, that means the source-backed story is about saved task and routine state plus rule-based planning; a chat model is not required for the schedule itself. The notification channel is for reminders, not a claim of streaming model responses.</p>
+        </div>
       </section>
 
       <details class="aura-study__details">
@@ -209,38 +201,40 @@ const description = 'A source-grounded case study of AURA’s authenticated loca
         </div>
       </details>
 
-      <section class="aura-study__limits" id="limits" aria-labelledby="aura-limits-title">
-        <div class="aura-study__limits-heading">
-          <p class="aura-study__kicker">Boundaries</p>
-          <h2 id="aura-limits-title">A local productivity core, not an autonomous assistant.</h2>
+      <section class="aura-study__section aura-study__verification case-study__narrative aura-study__approved-evidence" id="evidence" data-case-study-section="evidence" aria-labelledby="evidence-title">
+        <div class="aura-study__section-heading">
+          <p class="aura-study__kicker">Evidence</p>
+          <h2 id="evidence-title">Evidence</h2>
+          <p class="case-study__approved-copy" data-approved-copy>The pinned implementation links below cover the API, persistence models, schedule and reminder services, and optional model/retrieval adapters. Tests at the pin cover authentication, database integrity, and reminder reliability. Together, those checks provide code-level evidence for access boundaries, saved records, and reminder behavior in the tested environment. CI at the same pinned revision passed Python, frontend, browser, container, persistence, and backup-restore checks. That supports the tested behavior in that revision and environment; it is not evidence of public availability or user outcomes.</p>
         </div>
-        <ul>
-          <li>Schedule assembly is deterministic; the repository does not establish autonomous AI planning.</li>
-          <li>Chat is authenticated request/response. A notification WebSocket does not make chat streaming.</li>
-          <li>SQLite, scheduler state and notification connections support one host and one Uvicorn worker; multi-host operation is not established.</li>
-          <li>Reminder delivery is at-least-once. Optional local inference and document retrieval were not run in this review.</li>
-          <li>CI exercised a localhost container. No public service deployment, security guarantee, adoption or outcome metric is claimed.</li>
-        </ul>
-        <p class="aura-study__authorship-note">These claims describe the examined repository and its tests. Individual authorship of each subsystem has not been independently established.</p>
-      </section>
-
-      <section class="aura-study__references" aria-labelledby="aura-references-title">
-        <div>
-          <p class="aura-study__kicker">Source snapshot</p>
-          <h2 id="aura-references-title">AURA at a pinned revision.</h2>
-          <p>Claims on this page refer to the public repository at <code>{sourceCommit}</code>. Later upstream changes are outside this review.</p>
-        </div>
-        <nav aria-label="AURA source snapshot links">
-          <a href={sourceTree} target="_blank" rel="noopener noreferrer">Browse reviewed source ↗</a>
-          <a href={`${sourceBase}/blob/${sourceCommit}/README.md`} target="_blank" rel="noopener noreferrer">Architecture notes ↗</a>
-          <a href={`${sourceAt}/tests/test_ai_security.py`} target="_blank" rel="noopener noreferrer">Action-boundary tests ↗</a>
+        <nav class="aura-study__verification-links" aria-label="AURA evidence references">
+          <a href={`${sourceAt}/backend/app/main.py`} target="_blank" rel="noopener noreferrer">API routes ↗</a>
+          <a href={`${sourceAt}/backend/app/models/sql_models.py`} target="_blank" rel="noopener noreferrer">Persistence models ↗</a>
+          <a href={`${sourceAt}/backend/app/services/schedule_service.py`} target="_blank" rel="noopener noreferrer">Schedule service ↗</a>
+          <a href={`${sourceAt}/tests/test_reminder_reliability.py`} target="_blank" rel="noopener noreferrer">Reminder reliability tests ↗</a>
+          <a href="https://github.com/Rakshak-D/AURA/actions/runs/37729957665" target="_blank" rel="noopener noreferrer">Pinned CI run ↗</a>
         </nav>
       </section>
 
-      <section class="aura-study__closing" aria-label="Return to Work">
-        <p>AURA</p>
-        <a href={workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
+      <section class="aura-study__limits case-study__narrative" id="limits" data-case-study-section="limits" aria-labelledby="aura-limits-title">
+        <div class="aura-study__limits-heading">
+          <p class="aura-study__kicker">Limitations</p>
+          <h2 id="aura-limits-title">Limitations</h2>
+        </div>
+        <p class="case-study__approved-copy" data-approved-copy>Application records persist in SQLite. The reviewed deployment supports one host and one Uvicorn worker; scheduler execution and WebSocket connections rely on that single-process setup. Supporting multiple workers would require additional coordination. Reminder delivery is at-least-once, so retries or a crash can produce duplicate notifications. The local model and retrieval paths were not runtime-verified, and no model-quality result was established. The source manifest names Phi-3 Mini, but no local model was loaded or evaluated for this case study. The source does not establish public deployment, an autonomous assistant, or outcomes for users. “Self-hosted” describes the project’s intended operating model; it should not be read as a public deployment claim.</p>
+        <p class="aura-study__limits-note">The pinned checks do not constitute a general security guarantee.</p>
       </section>
-    </main>
-  </div>
+
+      <section class="aura-study__closing case-study__links" id="links" data-case-study-section="links" aria-labelledby="links-title">
+        <h2 id="links-title">Links</h2>
+        <nav aria-label="AURA project links">
+          <a href={featuredCaseStudyMetadata.aura.workReturnUrl}>Return to Work <span aria-hidden="true">↗</span></a>
+          <a href="/work/aura">Case study route</a>
+          <a href={sourceTree} target="_blank" rel="noopener noreferrer">Pinned source revision ↗</a>
+          <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer">Open source repository ↗</a>
+          <a href={`${sourceAt}/README.md`} target="_blank" rel="noopener noreferrer">Architecture notes ↗</a>
+          <a href={`${sourceAt}/tests/test_ai_security.py`} target="_blank" rel="noopener noreferrer">Action-boundary tests ↗</a>
+        </nav>
+      </section>
+  </CaseStudyShell>
 </PortfolioLayout>
