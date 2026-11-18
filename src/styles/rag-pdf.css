@@ -452,7 +452,7 @@
   .rag-study__map figcaption { margin-top: .6rem; font-size: .86rem; }
   .rag-study__reference-row { gap: 0 .8rem; }
   .rag-study__reference-row a { min-height: 44px; font-size: .9rem; }
-  .rag-study__retrieval-spread { grid-template-columns: 1fr; gap: 1.1rem; }
+  .rag-study__retrieval-spread { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .rag-study__retrieval-note { padding-top: 1rem; }
   .rag-study__retrieval-note h3 { font-size: 1.75rem; }
   .rag-study__retrieval-note p:not(.rag-study__note-index) { font-size: 1rem; }
