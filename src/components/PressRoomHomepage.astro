@@ -202,6 +202,20 @@ const chapterLinks = [
     });
   }
 
+  const projectCaseStudyLinks = document.querySelectorAll<HTMLAnchorElement>('#work article[id^="work-"] a[href^="/work/"]');
+  for (const link of projectCaseStudyLinks) {
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+
+      const workEntry = link.closest<HTMLElement>('#work article[id^="work-"]');
+      if (!workEntry) return;
+
+      const returnUrl = new URL(window.location.href);
+      returnUrl.hash = workEntry.id;
+      window.history.replaceState(window.history.state, '', `${returnUrl.pathname}${returnUrl.search}${returnUrl.hash}`);
+    });
+  }
+
   const legacyProject = new URL(window.location.href).searchParams.get('project');
   if (legacyProject === 'sentinel') {
     window.location.replace('/work/sentinel');
