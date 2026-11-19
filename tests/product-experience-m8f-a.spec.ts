@@ -145,8 +145,8 @@ test('reduced-motion reading, keyboard navigation, and browser history still wor
   await expect(page).toHaveURL(/\/work\/aura$/);
   await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator('#work-aura')).toHaveCount(1);
+  await expect(page).toHaveURL(/#work-aura$/);
+  await expect(page.locator('#work-aura')).toBeInViewport();
   await page.goForward();
   await expect(page).toHaveURL(/\/work\/aura$/);
 });

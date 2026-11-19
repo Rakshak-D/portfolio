@@ -40,7 +40,7 @@ test('AURA is keyboard-reachable and browser Back restores its Work entry', asyn
   await expect(page).toHaveURL(/\/work\/aura$/);
   await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/#work$/);
+  await expect(page).toHaveURL(/#work-aura$/);
   await expect(aura).toBeVisible();
   await expect(aura).toBeInViewport();
   await page.goForward();
@@ -61,8 +61,11 @@ test('AURA case-study link works by touch at mobile and narrow widths', async ({
     await expect(page).toHaveURL(/\/work\/aura$/);
     await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
     await page.goBack();
-    await expect(page).toHaveURL(/#work$/);
-    await expect(page.locator('#work')).toBeInViewport();
+    await expect(page).toHaveURL(/#work-aura$/);
+    await expect(page.locator('#work-aura')).toBeInViewport();
+    await page.goForward();
+    await expect(page).toHaveURL(/\/work\/aura$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
     await context.close();
   }
 });
@@ -181,5 +184,6 @@ test('the See the work action navigates through the index to the AURA case study
   await expect(page).toHaveURL(/\/work\/aura$/);
   await expect(page.getByRole('heading', { level: 1, name: 'AURA' })).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/#work-rag-pdf$/);
+  await expect(page).toHaveURL(/#work-aura$/);
+  await expect(page.locator('#work-aura')).toBeInViewport();
 });

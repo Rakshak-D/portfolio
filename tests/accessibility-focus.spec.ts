@@ -67,7 +67,8 @@ test('keyboard activation opens the selected case study and browser Back returns
   await expect(page).toHaveURL(/\/work\/rag-pdf$/);
   await expect(page.getByRole('heading', { level: 1, name: /RAG.*PDF/ })).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/#work$/);
+  await expect(page).toHaveURL(/#work-rag-pdf$/);
   await expect(page.locator('#work')).toBeInViewport();
+  await expect(page.locator('#work-rag-pdf')).toBeInViewport();
   await expect(page.locator('#work-rag-pdf').getByRole('link', { name: 'Read case study' })).toBeVisible();
 });
