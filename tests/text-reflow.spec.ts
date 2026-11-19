@@ -189,6 +189,8 @@ test('RAG-PDF image retrieval note remains visible at enlarged root text', async
       await expect(paragraph).toBeVisible();
       await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
       await page.evaluate(() => document.fonts.ready);
+      // FontFaceSet readiness can precede layout applying the root-size override.
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
 
       const textMetrics = await paragraph.evaluate((element) => {
         const range = document.createRange();
