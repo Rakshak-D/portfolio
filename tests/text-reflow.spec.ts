@@ -162,6 +162,68 @@ test('homepage chapters, project links and personal sections reflow at 200% root
   }
 });
 
+test('RAG-PDF image retrieval note remains visible at enlarged root text', async ({ browser }) => {
+  for (const { width, scale } of [
+    { width: 320, scale: 200 },
+    { width: 390, scale: 200 },
+    { width: 320, scale: 400 },
+    { width: 390, scale: 400 },
+  ]) {
+    const context = await browser.newContext({
+      baseURL: test.info().project.use.baseURL as string,
+      viewport: { width, height: 844 },
+      reducedMotion: 'reduce',
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto('/work/rag-pdf');
+
+      const details = page.locator('details.rag-study__details');
+      const summary = details.locator(':scope > summary');
+      await summary.focus();
+      await expect(summary).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(details).toHaveJSProperty('open', true);
+
+      const paragraph = page.locator('.rag-study__retrieval-note--image p:not(.rag-study__note-index)');
+      await expect(paragraph).toBeVisible();
+      await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
+      await page.evaluate(() => document.fonts.ready);
+      // FontFaceSet readiness can precede layout applying the root-size override.
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+
+      const textMetrics = await paragraph.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return {
+          lineCount: range.getClientRects().length,
+          fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+          rootFontSize: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+          documentWidth: document.documentElement.scrollWidth,
+        };
+      });
+      expect(textMetrics.rootFontSize, `${width}px at ${scale}% root text`).toBeGreaterThanOrEqual(16 * scale / 100);
+      expect(textMetrics.fontSize, `${width}px at ${scale}% root text`).toBeGreaterThanOrEqual(16 * scale / 100);
+      expect(textMetrics.lineCount).toBeGreaterThan(1);
+      expect(textMetrics.documentWidth).toBeLessThanOrEqual(width);
+      await expectTextGeometry(page, '.rag-study__retrieval-note--image p:not(.rag-study__note-index)');
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('RAG-PDF technical-evidence fragments open the native disclosure', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  for (const fragment of ['technical-details', 'retrieval']) {
+    await page.goto(`/work/rag-pdf#${fragment}`);
+    await expect(page).toHaveURL(new RegExp(`#${fragment}$`));
+    await expect(page.locator('details.rag-study__details')).toHaveJSProperty('open', true);
+    await expect(page.locator(`#${fragment}`)).toBeInViewport();
+  }
+});
+
 const studyCases = [
   {
     path: '/work/seo-sensei',
