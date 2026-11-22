@@ -6,7 +6,7 @@
 }
 
 * { box-sizing: border-box; }
-html { min-width: 320px; scroll-behavior: smooth; }
+html { scroll-behavior: smooth; }
 body { margin: 0; background: #eeece5; color: #171715; }
 button, a { font: inherit; }
 a { color: inherit; }

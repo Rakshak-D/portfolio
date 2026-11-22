@@ -5,7 +5,6 @@ html:has(.seo-study) { scroll-behavior: auto; }
 
 body:has(.rag-study),
 body:has(.seo-study) {
-  min-width: 320px;
   background: var(--site-ink);
   color: var(--site-paper);
   font-family: var(--font-body);
@@ -13,7 +12,6 @@ body:has(.seo-study) {
 
 body:has(.aura-study),
 body:has(.sentinel-study) {
-  min-width: 320px;
   background: var(--site-paper);
   color: var(--site-ink);
   font-family: var(--font-body);
