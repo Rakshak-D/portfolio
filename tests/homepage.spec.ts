@@ -48,6 +48,62 @@ test('the approved Statement is large, readable, and not repeated elsewhere', as
   expect(style.lineHeight).toBeGreaterThan(0);
 });
 
+test('mobile Work fragment keeps its document position while Bricolage loads', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  let releaseFont!: () => void;
+  let resolveFontResponse!: () => void;
+  const fontResponseReady = new Promise<void>((resolve) => {
+    resolveFontResponse = resolve;
+  });
+  const fontRelease = new Promise<void>((resolve) => {
+    releaseFont = resolve;
+  });
+  const fontUrl = '**/fonts/bricolage-grotesque-latin.woff2';
+
+  await page.route(fontUrl, async (route) => {
+    const response = await route.fetch();
+    resolveFontResponse();
+    await fontRelease;
+    await route.fulfill({ response });
+  });
+
+  try {
+    await page.goto('/#work', { waitUntil: 'domcontentloaded' });
+    await fontResponseReady;
+    await page.evaluate(async () => {
+      await Promise.all([
+        document.fonts.load('400 16px "IBM Plex Sans"'),
+        document.fonts.load('italic 24px Fraunces'),
+      ]);
+    });
+
+    const measureGeometry = () => page.evaluate(() => {
+      const statement = document.querySelector<HTMLElement>('#statement > p')!;
+      const work = document.querySelector<HTMLElement>('#work')!;
+      const range = document.createRange();
+      range.selectNodeContents(statement);
+      return {
+        workDocumentTop: work.getBoundingClientRect().top + window.scrollY,
+        statementLines: range.getClientRects().length,
+      };
+    });
+    const beforeFontLoad = await measureGeometry();
+
+    releaseFont();
+    await page.evaluate(async () => {
+      await document.fonts.load('700 28.08px "Bricolage Grotesque"');
+    });
+    const afterFontLoad = await measureGeometry();
+
+    expect(afterFontLoad.statementLines).toBe(beforeFontLoad.statementLines);
+    expect(Math.abs(afterFontLoad.workDocumentTop - beforeFontLoad.workDocumentTop)).toBeLessThanOrEqual(2);
+  } finally {
+    releaseFont();
+    await page.unroute(fontUrl);
+  }
+});
+
 test('the seven primary chapters retain their approved order and stable anchors', async ({ page }) => {
   await page.goto('/');
   const links = (await getMainChapterNavigation(page)).getByRole('link');

@@ -625,7 +625,7 @@ body:has(.press-room) {
     font-size: .94rem;
   }
 
-  .press-room__statement > p { max-width: 24ch; font-size: clamp(1.5rem, 7.2vw, 4.8rem); }
+  .press-room__statement > p { max-width: 330px; font-size: clamp(1.5rem, 7.2vw, 4.8rem); }
 }
 
 @media (max-width: 340px) {
