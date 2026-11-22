@@ -1,6 +1,5 @@
 html:has(.portfolio-home),
 body:has(.portfolio-home) {
-  min-width: 320px;
   min-height: 100%;
   background: var(--site-ink);
 }

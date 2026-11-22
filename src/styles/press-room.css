@@ -4,7 +4,6 @@ html:has(.press-room) {
 }
 
 body:has(.press-room) {
-  min-width: 320px;
   background: var(--site-paper);
   color: var(--site-ink);
   font-family: var(--font-body);
