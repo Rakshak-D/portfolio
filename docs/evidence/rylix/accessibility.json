@@ -1,6 +1,6 @@
 {
-  "browser": "158.0.8127.0",
-  "date": "2026-12-02T08:01:58.128Z",
+  "browser": "156.0.8078.4",
+  "date": "2026-12-02T10:16:24.099Z",
   "accessibility": [
     {
       "name": "desktop home",
@@ -9,7 +9,7 @@
     },
     {
       "name": "open Index dialog",
-      "passes": 26,
+      "passes": 14,
       "violations": []
     },
     {

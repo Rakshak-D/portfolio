@@ -1,22 +1,20 @@
 {
-  "date": "2026-12-02T08:02:02.488Z",
+  "date": "2026-12-02T10:16:28.485Z",
   "url": "http://127.0.0.1:4321",
-  "browser": "158.0.8127.0",
+  "browser": "156.0.8078.4",
   "scenario": "Cold 390×844 Chromium; 4× CPU slowdown; 1.6 Mbps download; 150 ms latency. Lab observation, not field data or a Lighthouse score.",
   "metrics": {
-    "lcp": 920,
+    "lcp": 884,
     "cls": 0.0007711356611313935,
-    "longTasks": [
-      57
-    ],
+    "longTasks": [],
     "paint": [
       {
         "name": "first-paint",
-        "startTime": 920
+        "startTime": 884
       },
       {
         "name": "first-contentful-paint",
-        "startTime": 920
+        "startTime": 884
       }
     ],
     "navigation": [
@@ -24,8 +22,8 @@
         "name": "http://127.0.0.1:4321/",
         "entryType": "navigation",
         "startTime": 0,
-        "duration": 2010,
-        "navigationId": 9998,
+        "duration": 2036.6000000000058,
+        "navigationId": 4770,
         "initiatorType": "navigation",
         "deliveryType": "",
         "nextHopProtocol": "http/1.1",
@@ -39,30 +37,30 @@
         "workerFinalSourceType": "",
         "redirectStart": 0,
         "redirectEnd": 0,
-        "fetchStart": 0.19999999972060323,
-        "domainLookupStart": 0.7999999998137355,
-        "domainLookupEnd": 0.8999999999068677,
-        "connectStart": 0.8999999999068677,
+        "fetchStart": 0.1999999999825377,
+        "domainLookupStart": 1.3999999999941792,
+        "domainLookupEnd": 1.5,
+        "connectStart": 1.5,
         "secureConnectionStart": 0,
-        "connectEnd": 1.1999999997206032,
-        "requestStart": 1.2999999998137355,
-        "responseStart": 151.29999999981374,
+        "connectEnd": 1.6999999999825377,
+        "requestStart": 1.7999999999883585,
+        "responseStart": 4.5,
         "firstInterimResponseStart": 0,
-        "finalResponseHeadersStart": 151.29999999981374,
-        "responseEnd": 1644.8999999999069,
-        "transferSize": 103612,
-        "encodedBodySize": 103312,
-        "decodedBodySize": 103312,
+        "finalResponseHeadersStart": 4.5,
+        "responseEnd": 1675.6000000000058,
+        "transferSize": 104090,
+        "encodedBodySize": 103790,
+        "decodedBodySize": 103790,
         "responseStatus": 200,
         "serverTiming": [],
         "unloadEventStart": 0,
         "unloadEventEnd": 0,
-        "domInteractive": 1650.7999999998137,
-        "domContentLoadedEventStart": 2006.6000000000931,
-        "domContentLoadedEventEnd": 2007.3999999999069,
-        "domComplete": 2010,
-        "loadEventStart": 2010,
-        "loadEventEnd": 2010,
+        "domInteractive": 1684.6000000000058,
+        "domContentLoadedEventStart": 2034.6999999999825,
+        "domContentLoadedEventEnd": 2034.6999999999825,
+        "domComplete": 2036.5,
+        "loadEventStart": 2036.6000000000058,
+        "loadEventEnd": 2036.6000000000058,
         "type": "navigate",
         "redirectCount": 0,
         "activationStart": 0,
@@ -79,37 +77,37 @@
         "name": "/fonts/bricolage-grotesque-latin.woff2",
         "encodedBodySize": 76888,
         "transferSize": 77188,
-        "duration": 1574.6999999997206
+        "duration": 1577.2999999999884
       },
       {
         "name": "/fonts/ibm-plex-sans-latin.woff2",
         "encodedBodySize": 45712,
         "transferSize": 46012,
-        "duration": 1153.3999999999069
+        "duration": 1141.3999999999942
       },
       {
         "name": "/_astro/World.CWjIXFuU.css",
         "encodedBodySize": 15753,
         "transferSize": 16053,
-        "duration": 560.1000000000931
+        "duration": 554.8999999999942
       },
       {
         "name": "/art/iris.webp",
         "encodedBodySize": 90758,
         "transferSize": 91058,
-        "duration": 1645.6999999997206
+        "duration": 1648.5
       },
       {
         "name": "/_astro/index.astro_astro_type_script_index_0_lang.JIN8iW_H.js",
         "encodedBodySize": 33,
         "transferSize": 333,
-        "duration": 164.20000000018626
+        "duration": 163.89999999999418
       },
       {
         "name": "/_astro/experience.BtdVqsz9.js",
         "encodedBodySize": 5459,
         "transferSize": 5759,
-        "duration": 176.60000000009313
+        "duration": 177.20000000001164
       }
     ]
   },

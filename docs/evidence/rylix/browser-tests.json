@@ -1,0 +1,1004 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+      "/home/runner/work/portfolio/portfolio/node_modules/.bin/playwright",
+      "test"
+    ],
+    "configFile": "/home/runner/work/portfolio/portfolio/playwright.config.ts",
+    "rootDir": "/home/runner/work/portfolio/portfolio/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": true,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/Rakshak-D/portfolio/commit/9de8c212408d349942e811d34dc38bf4de3a9c45",
+        "commitHash": "9de8c212408d349942e811d34dc38bf4de3a9c45",
+        "buildHref": "https://github.com/Rakshak-D/portfolio/actions/runs/46859102919"
+      },
+      "gitCommit": {
+        "shortHash": "9de8c21",
+        "hash": "9de8c212408d349942e811d34dc38bf4de3a9c45",
+        "subject": "Restore the exact reviewed Rylix source and capture evidence in the cloud",
+        "body": "Restore the exact reviewed Rylix source and capture evidence in the cloud\n\nRecover the original staged source, dependency lock, eye artwork and drawing generator. Replace the provisional reconstruction without rewriting history. Run regular CI and a branch-scoped evidence workflow; production remains unchanged.",
+        "author": {
+          "name": "Rakshak D",
+          "email": "187289130+Rakshak-D@users.noreply.github.com",
+          "time": 1796206448000
+        },
+        "committer": {
+          "name": "Rakshak D",
+          "email": "187289130+Rakshak-D@users.noreply.github.com",
+          "time": 1796206448000
+        },
+        "branch": "redesign/rylix-afterimage"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/portfolio/portfolio/test-results/browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Rakshak-D/portfolio/commit/9de8c212408d349942e811d34dc38bf4de3a9c45",
+            "commitHash": "9de8c212408d349942e811d34dc38bf4de3a9c45",
+            "buildHref": "https://github.com/Rakshak-D/portfolio/actions/runs/46859102919"
+          },
+          "gitCommit": {
+            "shortHash": "9de8c21",
+            "hash": "9de8c212408d349942e811d34dc38bf4de3a9c45",
+            "subject": "Restore the exact reviewed Rylix source and capture evidence in the cloud",
+            "body": "Restore the exact reviewed Rylix source and capture evidence in the cloud\n\nRecover the original staged source, dependency lock, eye artwork and drawing generator. Replace the provisional reconstruction without rewriting history. Run regular CI and a branch-scoped evidence workflow; production remains unchanged.",
+            "author": {
+              "name": "Rakshak D",
+              "email": "187289130+Rakshak-D@users.noreply.github.com",
+              "time": 1796206448000
+            },
+            "committer": {
+              "name": "Rakshak D",
+              "email": "187289130+Rakshak-D@users.noreply.github.com",
+              "time": 1796206448000
+            },
+            "branch": "redesign/rylix-afterimage"
+          },
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/home/runner/work/portfolio/portfolio/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "experience.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/portfolio/portfolio/test-results/browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/Rakshak-D/portfolio/commit/9de8c212408d349942e811d34dc38bf4de3a9c45",
+            "commitHash": "9de8c212408d349942e811d34dc38bf4de3a9c45",
+            "buildHref": "https://github.com/Rakshak-D/portfolio/actions/runs/46859102919"
+          },
+          "gitCommit": {
+            "shortHash": "9de8c21",
+            "hash": "9de8c212408d349942e811d34dc38bf4de3a9c45",
+            "subject": "Restore the exact reviewed Rylix source and capture evidence in the cloud",
+            "body": "Restore the exact reviewed Rylix source and capture evidence in the cloud\n\nRecover the original staged source, dependency lock, eye artwork and drawing generator. Replace the provisional reconstruction without rewriting history. Run regular CI and a branch-scoped evidence workflow; production remains unchanged.",
+            "author": {
+              "name": "Rakshak D",
+              "email": "187289130+Rakshak-D@users.noreply.github.com",
+              "time": 1796206448000
+            },
+            "committer": {
+              "name": "Rakshak D",
+              "email": "187289130+Rakshak-D@users.noreply.github.com",
+              "time": 1796206448000
+            },
+            "branch": "redesign/rylix-afterimage"
+          },
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/home/runner/work/portfolio/portfolio/tests",
+        "snapshotDir": "/home/runner/work/portfolio/portfolio/tests",
+        "testIgnore": [],
+        "testMatch": "experience.spec.ts",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:4321",
+          "browserName": "chromium",
+          "headless": true,
+          "viewport": {
+            "width": 1366,
+            "height": 900
+          },
+          "reducedMotion": "no-preference",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "launchOptions": {
+            "args": [
+              "--no-sandbox",
+              "--disable-dev-shm-usage",
+              "--no-zygote"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/experience-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node scripts/serve.mjs",
+      "url": "http://127.0.0.1:4321",
+      "reuseExistingServer": false,
+      "timeout": 15000,
+      "stdout": "pipe",
+      "stderr": "pipe"
+    }
+  },
+  "suites": [
+    {
+      "title": "experience.spec.ts",
+      "file": "experience.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "first visit opens both eyes; reload uses the returning-visitor state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5124,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:17.115Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "first-opening-samples",
+                      "contentType": "application/json",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-first-visit-ope-c6b9d-the-returning-visitor-state-chromium/attachments/first-opening-samples-d7012ce474beb347d752df8e53d3556a34b20a90.json"
+                    },
+                    {
+                      "name": "desktop-opening",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-first-visit-ope-c6b9d-the-returning-visitor-state-chromium/attachments/desktop-opening-fe429288496e56368eb9c5b29a1e5f8c8c89abac.png"
+                    },
+                    {
+                      "name": "desktop-returning",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-first-visit-ope-c6b9d-the-returning-visitor-state-chromium/attachments/desktop-returning-58ce66af56aa4cd219329f8cbedae8510e3fcb30.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-96953fa14ba59240512a",
+          "file": "experience.spec.ts",
+          "line": 88,
+          "column": 1
+        },
+        {
+          "title": "pointer response and a deliberate blink change the actual SVG artwork",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1340,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:22.419Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "eye-motion-samples",
+                      "contentType": "application/json",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-pointer-respons-510db-ange-the-actual-SVG-artwork-chromium/attachments/eye-motion-samples-8db0ece58c860b454f909977bc96b6e04086d881.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-da53769f164703497063",
+          "file": "experience.spec.ts",
+          "line": 132,
+          "column": 1
+        },
+        {
+          "title": "settled eyes blink autonomously and return open within the bounded idle interval",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10309,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:23.769Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "idle-blink-samples",
+                      "contentType": "application/json",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-settled-eyes-bl-6c98a-n-the-bounded-idle-interval-chromium/attachments/idle-blink-samples-f2e08db39167a896eb17212e1c68d074520851c1.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-85c963038193a0c85f84",
+          "file": "experience.spec.ts",
+          "line": 147,
+          "column": 1
+        },
+        {
+          "title": "motion can be paused, persists on reload, and stops pointer-driven movement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2467,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:34.089Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "desktop-motion-paused",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-motion-can-be-p-398c8-ops-pointer-driven-movement-chromium/attachments/desktop-motion-paused-722860dd9f21b017f2d878acf8cf12d609cb09fb.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-5910c47cbacb35381442",
+          "file": "experience.spec.ts",
+          "line": 167,
+          "column": 1
+        },
+        {
+          "title": "eyes stop updating out of view while the focus artwork still responds to input",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2550,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:36.567Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "desktop-afterimage",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-eyes-stop-updat-63f80-ork-still-responds-to-input-chromium/attachments/desktop-afterimage-602282f2f432488b0d2daab8d1aeaa80cb68ba27.png"
+                    },
+                    {
+                      "name": "offscreen-eye-samples",
+                      "contentType": "application/json",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-eyes-stop-updat-63f80-ork-still-responds-to-input-chromium/attachments/offscreen-eye-samples-64a34129b594ee5feb275c9f1c7a1aa9306fa018.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-5fddf074c52576dc5ffa",
+          "file": "experience.spec.ts",
+          "line": 183,
+          "column": 1
+        },
+        {
+          "title": "Index supports keyboard entry, contained focus, Escape, and focus restoration",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2424,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:39.128Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "desktop-index-keyboard",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-Index-supports--30cde-scape-and-focus-restoration-chromium/attachments/desktop-index-keyboard-098df36d09b1ed23eb46c60bccd2a20d47f52c9b.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-d20a37cd757cef2ce0c8",
+          "file": "experience.spec.ts",
+          "line": 204,
+          "column": 1
+        },
+        {
+          "title": "native exploration, deep links, refresh and browser Back remain usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 868,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:41.561Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-46bb1e121cab03408391",
+          "file": "experience.spec.ts",
+          "line": 225,
+          "column": 1
+        },
+        {
+          "title": "small-mobile: full scroll has no overflow, broken assets or missing contact",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4389,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:42.439Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "small-mobile-opening-360",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-small-mobile-fu-b0475-n-assets-or-missing-contact-chromium/attachments/small-mobile-opening-360-c5d92b71f5358e0161e40bded9cf6bfbc9af528f.png"
+                    },
+                    {
+                      "name": "small-mobile-afterimage-360",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-small-mobile-fu-b0475-n-assets-or-missing-contact-chromium/attachments/small-mobile-afterimage-360-b1ba2259ef866c4e6226d997162f2271de351b8d.png"
+                    },
+                    {
+                      "name": "small-mobile-contact-360",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-small-mobile-fu-b0475-n-assets-or-missing-contact-chromium/attachments/small-mobile-contact-360-a1b5d47556271bc5b08b1de2f73d490943bedf9d.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-acccb1c900508f0da5a3",
+          "file": "experience.spec.ts",
+          "line": 248,
+          "column": 3
+        },
+        {
+          "title": "mobile: full scroll has no overflow, broken assets or missing contact",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4524,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:46.838Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "mobile-opening-390",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-mobile-full-scr-b111c-n-assets-or-missing-contact-chromium/attachments/mobile-opening-390-cb1595d86790e734807ae0e2895487ca58ccca14.png"
+                    },
+                    {
+                      "name": "mobile-afterimage-390",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-mobile-full-scr-b111c-n-assets-or-missing-contact-chromium/attachments/mobile-afterimage-390-2ef8873e7e5854be69b0e517cdf1785d3de8fdee.png"
+                    },
+                    {
+                      "name": "mobile-contact-390",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-mobile-full-scr-b111c-n-assets-or-missing-contact-chromium/attachments/mobile-contact-390-a94be4a15c76815df20fcd788313631fe2dc7c9e.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-654fef50f1e0a6a652c2",
+          "file": "experience.spec.ts",
+          "line": 248,
+          "column": 3
+        },
+        {
+          "title": "tablet: full scroll has no overflow, broken assets or missing contact",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4466,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:51.372Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "tablet-opening-768",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-tablet-full-scr-1abcf-n-assets-or-missing-contact-chromium/attachments/tablet-opening-768-18484279c3468f3cf137cde07f8bd654dee8b45d.png"
+                    },
+                    {
+                      "name": "tablet-afterimage-768",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-tablet-full-scr-1abcf-n-assets-or-missing-contact-chromium/attachments/tablet-afterimage-768-f3d9a5a69af398ad3c6be97912ca9d8dbcf638b8.png"
+                    },
+                    {
+                      "name": "tablet-contact-768",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-tablet-full-scr-1abcf-n-assets-or-missing-contact-chromium/attachments/tablet-contact-768-f632dd9c5e5ed4075c36b7e0c7252cbd54266ff7.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-afc55b811aeedb242089",
+          "file": "experience.spec.ts",
+          "line": 248,
+          "column": 3
+        },
+        {
+          "title": "laptop: full scroll has no overflow, broken assets or missing contact",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4526,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:15:55.847Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "laptop-opening-1366",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-laptop-full-scr-f9786-n-assets-or-missing-contact-chromium/attachments/laptop-opening-1366-d4581b5dd28b0630d135628077ab64f98de3f764.png"
+                    },
+                    {
+                      "name": "laptop-afterimage-1366",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-laptop-full-scr-f9786-n-assets-or-missing-contact-chromium/attachments/laptop-afterimage-1366-3e91549cd8acd39307be8b0573b47f910aff03e3.png"
+                    },
+                    {
+                      "name": "laptop-contact-1366",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-laptop-full-scr-f9786-n-assets-or-missing-contact-chromium/attachments/laptop-contact-1366-3c53dbefe4818d4861ce33726b3bf329837d84c9.png"
+                    },
+                    {
+                      "name": "browser-performance",
+                      "contentType": "application/json",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-laptop-full-scr-f9786-n-assets-or-missing-contact-chromium/attachments/browser-performance-d9a06f590fae05ee3450717b072d76d6846d6df8.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-4a6076af16fe5d6f069d",
+          "file": "experience.spec.ts",
+          "line": 248,
+          "column": 3
+        },
+        {
+          "title": "wide-desktop: full scroll has no overflow, broken assets or missing contact",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4618,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:00.382Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "wide-desktop-opening-1920",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-wide-desktop-fu-fb4a8-n-assets-or-missing-contact-chromium/attachments/wide-desktop-opening-1920-eea12f50d2f5b779e63d8179fd1bd63d54e9ba00.png"
+                    },
+                    {
+                      "name": "wide-desktop-afterimage-1920",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-wide-desktop-fu-fb4a8-n-assets-or-missing-contact-chromium/attachments/wide-desktop-afterimage-1920-30ff84808f21384d0359656bee2a75fbb2e3fe1f.png"
+                    },
+                    {
+                      "name": "wide-desktop-contact-1920",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-wide-desktop-fu-fb4a8-n-assets-or-missing-contact-chromium/attachments/wide-desktop-contact-1920-73a01f787d0d4c8ca28f46cdd47da00debb7e470.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-bc37b648499383a695ec",
+          "file": "experience.spec.ts",
+          "line": 248,
+          "column": 3
+        },
+        {
+          "title": "touch controls and the focus slider work without hover",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2831,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:05.007Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "touch-index-390",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-touch-controls--bb89b-s-slider-work-without-hover-chromium/attachments/touch-index-390-182d9c489d5cf8ef1ab460fb1b97d3d0a5fb4582.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-ddb8eec27ed50b018ccf",
+          "file": "experience.spec.ts",
+          "line": 294,
+          "column": 1
+        },
+        {
+          "title": "system reduced motion keeps content usable and artwork still",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2400,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:07.849Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "mobile-reduced-motion",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-system-reduced--259ba-nt-usable-and-artwork-still-chromium/attachments/mobile-reduced-motion-6567b80f248a31c77d19ff240ae86b9a5b44f56d.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-eabe7a5a6690a676462e",
+          "file": "experience.spec.ts",
+          "line": 320,
+          "column": 1
+        },
+        {
+          "title": "blocked browser storage does not prevent the experience from starting",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 416,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:10.257Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-9bd8a30e5c690683c0eb",
+          "file": "experience.spec.ts",
+          "line": 335,
+          "column": 1
+        },
+        {
+          "title": "with JavaScript disabled the artwork, exploration and contact remain available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1708,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:10.681Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "mobile-without-javascript",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-with-JavaScript-30660-nd-contact-remain-available-chromium/attachments/mobile-without-javascript-04ff50de6b359ce5c62892cd32b5058280248515.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-56e633cfe9e916f761da",
+          "file": "experience.spec.ts",
+          "line": 356,
+          "column": 1
+        },
+        {
+          "title": "a failed iris image leaves essential navigation and contact usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1163,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:12.397Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-0dfa63dc57d9932338b9",
+          "file": "experience.spec.ts",
+          "line": 370,
+          "column": 1
+        },
+        {
+          "title": "a failed JavaScript module reveals static eyes and leaves native exploration usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4458,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:13.568Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "desktop-module-failure-static-eyes",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/portfolio/portfolio/test-results/browser/experience-a-failed-JavaSc-b911e-s-native-exploration-usable-chromium/attachments/desktop-module-failure-static-eyes-32528428562ba201788c82dd6b12b08ae2557e8d.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-e16db50b2e6f7c589c65",
+          "file": "experience.spec.ts",
+          "line": 381,
+          "column": 1
+        },
+        {
+          "title": "project routes, home links and return navigation follow current publication state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 231,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-02T10:16:18.034Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "116f6b4a9defd92cdbb9-15869b45abb57d006b2d",
+          "file": "experience.spec.ts",
+          "line": 397,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-02T10:15:16.609Z",
+    "duration": 61738.770000000004,
+    "expected": 19,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
