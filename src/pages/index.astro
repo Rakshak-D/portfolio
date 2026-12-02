@@ -1,11 +1,14 @@
 ---
-import '../styles/press-room.css';
-import PressRoomHomepage from '../components/PressRoomHomepage.astro';
-import PortfolioLayout from '../layouts/PortfolioLayout.astro';
-import { homepageContent } from '../data/homepage';
-
-const description = `Portfolio of ${homepageContent.name}, ${homepageContent.professionalDesignation}.`;
+import Icon from '../components/Icon.astro';
+import World from '../layouts/World.astro';
+import Navigation from '../components/Navigation.astro';
+import Eyes from '../components/Eyes.astro';
+import Afterimage from '../components/Afterimage.astro';
+import { publishedProjects } from '../content/projects';
 ---
-<PortfolioLayout title="Rakshak D — AI/ML Developer" description={description}>
-  <PressRoomHomepage />
-</PortfolioLayout>
+<World><Navigation /><main id="main">
+  <section id="top" class="awakening" aria-labelledby="identity-heading"><div class="hero-frame"><div class="eyefield"><Eyes /></div><div class="hero-ident"><h1 id="identity-heading">RYLIX</h1><span class="name-note">Rakshak D</span></div><div class="hero-foot"><span class="identity-field">AI / ML</span><button class="quiet-button blink-button" data-blink data-enhanced aria-label="Blink"><Icon name="blink" />Blink</button><a class="explore-link" href="#afterimage">Explore<Icon name="down" /></a></div><div class="hero-rule" aria-hidden="true"></div></div></section>
+  <Afterimage />
+  {publishedProjects.length > 0 && <section id="work" class="exhibits" aria-labelledby="work-heading"><div class="scene-caption"><span class="scene-number">03</span><h2 id="work-heading">Selected work</h2></div>{publishedProjects.map((project, i) => <article class="exhibit" id={`work-${project.slug}`}><a class="exhibit-link" href={`/work/${project.slug}/`} aria-label={`Explore ${project.title}`}><div class="exhibit-image"><img src={project.media[0].type === 'image' ? project.media[0].src : project.media[0].poster} alt={project.media[0].alt} width={project.media[0].width} height={project.media[0].height} loading="lazy" decoding="async" /></div><div class="exhibit-caption"><span class="scene-number">{String(i + 1).padStart(2, '0')}</span><h3>{project.title}</h3><span class="exhibit-label">{project.exhibitLabel}</span><Icon /></div></a></article>)}</section>}
+  <footer class="contact" id="contact" aria-labelledby="contact-heading"><div class="contact-main"><p class="contact-eyebrow">Contact</p><h2 id="contact-heading">Rakshak D<span class="contact-period">.</span></h2><p class="contact-detail">AI, language models, retrieval, agents.</p><a class="email-link" href="mailto:rakshakmce@gmail.com">rakshakmce@gmail.com<Icon /></a></div><div class="contact-bottom"><a class="return-link" href="#top" aria-label="Back to the eyes"><svg viewBox="0 0 70 22" fill="none" aria-hidden="true"><path d="M1 11Q15 1 29 11Q15 21 1 11M41 11Q55 1 69 11Q55 21 41 11" stroke="currentColor" /><circle cx="15" cy="11" r="3" fill="currentColor" /><circle cx="55" cy="11" r="3" fill="currentColor" /></svg><span>Back to the eyes</span><Icon name="up" /></a><div class="social-links"><a href="https://github.com/Rakshak-D" target="_blank" rel="noopener noreferrer">GitHub <Icon /></a><a href="https://www.linkedin.com/in/rakshak-d" target="_blank" rel="noopener noreferrer">LinkedIn <Icon /></a></div><span class="copyright">Rylix · {new Date().getUTCFullYear()}</span></div></footer>
+</main><script>import '../scripts/experience';</script></World>

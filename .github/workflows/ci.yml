@@ -30,6 +30,9 @@ jobs:
       - name: Check Astro and TypeScript
         run: npm run check
 
+      - name: Verify publication rules
+        run: npm run test:content
+
       - name: Build static site
         run: npm run build
 

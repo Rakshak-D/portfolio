@@ -1,55 +1,57 @@
-# Rakshak D — Developer Portfolio
+# Rylix — Afterimage
 
-A private, non-indexable portfolio for Rakshak D, a final-year B.E. AI/ML student. It presents verified project introductions, three source-grounded engineering case studies, and concise About and Contact sections.
+Rakshak D's personal digital space. Two eyes open in darkness, respond to the visitor, and give way to an interactive silver-line drawing. Contact stays a single quiet ending. Project exhibits appear only when their content is ready.
 
-## Application
+## Run
 
-The site is generated as a static Astro application. Astro owns the page and case-study structure; the homepage uses one React island for the identity-to-Work and spatial project-selection interactions. Strict TypeScript and custom CSS support the implementation. Project summaries and poster selection are kept in shared production data, while case-study narratives cite pinned upstream source evidence.
-
-Production routes:
-
-- `/` — identity, Work, About, and Contact.
-- `/work/rag-pdf` — experimental notebook pipeline case study.
-- `/work/sentinel` — local CLI and evidence-handling case study.
-- `/work/seo-sensei` — webpage SEO analysis case study.
-
-All four routes retain `noindex, nofollow, noarchive`. This is indexing guidance, not access control. The repository is private and the site has not been deployed.
-
-## Local development
-
-Requirements: Node.js `>=22.23.4` and npm `11.12.1` (locked in `package.json`).
+Node **24.x** and npm **11.12.1** are recorded in the project configuration.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Available checks:
-
 ```sh
 npm run check
+npm run test:content
 npm run build
+npx playwright install chromium
 npm run test:e2e
-npm run preview
+npm run review
 ```
 
-`npm run test:e2e` builds the static site and runs the Playwright Chromium suite against a local production preview. Test screenshots are written to ignored `test-results/`; curated review evidence is kept separately under `docs/portfolio/evidence/`.
+`npm run preview` serves the production output at `http://127.0.0.1:4321`. `npm run review` starts its own local server, scans actual browser states with axe, checks motion/focus behavior, captures review images, and records a clearly labelled throttled loading observation. Close an existing preview before running either automated server. Set `PORTFOLIO_BASE_URL` to check a deployed site instead. The optional `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` selects an installed test browser.
 
-## Project structure
+## Structure
 
-- `src/pages/` — homepage and three static case-study routes.
-- `src/components/` — homepage interaction and shared project poster artwork.
-- `src/data/` — verified homepage content and poster identifiers.
-- `src/styles/` — global, homepage, and case-study styles.
-- `public/fonts/` — locally hosted font files and their SIL Open Font License texts.
-- `docs/portfolio/PROJECT_EVIDENCE.md` — pinned source evidence and claim boundaries.
-- `docs/portfolio/PROJECT_LEDGER.md` — current implementation and development record.
-- `docs/portfolio/RELEASE_READINESS.md` — release gates and audit status.
+- `src/components/Eyes.astro` — independent eye layers and original iris texture.
+- `src/scripts/eye-shape.ts` — shared static and animated eyelid geometry.
+- `src/scripts/experience.ts` — entrance, gaze, blinking, visibility suspension, Index and motion preference.
+- `src/scripts/ribbon.ts` — original interactive line drawing, also rendered statically.
+- `src/content/projects.ts` — build-time catalogue and publication validation.
+- `src/pages/work/[slug].astro` — generated exhibits for published entries only.
+- `public/art/iris.webp` — optimized original iris asset.
+- `docs/studies/` — three original interactive studies and the selection record.
+- `docs/evidence/rylix/` — actual browser screenshots, motion samples, accessibility and loading observations.
 
-The artwork is authored as SVG/CSS for this site; no stock artwork is used. The bundled Bricolage Grotesque, Fraunces, and IBM Plex Sans font files include their OFL license texts. No repository-wide source-code license has been declared.
+Astro generates static pages. The browser receives a small TypeScript-built motion module, SVG/CSS, and self-hosted fonts. There is no React runtime, WebGL, AI inference, analytics, external font service, or required backend. Source and development dependencies are pinned in the lockfile.
 
-## Content integrity and status
+## Publishing a project
 
-Project descriptions are limited to behavior supported by inspected source and tests. Individual contribution scope, achievements, performance claims, deployment history, résumé availability, and direct contact details are not inferred from repository ownership or project discussions. Known gaps and excluded claims are recorded in the evidence inventory.
+Follow [docs/ADDING_PROJECTS.md](docs/ADDING_PROJECTS.md). RAG-PDF, SEO-Sensei, and Dock are presently drafts because the specific requested versions have not been verified as ready. Their names, content and routes do not enter the public build. A draft is not a public placeholder.
 
-This is an unreleased development repository. Publication approval, résumé/contact decisions, final manual accessibility review, hosting and deployment verification remain open. No deployed URL or production-readiness claim is made.
+To publish, capture the actual application at a verified commit, add local media and its provenance, replace the draft record with a valid published record, and run the normal verification commands. The shared exhibit layout and tests adapt to publication state. `order` controls placement. Returning an entry to draft removes its route; remove its public media too.
+
+## Motion and access
+
+First visits get a short asynchronous eye opening. Returning visitors, reduced-motion visitors and delayed enhancement get immediate artwork. Ordinary scrolling always works. The motion control persists a manual pause. Eye animation runs only for an entrance, a short blink, or a gaze adjustment; it stops offscreen and in hidden tabs. Native links, a native dialog, native range input, keyboard focus, and a no-JavaScript version preserve navigation.
+
+## Release and recovery
+
+The original main implementation is preserved at `checkpoint/pre-rylix-2026-12-02`, commit `572fd1c331850920efe3ecdec147e277f1d4213a`. The existing Vercel project is `rakshak-portfolio-preview`; its historical READY preview is retained because it predates main and has no verified Git SHA. See [docs/DEPLOYMENT_BASELINE.md](docs/DEPLOYMENT_BASELINE.md) and the final release record for deployment evidence and limitations.
+
+The portfolio is intended for public production. Preview/local builds retain `noindex`; Vercel production builds allow indexing. The repository's `private` package setting prevents accidental npm publication and does not describe GitHub visibility.
+
+## Artwork and fonts
+
+See [docs/ARTWORK.md](docs/ARTWORK.md). No artwork or code was copied from the reference website. The self-hosted Bricolage Grotesque and IBM Plex Sans files retain their SIL Open Font License texts in `public/fonts/`. No repository-wide source-code license is added by this redesign.

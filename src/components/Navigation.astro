@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+import { publishedProjects } from '../content/projects';
+---
+<header class="world-header"><a class="wordmark" href="/" aria-label="Rylix home">RYLIX<span class="brand-point" aria-hidden="true">.</span></a><div class="header-actions"><button class="motion-toggle quiet-button" data-motion-toggle data-enhanced aria-label="Pause motion"><Icon name="pause" /><Icon name="play" /><span data-motion-label>Pause motion</span></button><button class="index-trigger quiet-button" data-open-index data-enhanced aria-label="Index" aria-haspopup="dialog">Index<span aria-hidden="true">+</span></button><noscript><a href="/#contact">Contact</a></noscript></div></header>
+<dialog id="index-panel" class="index-panel" aria-labelledby="index-heading"><div class="index-top"><h2 id="index-heading">Index</h2><button class="quiet-button close-index" data-close-index aria-label="Close index">Close<span aria-hidden="true">×</span></button></div><nav aria-label="Index"><a href="/#top"><span>01</span>Look<Icon /></a><a href="/#afterimage"><span>02</span>Afterimage<Icon /></a>{publishedProjects.length > 0 && <a href="/#work"><span>03</span>Selected work<Icon /></a>}<a href="/#contact"><span>{publishedProjects.length > 0 ? '04' : '03'}</span>Contact<Icon /></a></nav><div class="index-bottom"><p>Rakshak D <span>Rylix</span></p><a href="https://github.com/Rakshak-D" target="_blank" rel="noopener noreferrer">GitHub <Icon /></a></div></dialog>
+<style is:global>
+  .motion-toggle .icon-play { display: none; }
+  html[data-motion='reduced'] .motion-toggle .icon-play { display: block; }
+  html[data-motion='reduced'] .motion-toggle .icon-pause { display: none; }
+</style>

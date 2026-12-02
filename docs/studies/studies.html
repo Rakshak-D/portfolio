@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Rylix — three visual studies</title>
+  <style>
+    :root {color-scheme:dark;font-family:Arial,Helvetica,sans-serif;background:#030405;color:#deded9}
+    * {box-sizing:border-box}
+    html {scroll-behavior:smooth}
+    body {margin:0;overflow-x:hidden}
+    button,a {-webkit-tap-highlight-color:transparent}
+    button {font:inherit;color:inherit;cursor:pointer}
+    a {color:inherit;text-decoration:none}
+    button:focus-visible,a:focus-visible {outline:1px solid #d6edff;outline-offset:7px}
+    .chooser {position:fixed;z-index:20;top:20px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;background:#0b0c0df2;border:1px solid #2c2d30}
+    .chooser button {background:none;border:0;padding:10px 15px;font-size:11px;letter-spacing:.08em;color:#a8a9aa;white-space:nowrap}
+    .chooser button[aria-pressed=true] {background:#dddcd6;color:#08090a}
+    .study {display:none}
+    .study.active {display:block}
+    .hero {position:relative;min-height:900px;height:100svh;isolation:isolate;overflow:hidden}
+    .topline {position:absolute;z-index:4;left:3.6vw;right:3.6vw;top:42px;display:flex;justify-content:space-between;align-items:flex-start;font-size:10px;line-height:1.8;letter-spacing:.14em;text-transform:uppercase}
+    .topline .muted {color:#797e82}
+    .wordmark {font-size:14px;font-weight:600;letter-spacing:.18em}
+    .coordinates {font-size:10px;letter-spacing:.13em;color:#757a80;line-height:1.8}
+    .scroll-cue {position:absolute;z-index:5;bottom:30px;right:3.6vw;display:flex;gap:24px;align-items:center;font-size:11px;letter-spacing:.1em}
+    .scroll-cue::after {content:'↓';font-size:20px;font-weight:400}
+    .eyes {position:absolute;z-index:2;left:50%;top:45%;width:min(78vw,1050px);transform:translate(-50%,-50%)}
+    .eyes svg {width:100%;height:auto;display:block;overflow:visible}
+    .eye-move {transition:transform 120ms linear}
+    .under {position:relative;min-height:100svh;overflow:hidden}
+    .footer {display:flex;justify-content:space-between;align-items:center;padding:44px 3.6vw;border-top:1px solid #25272a;font-size:11px;letter-spacing:.06em}
+    .footer nav {display:flex;gap:32px}
+    .footer a:hover {text-decoration:underline;text-underline-offset:5px}
+    .afterimage {background:#030405}
+    .afterimage .hero::after {content:'';position:absolute;z-index:0;left:0;right:0;bottom:0;height:40%;background:linear-gradient(0deg,#11151b00,#11151b08)}
+    .afterimage .big-name {position:absolute;left:-.015em;bottom:-.15em;margin:0;font-family:Arial Black,Arial,sans-serif;font-size:25vw;font-weight:900;line-height:.9;letter-spacing:-.085em;color:#bbbfc3;transform:scaleY(.95);opacity:.94}
+    .afterimage .eye-footnote {position:absolute;left:50%;top:64%;transform:translateX(-50%);color:#656d76;letter-spacing:.19em;font-size:9px;text-transform:uppercase}
+    .afterimage .under {display:grid;place-items:center;background:#050607}
+    .ribbon {position:absolute;width:min(1200px,110vw);height:650px;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.6}
+    .afterimage .under-name {position:relative;z-index:2;font-family:Georgia,serif;font-style:italic;font-size:clamp(40px,6vw,90px);font-weight:400;letter-spacing:-.05em;text-align:center;margin:0}
+    .afterimage .under-name small {display:block;font-family:Arial,sans-serif;font-size:10px;letter-spacing:.18em;font-style:normal;margin-top:24px;text-transform:uppercase;color:#9b9ea2}
+    .stereoscope {background:#090a08;color:#c9c9ba}
+    .stereoscope .hero {min-height:900px;background:radial-gradient(ellipse at 50% 70%,#151711 0,transparent 54%)}
+    .stereoscope .topline {border-bottom:1px solid #31332c;padding-bottom:25px}
+    .stereoscope .big-name {position:absolute;left:50%;top:11%;transform:translateX(-50%);margin:0;width:92.8%;display:flex;justify-content:space-between;font-family:Georgia,serif;font-weight:400;font-size:clamp(120px,17vw,270px);line-height:1;letter-spacing:-.075em;color:#c9c8b7}
+    .stereoscope .aperture-pair {position:absolute;inset:26% 17% 10%;display:flex;justify-content:space-between;gap:4vw}
+    .stereoscope .aperture {position:relative;width:44%;height:100%;overflow:hidden;border-radius:50%;border:1px solid #777a5c;background:#181c16;box-shadow:inset 0 0 50px 15px #000;transform:rotate(-8deg)}
+    .stereoscope .aperture:nth-child(2) {transform:rotate(8deg) translateY(-5%)}
+    .topographic {position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+    .stereoscope .aperture::after {content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 80px 36px #090a08;pointer-events:none}
+    .aperture .iris-window {position:absolute;inset:25% -30%;transform:rotate(8deg)}
+    .aperture:nth-child(2) .iris-window {transform:rotate(-8deg)}
+    .iris-window svg {width:100%;height:100%}
+    .stereoscope .bottom-id {position:absolute;left:3.6vw;bottom:40px;display:flex;align-items:baseline;gap:24px}
+    .bottom-id strong {font-size:13px;font-weight:400;letter-spacing:.15em}
+    .bottom-id span {font:italic 13px Georgia,serif;color:#8f9481}
+    .stereoscope .under {padding:80px 0 0;min-height:auto}
+    .rail-heading {padding:0 3.6vw 32px;display:flex;justify-content:space-between;align-items:center}
+    .rail-heading h2 {font:italic 42px Georgia,serif;font-weight:400;margin:0;letter-spacing:-.05em}
+    .rail-controls {display:flex;gap:12px}
+    .rail-controls button {background:none;border:1px solid #414439;width:50px;height:50px;font-size:23px}
+    .rail-controls button:hover {background:#c9c8b7;color:#090a08}
+    .study-rail {display:flex;gap:4vw;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#777a5c #11130e;padding:0 3.6vw 70px}
+    .plate {position:relative;flex:0 0 65vw;min-width:300px;aspect-ratio:1.5;scroll-snap-align:center;background:#10130d;overflow:hidden;border-top:1px solid #484e3a}
+    .plate:nth-child(2) {background:#161a12}
+    .plate:nth-child(3) {background:#0e110c}
+    .plate svg {position:absolute;width:100%;height:100%;inset:0}
+    .plate span {position:absolute;z-index:3;bottom:25px;left:27px;font:italic 22px Georgia,serif;color:#b1b69e}
+    .palimpsest {background:#0b0b0b;color:#dbd8d1}
+    .palimpsest .hero {background:linear-gradient(110deg,#0c0c0c,#080808 63%,#151515);min-height:900px}
+    .palimpsest .hero::before {content:'';position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.28' d='M0 0h180v180H0z'/%3E%3C/svg%3E");pointer-events:none}
+    .palimpsest .topline {font-family:Georgia,serif;font-size:13px;text-transform:none;letter-spacing:0;top:38px}
+    .palimpsest .wordmark {font-family:Georgia,serif;font-style:italic;font-size:22px;font-weight:400;letter-spacing:-.05em}
+    .palimpsest .eyes {width:min(100vw,1300px);top:48%;filter:grayscale(1);transform:translate(-50%,-50%) rotate(-3deg)}
+    .palimpsest .big-name {position:absolute;left:6%;bottom:-.18em;margin:0;font-family:Georgia,serif;font-weight:400;font-style:italic;font-size:28vw;line-height:1;letter-spacing:-.075em;color:#d0cec7}
+    .palimpsest .vertical-id {position:absolute;right:3.6vw;top:32%;writing-mode:vertical-rl;letter-spacing:.22em;font-size:9px;color:#96948e}
+    .palimpsest .under {display:grid;place-items:center;min-height:110svh;background:#0b0b0b}
+    .palimpsest .curtain {position:absolute;width:42%;height:100%;top:0;background:#0a0a0a;z-index:3;will-change:transform}
+    .palimpsest .curtain.left {left:0;border-right:1px solid #403f3c}
+    .palimpsest .curtain.right {right:0;border-left:1px solid #403f3c}
+    .palimpsest .under svg {position:absolute;width:85%;height:90%;inset:5% 7.5%;opacity:.36}
+    .palimpsest .under h2 {font-family:Georgia,serif;font-size:clamp(48px,8vw,125px);font-weight:400;line-height:1.15;letter-spacing:-.055em;text-align:center;position:relative;z-index:2}
+    .palimpsest .under h2 span {display:block;font-style:italic}
+    .study-note {padding:22px 3.6vw;color:#777;font-size:11px;border-top:1px solid #222;line-height:1.6}
+    @media(max-width:760px) {
+      .chooser {top:14px;max-width:calc(100vw - 28px)}
+      .chooser button {font-size:9px;padding:10px 9px;letter-spacing:.02em}
+      .hero,.stereoscope .hero,.palimpsest .hero {min-height:720px;height:100svh}
+      .topline,.palimpsest .topline {top:83px;left:24px;right:24px}
+      .topline {font-size:9px}
+      .wordmark {font-size:12px}
+      .eyes {width:110vw;top:44%}
+      .afterimage .big-name {font-size:31vw;bottom:100px;left:-.04em}
+      .afterimage .eye-footnote {top:57%;font-size:8px;white-space:nowrap}
+      .scroll-cue {bottom:28px;right:24px;font-size:10px}
+      .under {min-height:80svh}
+      .ribbon {width:180vw;opacity:.45}
+      .footer {padding:32px 24px;gap:30px;align-items:flex-start;line-height:1.8;font-size:10px}
+      .footer nav {gap:18px}
+      .stereoscope .topline {padding-bottom:16px}
+      .stereoscope .big-name {top:24%;font-size:24vw;width:88%}
+      .stereoscope .aperture-pair {inset:36% 11% 19%;gap:6vw}
+      .stereoscope .aperture {width:47%}
+      .stereoscope .bottom-id {left:24px;bottom:93px;gap:14px}
+      .bottom-id strong {font-size:10px}
+      .bottom-id span {font-size:12px}
+      .rail-heading {padding:0 24px 28px;gap:25px}
+      .rail-heading h2 {font-size:32px}
+      .rail-controls button {width:44px;height:44px}
+      .study-rail {padding:0 24px 48px;gap:24px}
+      .plate {flex-basis:85vw;min-width:0;aspect-ratio:.85}
+      .palimpsest .eyes {width:128vw;top:43%;left:48%}
+      .palimpsest .big-name {font-size:35vw;left:4%;bottom:100px}
+      .palimpsest .vertical-id {right:24px;top:28%;font-size:8px}
+      .palimpsest .under {min-height:90svh}
+      .palimpsest .curtain {width:30%}
+      .study-note {padding:20px 24px}
+    }
+    @media(prefers-reduced-motion:reduce) {
+      html {scroll-behavior:auto}
+      *,*::before,*::after {transition:none!important;animation:none!important}
+      .palimpsest .curtain {display:none}
+    }
+  </style>
+</head>
+<body>
+  <nav class="chooser" aria-label="Choose visual study">
+    <button type="button" data-study="afterimage" aria-pressed="true">A / Afterimage</button>
+    <button type="button" data-study="stereoscope" aria-pressed="false">B / Stereoscope</button>
+    <button type="button" data-study="palimpsest" aria-pressed="false">C / Palimpsest</button>
+  </nav>
+
+  <main class="study afterimage active" id="afterimage">
+    <section class="hero" aria-label="Afterimage visual study">
+      <header class="topline"><a class="wordmark" href="#afterimage-depth">Rylix</a><span>Rakshak D<br><span class="muted">AI / ML</span></span></header>
+      <div class="eyes" data-eyes="afterimage" aria-hidden="true"></div>
+      <span class="eye-footnote">Move. They notice.</span>
+      <h1 class="big-name">RYLIX</h1>
+      <a class="scroll-cue" href="#afterimage-depth">Continue</a>
+    </section>
+    <section class="under" id="afterimage-depth" aria-label="Afterimage depth study">
+      <svg class="ribbon" viewBox="0 0 1200 650" data-ribbon aria-hidden="true"></svg>
+      <h2 class="under-name">Rakshak D<small>Rylix</small></h2>
+    </section>
+    <footer class="footer"><span>Rakshak D / Rylix</span><nav aria-label="Afterimage links"><a href="https://github.com/Rakshak-D">GitHub ↗</a><a href="mailto:rakshakmce@gmail.com">Email ↗</a></nav></footer>
+  </main>
+
+  <main class="study stereoscope" id="stereoscope" hidden>
+    <section class="hero" aria-label="Stereoscope visual study">
+      <header class="topline"><a class="wordmark" href="#stereoscope-depth">Rylix</a><span class="muted">Rakshak D<br>AI / ML</span></header>
+      <h1 class="big-name"><span>RY</span><span>LIX</span></h1>
+      <div class="aperture-pair" aria-hidden="true">
+        <div class="aperture"><svg class="topographic" viewBox="0 0 360 580" data-topography="1"></svg><div class="iris-window" data-single-eye="left"></div></div>
+        <div class="aperture"><svg class="topographic" viewBox="0 0 360 580" data-topography="2"></svg><div class="iris-window" data-single-eye="right"></div></div>
+      </div>
+      <div class="bottom-id"><strong>RAKSHAK D</strong><span>Rylix</span></div>
+      <a class="scroll-cue" href="#stereoscope-depth">Continue</a>
+    </section>
+    <section class="under" id="stereoscope-depth" aria-label="Stereoscope horizontal artwork study">
+      <div class="rail-heading"><h2>Studies in perception</h2><div class="rail-controls"><button type="button" data-rail="-1" aria-label="Previous artwork">←</button><button type="button" data-rail="1" aria-label="Next artwork">→</button></div></div>
+      <div class="study-rail" tabindex="0" aria-label="Three original abstract artworks; scroll horizontally">
+        <div class="plate"><svg viewBox="0 0 1000 700" data-plate="0" aria-hidden="true"></svg><span>Contour</span></div>
+        <div class="plate"><svg viewBox="0 0 1000 700" data-plate="1" aria-hidden="true"></svg><span>Interval</span></div>
+        <div class="plate"><svg viewBox="0 0 1000 700" data-plate="2" aria-hidden="true"></svg><span>Distance</span></div>
+      </div>
+    </section>
+    <footer class="footer"><span>Rakshak D / Rylix</span><nav aria-label="Stereoscope links"><a href="https://github.com/Rakshak-D">GitHub ↗</a><a href="mailto:rakshakmce@gmail.com">Email ↗</a></nav></footer>
+  </main>
+
+  <main class="study palimpsest" id="palimpsest" hidden>
+    <section class="hero" aria-label="Palimpsest visual study">
+      <header class="topline"><a class="wordmark" href="#palimpsest-depth">Rylix</a><span>Rakshak D</span></header>
+      <span class="vertical-id">AI / ML · RAKSHAK D</span>
+      <div class="eyes" data-eyes="palimpsest" aria-hidden="true"></div>
+      <h1 class="big-name">Rylix</h1>
+      <a class="scroll-cue" href="#palimpsest-depth">Continue</a>
+    </section>
+    <section class="under" id="palimpsest-depth" aria-label="Palimpsest curtain study">
+      <div class="curtain left" aria-hidden="true"></div><div class="curtain right" aria-hidden="true"></div>
+      <svg viewBox="0 0 1000 900" data-charcoal aria-hidden="true"></svg>
+      <h2>Rakshak<span>D.</span></h2>
+    </section>
+    <footer class="footer"><span>Rakshak D / Rylix</span><nav aria-label="Palimpsest links"><a href="https://github.com/Rakshak-D">GitHub ↗</a><a href="mailto:rakshakmce@gmail.com">Email ↗</a></nav></footer>
+  </main>
+
+  <aside class="study-note">Design studies, December 2026. Original procedural artwork. These are compositions for comparison; no project content is published here.</aside>
+  <script>
+    const NS='http://www.w3.org/2000/svg';
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const motions=[];
+    let active='afterimage', start=performance.now(), raf=0, pointer={x:0,y:0}, smooth={x:0,y:0}, seed=71129;
+    function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+    function path(points){return points.map((p,i)=>(i?'L':'M')+p.map(x=>x.toFixed(2)).join(',')).join(' ')}
+    function create(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e}
+    function lid(o,mirror=false){const t=1-o,edge=mirror?7:-7;return `M 35 145 C 95 ${143-65*o} 183 ${136-84*o} 270 ${145+edge} C 187 ${148+54*o} 95 ${151+64*o} 35 145 Z`}
+    function eyeMarkup(kind,id,mirror=false){
+      const blue=kind==='afterimage',chalk=kind==='palimpsest';
+      const accent=blue?'#8fc7ed':chalk?'#c8c6c0':'#aebc86';
+      const svg=create('svg',{viewBox:'0 0 310 280'});
+      const defs=create('defs',{},svg);
+      const grad=create('radialGradient',{id:`iris-${id}`,cx:'50%',cy:'45%',r:'54%'},defs);
+      for(const[o,c]of [[0,'#010204'],[.28,'#070e14'],[.38,accent],[.53,blue?'#367095':chalk?'#53524f':'#63744c'],[.73,blue?'#153448':'#242b20'],[.98,'#020406']])create('stop',{offset:o,'stop-color':c},grad);
+      const shell=create('radialGradient',{id:`shell-${id}`},defs);
+      create('stop',{offset:0,'stop-color':blue?'#2c363e':chalk?'#454440':'#2f3724'},shell);create('stop',{offset:1,'stop-color':'#030405'},shell);
+      const clip=create('clipPath',{id:`clip-${id}`},defs);const lidPath=create('path',{d:lid(1,mirror)},clip);
+      const eye=create('g',{'clip-path':`url(#clip-${id})`},svg);
+      create('path',{d:lid(1,mirror),fill:`url(#shell-${id})`},eye);
+      const moving=create('g',{'class':'eye-move'},eye);
+      create('circle',{cx:158,cy:145,r:64,fill:`url(#iris-${id})`,stroke:'#030405','stroke-width':3},moving);
+      for(let i=0;i<286;i++){
+        const a=i/286*Math.PI*2, r0=22+random()*13,r1=48+random()*14,k=random()*.17-.08;
+        const p=[];for(let j=0;j<5;j++){const r=r0+(r1-r0)*j/4;const aa=a+Math.sin(j*1.7+i)*k; p.push([158+Math.cos(aa)*r,145+Math.sin(aa)*r]);}
+        create('path',{d:path(p),fill:'none',stroke:accent,'stroke-opacity':.13+random()*.42,'stroke-width':.2+random()*.55},moving);
+      }
+      for(let i=0;i<34;i++){
+        const a=i/34*Math.PI*2, r=27+random()*5, pts=[];for(let j=0;j<7;j++){const aa=a+(j/6)*.1;pts.push([158+Math.cos(aa)*(r+Math.sin(j*1.8)*2),145+Math.sin(aa)*(r+Math.sin(j*1.8)*2)])}
+        create('path',{d:path(pts),fill:'none',stroke:accent,'stroke-opacity':.35,'stroke-width':.8},moving)
+      }
+      create('circle',{cx:158,cy:145,r:20,fill:'#010203'},moving);
+      create('circle',{cx:158,cy:145,r:21.5,fill:'none',stroke:accent,'stroke-opacity':.3,'stroke-width':.8},moving);
+      create('path',{d:'M 128 113 C 143 105 161 104 173 108',fill:'none',stroke:blue?'#e3f3fc':'#e3e0d2','stroke-opacity':.73,'stroke-width':2.7,'stroke-linecap':'round'},moving);
+      create('path',{d:'M 130 117 L 139 113',fill:'none',stroke:'#effbff','stroke-opacity':.54,'stroke-width':1},moving);
+      create('circle',{cx:179,cy:165,r:1.5,fill:accent,opacity:.4},moving);
+      const outline=create('path',{d:lid(1,mirror),fill:'none',stroke:accent,'stroke-opacity':chalk?.4:.22,'stroke-width':chalk?1.2:.65},svg);
+      const upper=create('path',{d:'M 31 137 C 111 56 218 67 276 147',fill:'none',stroke:blue?'#31414c':'#8b8b7f','stroke-opacity':chalk?.55:.22,'stroke-width':chalk?2.4:.7,'stroke-linecap':'round'},svg);
+      for(let i=0;i<(chalk?42:15);i++){
+        const j=random()*16, x1=25+random()*30,x2=267+random()*24,y1=135-j,y2=143+random()*12;
+        create('path',{d:`M ${x1} ${y1} C ${90+random()*15} ${53-j} ${205+random()*16} ${64-j} ${x2} ${y2}`,fill:'none',stroke:chalk?'#aaa89f':'#536b7a','stroke-opacity':chalk?.07+random()*.18:.06+random()*.05,'stroke-width':chalk?.25+random()*1.6:.3+random()*.4},svg);
+      }
+      for(let i=0;i<(chalk?19:9);i++)create('path',{d:`M ${40+random()*20} ${152+i*.7} C 112 ${201+i*1.15} 211 ${197+i*1.2} ${267-random()*12} ${148+i*.35}`,fill:'none',stroke:accent,'stroke-opacity':chalk?.1:.04,'stroke-width':.35+random()*.35},svg);
+      motions.push({kind,lidPath,outline,moving,mirror,blinkAt:performance.now()+4300+random()*3300,blinkStart:0});
+      return svg;
+    }
+    document.querySelectorAll('[data-eyes]').forEach(host=>{
+      const kind=host.dataset.eyes;const s=create('svg',{viewBox:'0 0 780 320'});const l=eyeMarkup(kind,kind+'-l'),r=eyeMarkup(kind,kind+'-r',true);l.setAttribute('x','0');l.setAttribute('width','355');l.setAttribute('height','320');r.setAttribute('x','425');r.setAttribute('width','355');r.setAttribute('height','320');s.append(l,r);host.append(s);
+    });
+    document.querySelectorAll('[data-single-eye]').forEach((host,i)=>host.append(eyeMarkup('stereoscope','stereo-'+i,i===1)));
+    document.querySelectorAll('[data-ribbon]').forEach(s=>{
+      for(let i=0;i<65;i++){const t=i/64,yy=205+t*230;create('path',{d:`M ${-100+t*90} ${yy} C ${240+t*30} ${-125+t*370} ${440-t*160} ${750-t*200} 600 325 C ${760+t*160} ${-100+t*200} ${960-t*30} ${775-t*370} ${1300-t*90} ${650-yy}`,fill:'none',stroke:'#b7c9d7','stroke-width':.5,'stroke-opacity':.08+Math.sin(t*Math.PI)*.38},s)}
+    });
+    document.querySelectorAll('[data-topography]').forEach((s,ii)=>{
+      for(let i=0;i<65;i++){const r=13+i*5.8,pts=[];for(let j=0;j<=180;j++){const a=j/180*Math.PI*2;const d=r*(1+.09*Math.sin(a*3+ii)+.08*Math.cos(a*5+i*.055));pts.push([180+Math.cos(a)*d*.63,290+Math.sin(a)*d]);}create('path',{d:path(pts),fill:'none',stroke:'#b7c897','stroke-width':.6,'stroke-opacity':.32},s)}
+    });
+    document.querySelectorAll('[data-plate]').forEach((s,ii)=>{
+      for(let i=0;i<95;i++){const t=i/94,d=30+i*7,pts=[];for(let j=0;j<=180;j++){const a=j/180*Math.PI*2;const r=d*(1+.16*Math.sin(a*3+ii)+.12*Math.cos(a*2+i*.04));pts.push([500+Math.cos(a)*r*(ii===1?1.4:.9),350+Math.sin(a)*r*.6]);}create('path',{d:path(pts),fill:'none',stroke:'#b9c3a3','stroke-width':ii===2?.9:.6,'stroke-opacity':.17+Math.sin(t*Math.PI)*.25},s)}
+    });
+    document.querySelectorAll('[data-charcoal]').forEach(s=>{
+      for(let i=0;i<180;i++){const x=random()*1000,y=random()*900;create('path',{d:`M ${x} ${y} C ${500+(x-500)*.85} ${430+(y-430)*.72} ${500+(x-500)*.42} ${450+(y-450)*.36} ${500+random()*14-7} ${450+random()*14-7}`,fill:'none',stroke:'#adaba3','stroke-width':random()*1.2+.2,'stroke-opacity':random()*.4},s)}
+    });
+    function choose(id){active=id;document.querySelectorAll('.study').forEach(s=>{s.classList.toggle('active',s.id===id);s.hidden=s.id!==id});document.querySelectorAll('[data-study]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.study===id)));window.scrollTo({top:0,behavior:'instant'});start=performance.now();pointer={x:0,y:0};smooth={x:0,y:0};history.replaceState(null,'',`#study-${id}`);if(!reduced.matches&&!raf)raf=requestAnimationFrame(frame)}
+    document.querySelectorAll('[data-study]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.study)));
+    const initial=location.hash.replace('#study-','');if(['afterimage','stereoscope','palimpsest'].includes(initial))choose(initial);
+    function pointerAt(x,y){pointer.x=(x/innerWidth-.5)*2;pointer.y=(y/innerHeight-.5)*2}
+    window.addEventListener('pointermove',e=>pointerAt(e.clientX,e.clientY),{passive:true});
+    window.addEventListener('pointerdown',e=>pointerAt(e.clientX,e.clientY),{passive:true});
+    window.addEventListener('blur',()=>pointer={x:0,y:0});
+    document.querySelectorAll('[data-rail]').forEach(b=>b.addEventListener('click',()=>{const rail=document.querySelector('.study-rail');rail.scrollBy({left:Number(b.dataset.rail)*rail.clientWidth*.7,behavior:reduced.matches?'instant':'smooth'})}));
+    function frame(now){
+      raf=0;if(reduced.matches||document.hidden)return;
+      smooth.x+=(pointer.x-smooth.x)*.065;smooth.y+=(pointer.y-smooth.y)*.065;
+      const hero=document.querySelector('.study.active .hero'),visible=hero.getBoundingClientRect().bottom>0;
+      if(visible)for(const m of motions){if(m.kind!==active)continue;let open=Math.min(1,Math.max(0,(now-start-(m.mirror?170:70))/1100));open=1-Math.pow(1-open,3);if(now>m.blinkAt&&!m.blinkStart)m.blinkStart=now;if(m.blinkStart){const t=(now-m.blinkStart)/240;open*=t<.4?1-t/.4:Math.min(1,(t-.4)/.6);if(t>1){m.blinkStart=0;m.blinkAt=now+4400+random()*4800}}const d=lid(Math.max(.012,open),m.mirror);m.lidPath.setAttribute('d',d);m.outline.setAttribute('d',d);m.moving.setAttribute('transform',`translate(${smooth.x*7},${smooth.y*4})`)}
+      if(active==='palimpsest'){const under=document.querySelector('.palimpsest .under'),r=under.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight-r.top)/(innerHeight*.8)));under.querySelector('.left').style.transform=`translateX(${-p*100}%)`;under.querySelector('.right').style.transform=`translateX(${p*100}%)`}
+      raf=requestAnimationFrame(frame);
+    }
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf&&!reduced.matches)raf=requestAnimationFrame(frame)});
+    reduced.addEventListener('change',()=>{if(reduced.matches){cancelAnimationFrame(raf);raf=0;for(const m of motions){m.lidPath.setAttribute('d',lid(1,m.mirror));m.outline.setAttribute('d',lid(1,m.mirror));m.moving.setAttribute('transform','translate(0,0)')}}else if(!raf)raf=requestAnimationFrame(frame)});
+    if(!reduced.matches)raf=requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "browser": "156.0.8078.4",
+  "date": "2026-12-02T10:16:24.099Z",
+  "accessibility": [
+    {
+      "name": "desktop home",
+      "passes": 26,
+      "violations": []
+    },
+    {
+      "name": "open Index dialog",
+      "passes": 14,
+      "violations": []
+    },
+    {
+      "name": "mobile home, motion paused",
+      "passes": 26,
+      "violations": []
+    },
+    {
+      "name": "mobile light study",
+      "passes": 26,
+      "violations": []
+    },
+    {
+      "name": "mobile contact",
+      "passes": 26,
+      "violations": []
+    }
+  ],
+  "faults": []
+}
