@@ -1,4 +1,7 @@
-/** Build-time content only. Import publishedProjects in Astro frontmatter, never browser scripts. */
+/**
+ * Build-time content only. Import publishedProjects in Astro frontmatter;
+ * never import this catalogue in a browser script or copy it into public/.
+ */
 
 type ProjectIdentity = {
   slug: string;

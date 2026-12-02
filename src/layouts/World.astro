@@ -14,7 +14,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="theme-color" content="#050607" />
     <meta name="description" content={description} />
     <meta name="robots" content={production ? 'index, follow' : 'noindex, nofollow'} />
-    <meta name="rylix-revision" content={revision} />
+    <meta name="rylix:revision" content={revision} />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" /><meta property="og:site_name" content="Rylix" />
     <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />

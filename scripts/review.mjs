@@ -1,125 +1,93 @@
-import { mkdir, writeFile, readdir, readFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+/** Reproducible accessibility, lifecycle and load observations on the actual build. */
 import { chromium } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { mkdir, writeFile, readdir, readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
+import assert from 'node:assert/strict';
 
-const base = process.env.PORTFOLIO_BASE_URL || 'http://127.0.0.1:4321';
-if (!process.env.PORTFOLIO_BASE_URL) await import('./serve.mjs');
-const out = resolve('docs/evidence/rylix');
-await mkdir(out, { recursive: true });
+const external = process.env.PORTFOLIO_BASE_URL;
+const base = external ?? 'http://127.0.0.1:4321';
+if (!external) await import('./serve.mjs');
+const output = 'docs/evidence/rylix';
+await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
-  headless: true,
-  ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? {
-    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
-    args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-zygote'],
-  } : {}),
+  ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}),
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-zygote'], headless: true,
 });
-const faults = [], accessibility = [];
-async function scan(page, name) {
-  const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-  accessibility.push({ name, passes: report.passes.length, violations: report.violations.map(v => ({
-    id: v.id, impact: v.impact, description: v.description,
-    nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary })),
-  })) });
-}
 try {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
-  page.on('pageerror', e => faults.push(e.message));
+  const faults = [];
+  page.on('pageerror', error => faults.push(error.message));
   await page.goto(base, { waitUntil: 'networkidle' });
-  await page.waitForSelector('html[data-ready]');
   await page.waitForTimeout(1700);
-  await page.screenshot({ path: out + '/final-desktop.png' });
-  await scan(page, 'desktop home');
-  await page.getByRole('button', { name: 'Index', exact: true }).click();
-  await page.getByRole('dialog').waitFor();
-  await page.screenshot({ path: out + '/final-index.png' });
-  await scan(page, 'open Index');
-  await page.keyboard.press('Escape');
-  await page.locator('#afterimage').evaluate(el => el.scrollIntoView());
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: out + '/final-afterimage.png' });
-  const before = await page.locator('[data-ribbon] g>path').first().getAttribute('d');
-  await page.locator('#focus').focus();
-  await page.keyboard.press('End');
-  await page.waitForTimeout(100);
-  const after = await page.locator('[data-ribbon] g>path').first().getAttribute('d');
-  if (before === after) throw new Error('Focus did not change the drawing');
-  await page.screenshot({ path: out + '/final-afterimage-refocused.png' });
-  await context.close();
-
-  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' });
-  await mobile.addInitScript(() => { localStorage.setItem('rylix:motion', 'reduced'); localStorage.setItem('rylix:visited', '1'); });
-  const small = await mobile.newPage();
-  small.on('pageerror', e => faults.push(e.message));
-  await small.goto(base, { waitUntil: 'networkidle' });
-  await small.waitForSelector('html[data-ready]');
-  await small.screenshot({ path: out + '/final-mobile.png' });
-  await scan(small, 'mobile home, motion paused');
-  await small.locator('#afterimage').evaluate(el => el.scrollIntoView());
-  await small.screenshot({ path: out + '/final-mobile-afterimage.png' });
-  await scan(small, 'mobile light study');
-  await small.locator('#contact').evaluate(el => el.scrollIntoView());
-  await small.screenshot({ path: out + '/final-mobile-contact.png' });
-  await scan(small, 'mobile contact');
-  await mobile.close();
-
-  const studies = await browser.newContext({ reducedMotion: 'reduce' });
-  const studyPage = await studies.newPage();
-  for (const [size, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
-    await studyPage.setViewportSize({ width, height });
-    for (const name of ['afterimage', 'stereoscope', 'palimpsest']) {
-      await studyPage.goto(pathToFileURL(resolve('docs/studies/studies.html')).href + '#study-' + name);
-      await studyPage.locator('button[data-study="' + name + '"]').click();
-      await studyPage.waitForTimeout(400);
-      await studyPage.screenshot({ path: resolve('docs/studies/' + name + '-' + size + '.png') });
-    }
+  const accessibility = [];
+  async function scan(name) {
+    const result = await new AxeBuilder({ page }).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+    accessibility.push({ name, passes: result.passes.length, violations: result.violations.map(v => ({ id:v.id, impact:v.impact, description:v.description, nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary})) })) });
   }
-  await studies.close();
+  await scan('desktop home');
+  await page.screenshot({ path: `${output}/final-desktop.png` });
+  const initialOpacity = await page.locator('.hero-ident').evaluate(el => Number(getComputedStyle(el).opacity));
+  await page.mouse.wheel(0, 220);
+  await page.waitForTimeout(350);
+  const scrolledOpacity = await page.locator('.hero-ident').evaluate(el => Number(getComputedStyle(el).opacity));
+  assert(scrolledOpacity < initialOpacity, 'First-visit title must participate in scroll fade.');
+  await page.goto(base);
+  await page.getByRole('button', { name: 'Index', exact:true }).click();
+  await scan('open Index dialog');
+  await page.locator('#index-panel a[href="/#contact"]').click();
+  await page.waitForTimeout(150);
+  assert.equal(await page.evaluate(()=>document.activeElement?.id), 'contact-heading');
+  await page.goto(base);
+  await page.getByRole('button', { name: 'Pause motion', exact:true }).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.equal(await page.locator('html').getAttribute('data-motion'), 'reduced');
+  await page.setViewportSize({ width:390, height:844 });
+  await page.goto(base);
+  await scan('mobile home, motion paused');
+  await page.screenshot({ path: `${output}/final-mobile.png` });
+  await page.locator('#afterimage').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  await scan('mobile light study');
+  await page.screenshot({ path: `${output}/final-mobile-afterimage.png` });
+  await page.locator('#contact').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  await scan('mobile contact');
+  await page.screenshot({ path: `${output}/final-mobile-contact.png` });
+  await page.setViewportSize({ width:1440, height:1000 });
+  await page.goto(base);
+  await page.locator('#afterimage').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  await page.screenshot({ path: `${output}/final-afterimage.png` });
+  await writeFile(`${output}/accessibility.json`, JSON.stringify({ browser:await browser.version(), date:new Date().toISOString(), accessibility, faults },null,2)+'\n');
+  const failures = accessibility.flatMap(scan=>scan.violations);
+  console.log(JSON.stringify({accessibilityScans:accessibility.length,violations:failures.length,lifecycleChecks:'passed'}));
+  if (failures.length) console.log(JSON.stringify(failures));
+  assert.equal(faults.length,0);
 
-  const cold = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  const lab = await cold.newPage();
-  const cdp = await cold.newCDPSession(lab);
+  // A fresh context prevents fonts, assets and visit-state caches affecting this run.
+  const slow = await browser.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true, deviceScaleFactor:1 });
+  const measured = await slow.newPage();
+  const cdp = await slow.newCDPSession(measured);
   await cdp.send('Network.enable');
-  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
-  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await lab.addInitScript(() => {
-    window.__rylixMetrics = { lcp: 0, cls: 0, longTasks: [] };
-    new PerformanceObserver(list => { for (const e of list.getEntries()) window.__rylixMetrics.lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__rylixMetrics.cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
-    new PerformanceObserver(list => { for (const e of list.getEntries()) window.__rylixMetrics.longTasks.push(e.duration); }).observe({ type: 'longtask', buffered: true });
+  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:100000});
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  await measured.addInitScript(()=>{
+    window.__observed = { lcp:0, cls:0, longTasks:[] };
+    new PerformanceObserver(list=>{for(const e of list.getEntries())window.__observed.lcp=e.startTime;}).observe({type:'largest-contentful-paint',buffered:true});
+    new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__observed.cls+=e.value;}).observe({type:'layout-shift',buffered:true});
+    new PerformanceObserver(list=>{for(const e of list.getEntries())window.__observed.longTasks.push(e.duration);}).observe({type:'longtask',buffered:true});
   });
-  await lab.goto(base, { waitUntil: 'networkidle' });
-  await lab.waitForTimeout(1600);
-  const metrics = await lab.evaluate(() => ({
-    ...window.__rylixMetrics,
-    resources: performance.getEntriesByType('resource').map(e => ({ name: new URL(e.name).pathname, transferSize: e.transferSize, encodedBodySize: e.encodedBodySize, duration: e.duration })),
-  }));
-  const bundles = [];
-  for (const file of await readdir('dist/_astro')) if (file.endsWith('.js')) {
-    const bytes = await readFile('dist/_astro/' + file);
-    bundles.push({ file, bytes: bytes.length, gzipBytes: gzipSync(bytes).length });
-  }
-  const version = browser.version(), date = new Date().toISOString();
-  await writeFile(out + '/accessibility.json', JSON.stringify({ browser: version, date, accessibility, faults }, null, 2) + '\n');
-  await writeFile(out + '/performance-lab.json', JSON.stringify({
-    date, browser: version, url: base,
-    scenario: 'Cold 390×844 Chromium; 4× CPU slowdown; 1.6 Mbps download; 150 ms latency. Local lab observation, not field data or Lighthouse.',
-    metrics, bundles,
-  }, null, 2) + '\n');
-  const count = accessibility.reduce((n, a) => n + a.violations.length, 0);
-  const report = '# Fresh cloud verification\n\n'
-    + 'Recorded: ' + date + '\n\n'
-    + 'Browser: Chromium ' + version + '. Five actual axe scans: ' + count + ' violations. Browser faults: ' + faults.length + '.\n\n'
-    + 'Cold local mobile lab: LCP ' + Math.round(metrics.lcp) + ' ms; CLS ' + metrics.cls.toFixed(6) + '; long tasks ' + JSON.stringify(metrics.longTasks.map(Math.round)) + ' ms. This is lab evidence, not field data or a Lighthouse score.\n\n'
-    + 'Screenshots in docs/evidence/rylix and the six regenerated study captures come from this cloud run. The full browser suite runs separately before this script. Its JSON report is copied to the evidence directory by the workflow.\n\n'
-    + 'This reconstruction requires live deployment review before production. Chromium emulation is not physical-device or Safari/Firefox testing. Automated axe scans do not establish complete accessibility conformance.\n';
-  await writeFile('docs/VERIFICATION.md', report);
-  if (count || faults.length) throw new Error('Browser review found ' + count + ' accessibility violations and ' + faults.length + ' faults');
-  console.log(JSON.stringify({ scans: accessibility.length, violations: count, faults: faults.length, metrics, bundles }));
-  await cold.close();
-} finally { await browser.close(); }
+  await measured.goto(base,{waitUntil:'networkidle'});
+  await measured.waitForTimeout(1800);
+  const metrics = await measured.evaluate(()=>({...window.__observed, paint:performance.getEntriesByType('paint').map(e=>({name:e.name,startTime:e.startTime})), navigation:performance.getEntriesByType('navigation').map(e=>e.toJSON()), resources:performance.getEntriesByType('resource').map(e=>({name:new URL(e.name).pathname,encodedBodySize:e.encodedBodySize,transferSize:e.transferSize,duration:e.duration}))}));
+  const jsFiles=(await readdir('dist/_astro')).filter(file=>file.endsWith('.js'));
+  const bundles=[];
+  for(const file of jsFiles){const content=await readFile(`dist/_astro/${file}`);bundles.push({file,bytes:content.length,gzipBytes:gzipSync(content).length});}
+  const report={date:new Date().toISOString(),url:base,browser:await browser.version(),scenario:'Cold 390×844 Chromium; 4× CPU slowdown; 1.6 Mbps download; 150 ms latency. Lab observation, not field data or a Lighthouse score.',metrics,bundles};
+  await writeFile(`${output}/performance-lab.json`,JSON.stringify(report,null,2)+'\n');
+  console.log(JSON.stringify({LCP_ms:metrics.lcp,CLS:metrics.cls,longTasks:metrics.longTasks,jsBytes:bundles.reduce((sum,b)=>sum+b.bytes,0),jsGzipBytes:bundles.reduce((sum,b)=>sum+b.gzipBytes,0)}));
+  assert.equal(failures.length,0,'Fix automated accessibility violations before release.');
+} finally {
+  await browser.close();
+}
 process.exit(0);

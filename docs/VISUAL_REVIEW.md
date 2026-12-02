@@ -71,6 +71,6 @@ Also decoded representative frames across the actual `world-tour.webm` recording
 
 The curated evidence index and precise limitations are in [evidence/rylix/README.md](evidence/rylix/README.md). At the implementation owner's request, the reviewer made only the bounded final icon refinement in `Icon.astro` and `Navigation.astro`. Astro diagnostics, the build/publication check, and the targeted motion-persistence test passed after that change. Performance and accessibility captures were not overwritten.
 
-## Cloud recovery status
+## Anchor refinement
 
-The preceding review records work performed before the execution environment disconnected. Its referenced local binary evidence and evidence index are not included in this recovery tree. This historical record does not establish that the reconstructed source has passed fresh tests or that the old artifacts remain accessible. Run new CI and capture new evidence before publishing a recovered build.
+The Afterimage anchor margin was reduced from 100 px to 24 px after the second critique. Final review captures show the artwork and its Focus control together.

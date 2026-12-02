@@ -1,30 +1,31 @@
 # Project publication evidence
 
-Inspected on **2026-12-02** through connected GitHub access. This was a read-only source, pull-request and hosted-CI review. The applications were not executed in this portfolio workspace, and no project repository was modified. Local-only work on the owner's computer was inaccessible.
-
-This document preserves the investigation snapshot used for the portfolio publication decision. After the execution environment disconnected, its text was reconstructed from retained findings; it does not claim a fresh application run or a later readiness review.
+Inspected 2026-12-02 through the connected GitHub service. This is a read-only repository and hosted-CI review; none of the three applications was executed in this review. No project repository was modified. Local-only work on the owner's Windows machine is inaccessible here.
 
 ## Publication decision
 
-All three projects remain unpublished drafts. This follows the owner's instruction to publish the intended updated or completed versions only. A successful older release is useful evidence, but it does not establish that the requested future version is ready.
+Keep **RAG-PDF, SEO-Sensei and Dock unpublished** in the portfolio content collection for this release. This follows the owner's explicit requirement to wait for each intended updated version. Existing code or a passing older CI run does not establish completion of the newer work the owner described. Do not publish empty exhibit shells, fabricated screenshots, or public “coming soon” cards.
 
-| Project | Inspected default-branch commit | Decision |
-| --- | --- | --- |
-| [RAG-PDF](https://github.com/Rakshak-D/rag-pdf) | `d8efd8b7ece3afab261fb35090b5107e46710a53` | Hold until the intended updated version and real exhibit media are verified. |
-| [SEO-Sensei](https://github.com/Rakshak-D/SEO-Sensei) | `f3a024b83653f738fd55124d3c012e94b1605b57` | Hold while planned improvements and release gates remain open. |
-| [Dock](https://github.com/Rakshak-D/dock) | `9eb7414044e3f2307cd717de657bb78ef10941e0` | Hold until the application is complete and a real agent transaction is verified. |
-
-Draft records are authoring data. The portfolio uses the filtered build-time export for public pages; draft names, routes, media and descriptions must not enter the built site.
+| Project | Verified default-branch commit | Public portfolio status | Reason |
+| --- | --- | --- | --- |
+| RAG-PDF | `d8efd8b7ece3afab261fb35090b5107e46710a53` | Draft | Stabilized text-grounded product is merged and hosted checks pass, but the newer figure/multimodal version described in recent work is not present in the inspected default branch. |
+| SEO-Sensei | `f3a024b83653f738fd55124d3c012e94b1605b57` | Draft | Later quality/accessibility work remains in draft PR #16, whose own acceptance notes retain production release gates. |
+| Dock | `9eb7414044e3f2307cd717de657bb78ef10941e0` | Draft | Early task/project backend and command-line agent exist; a complete released application is not established. |
 
 ## RAG-PDF
 
-### Verified source and release evidence
+Repository: <https://github.com/Rakshak-D/rag-pdf> (public, default `main`). The complete default-branch tree resolves to [d8efd8b7](https://github.com/Rakshak-D/rag-pdf/commit/d8efd8b7ece3afab261fb35090b5107e46710a53), merged on November 29, 2026 via PR #16, “Promote the stabilized RAG-PDF product to main.” No open pull requests were returned by the connected search at inspection time.
 
-The public default branch, `main`, was at `d8efd8b7ece3afab261fb35090b5107e46710a53`. The November 29 merge of PR #16 promoted the stabilized RAG-PDF product to main. No open pull request was found during the inspection.
+### Verified implementation scope
 
-The product source implements a local document assistant with PDF attachment, automatic passage indexing, a library and saved conversations. Text embeddings are generated through Ollama and stored in SQLite. Retrieval combines embedding results and SQLite FTS5 BM25 results through rank fusion. The frontend includes citations, a source panel and an original-PDF view with source highlighting.
+- Local document assistant with PDF attachment, automatic passage indexing, document library and stored conversations.
+- Passage embeddings are requested from Ollama and persisted in SQLite; SQLite FTS5 supplies lexical search. Dense and lexical ranks are fused for passage retrieval.
+- Citation and source-panel frontend components exist, including original PDF rendering/highlighting and a reading-order text view.
+- The current product database declares `SCHEMA_VERSION = 1`. Product ingestion stores pages and text chunks, then calls Ollama with text inputs. It does **not** establish the newer image/figure ingestion or unified multimodal embedding feature described in recent discussions.
+- Research-era OpenCLIP/BGE/Chroma modules remain in a distinct research workbench. Their existence must not be advertised as current ordinary-product functionality.
+- README explicitly says scanned PDFs without a text layer are viewable but cannot be searched.
 
-Evidence at the inspected commit:
+Sources at the inspected revision:
 
 - [README](https://github.com/Rakshak-D/rag-pdf/blob/d8efd8b7ece3afab261fb35090b5107e46710a53/README.md)
 - [Product database](https://github.com/Rakshak-D/rag-pdf/blob/d8efd8b7ece3afab261fb35090b5107e46710a53/backend/product/db.py)
@@ -32,86 +33,62 @@ Evidence at the inspected commit:
 - [Product retrieval](https://github.com/Rakshak-D/rag-pdf/blob/d8efd8b7ece3afab261fb35090b5107e46710a53/backend/product/retrieval.py)
 - [Source panel](https://github.com/Rakshak-D/rag-pdf/blob/d8efd8b7ece3afab261fb35090b5107e46710a53/frontend/src/product/chat/SourcePanel.tsx)
 
-The [hosted run for main](https://github.com/Rakshak-D/rag-pdf/actions/runs/46277884354) was successful. [PR #15](https://github.com/Rakshak-D/rag-pdf/pull/15) records release-candidate evidence for actual Ollama PDF indexing, a grounded answer, byte verification, highlighted sources, cancellation persistence and shutdown. Its historical candidate checks included 315 frontend tests and five deterministic Chromium journeys. These are repository-reported checks; they were not rerun as part of this investigation.
+### Readiness evidence and boundary
 
-### Boundaries and reason for holding
+[Hosted run 46277884354](https://github.com/Rakshak-D/rag-pdf/actions/runs/46277884354) reports success on the exact default-branch SHA. [PR #15](https://github.com/Rakshak-D/rag-pdf/pull/15) records a separate local Ollama acceptance run with PDF indexing, a grounded answer, original-byte verification, highlighted source, cancellation persistence and shutdown. Its recorded candidate checks include 315 frontend tests and five deterministic Chromium journeys; those counts are historical evidence, not tests rerun for this portfolio task.
 
-The inspected product database uses schema version 1, and its indexer indexes textual passages. The newer intended figure or multimodal product capabilities were not established by this inspected main branch. Legacy research code involving OpenCLIP, BGE or Chroma is separate from the normal product path and must not be presented as an available product capability merely because the files exist.
+The release has meaningful qualification, so do not describe the whole repository as nonfunctional. The publication hold is specifically about verifying the **intended new version** and capturing honest presentation media before making it an exhibit.
 
-Scanned PDFs without extractable text can be viewed, but this source does not establish searchable OCR content for them. Likewise, text citations and PDF highlights do not establish image embeddings, figure retrieval or multimodal grounding.
-
-The project is not being described as nonfunctional. Its stabilized text-retrieval release has substantial evidence. The publication hold concerns the owner's requested updated version and the absence of verified media for that intended version.
-
-### Suitable future exhibit
-
-Capture the actual application answering a question, opening the cited passage and showing the highlighted source in the PDF. A short recording can communicate this sequence without live inference in the portfolio. Label it as a recording and identify the sample document. Add image or figure claims only after the released source and captured behavior establish them.
+Suggested future exhibit: a short real recording or deterministic replay of a documented question → passage → highlighted original PDF. Label replay footage as recorded. Only add figure retrieval or image embedding after the actual release demonstrates those features.
 
 ## SEO-Sensei
 
-### Verified source and release evidence
+Repository: <https://github.com/Rakshak-D/SEO-Sensei> (public, default `main`). The default-branch tree resolves to [f3a024b8](https://github.com/Rakshak-D/SEO-Sensei/commit/f3a024b83653f738fd55124d3c012e94b1605b57), the November 18 merge of S2-B2 On-page and Previews. [Hosted run 44310208435](https://github.com/Rakshak-D/SEO-Sensei/actions/runs/44310208435) reports success for that SHA.
 
-The public `main` branch was at `f3a024b83653f738fd55124d3c012e94b1605b57`, the November 18 S2-B2 on-page and preview work. Its [hosted run](https://github.com/Rakshak-D/SEO-Sensei/actions/runs/44310208435) was successful.
+### Verified implementation scope
 
-The source implements an authenticated FastAPI backend with SafeFetcher and deterministic, versioned SEO scoring. Optional Gemini commentary is separate from the deterministic analysis. The React frontend contains a summary, fix list, Page X-ray, on-page analysis and metadata previews.
+- Authenticated FastAPI analysis, a bounded SafeFetcher and deterministic, versioned SEO scoring.
+- Optional Gemini recommendations are separate from deterministic score calculation.
+- React guest UI includes Summary, Fix list, Page X-ray, On-page and metadata-driven Previews.
+- Current README retains older Streamlit/extension descriptions and is therefore insufficient by itself to describe the React application; the complete tree and latest review records were also inspected.
+- Competitor discovery, backlink analysis, rank tracking, traffic/authority claims and measured page-speed tooling are explicitly outside the documented current scope. The repository's old description mentions competitor research; do not repeat that stale claim.
+- S2-B2 evidence distinguishes a fictional Northstar sample from controlled HTTPS integration inputs. Existing screenshots are genuine application captures, but some display fixture data; their provenance must remain explicit if reused.
 
-Evidence:
+Sources:
 
-- [Repository README at the inspected commit](https://github.com/Rakshak-D/SEO-Sensei/blob/f3a024b83653f738fd55124d3c012e94b1605b57/README.md)
-- [S2-B2 review evidence](https://github.com/Rakshak-D/SEO-Sensei/blob/f3a024b83653f738fd55124d3c012e94b1605b57/web/review/s2-b2/README.md)
-- [Guest Page X-ray source](https://github.com/Rakshak-D/SEO-Sensei/blob/f3a024b83653f738fd55124d3c012e94b1605b57/web/src/features/guest/GuestPageXray.tsx)
+- [README](https://github.com/Rakshak-D/SEO-Sensei/blob/f3a024b83653f738fd55124d3c012e94b1605b57/README.md)
+- [S2-B2 screenshot and controlled integration provenance](https://github.com/Rakshak-D/SEO-Sensei/blob/f3a024b83653f738fd55124d3c012e94b1605b57/web/review/s2-b2/README.md)
+- [React Page X-ray](https://github.com/Rakshak-D/SEO-Sensei/blob/f3a024b83653f738fd55124d3c012e94b1605b57/web/src/features/guest/GuestPageXray.tsx)
 
-The older README describes Streamlit while the inspected product tree contains the React application. Older repository descriptions also suggest competitor research beyond what the current source establishes. Those descriptions should not be carried into the portfolio without verification.
+### Unmerged work and release gates
 
-The S2-B2 review folder contains actual browser captures, including fictional Northstar sample content and controlled HTTPS inputs. These are useful review evidence, but any exhibit must retain their fixture provenance.
+[PR #16](https://github.com/Rakshak-D/SEO-Sensei/pull/16), “S2-C1: Quality, pointer navigation and accessibility,” remains **open, draft, unmerged**, head `fc588cdbfb0b751b607bc540b5ffe306bac26d8c`, branch `fix/s2-c1-quality-accessibility`. Its exact-head [hosted run 44352844452](https://github.com/Rakshak-D/SEO-Sensei/actions/runs/44352844452) reports success. The PR explicitly retains release gates: live Turnstile, reviewed worker/replica or shared-limiter topology, production HTTPS/Caddy routing, and operational abuse/resource-limit review. It says guest access remains disabled by default and no deployment or S2-C2 work occurred. Actual 200% browser zoom and manual screen-reader behavior remain unverified there.
 
-### Open work and reason for holding
+[PR #10](https://github.com/Rakshak-D/SEO-Sensei/pull/10) is also a draft unmerged static design proof. Do not treat its proof screenshots as deployed functionality.
 
-[PR #16](https://github.com/Rakshak-D/SEO-Sensei/pull/16), from `fix/s2-c1-quality-accessibility`, was open, draft and unmerged. Its inspected head was `fc588cdbfb0b751b607bc540b5ffe306bac26d8c`; the [exact-head hosted run](https://github.com/Rakshak-D/SEO-Sensei/actions/runs/44352844452) succeeded.
-
-The review still identified live Turnstile verification, worker/replica and shared-limiter review, production HTTPS/Caddy validation, and abuse/resource review as release gates. Guest access remained disabled by default. This evidence did not establish a production deployment or completion of S2-C2. Manual screen-reader review and 200% browser zoom had not been verified in that review. Draft PR #10 concerned static proof and did not establish a deployment.
-
-The source reviewed here does not establish competitor discovery, backlinks, rank tracking, traffic/authority estimates or measured page-speed capabilities. Metadata preview illustrations must not be represented as actual social-platform rendering.
-
-### Suitable future exhibit
-
-After the intended improvements are complete, capture a real analysis moving from Page X-ray findings to a specific fix. A factual annotation and a controlled URL or fixture disclosure are enough. Present metadata previews as application previews, with no implication that a social platform was queried or captured.
+Suggested future exhibit: a real Page X-ray with keyboard-selectable findings and exact evidence, or a recorded transition from an analyzed page to a concrete fix. Do not present estimated social previews as actual live social-platform rendering.
 
 ## Dock
 
-### Verified source evidence
+Repository: <https://github.com/Rakshak-D/dock> (public, default `main`). Complete tree resolves to [9eb74140](https://github.com/Rakshak-D/dock/commit/9eb7414044e3f2307cd717de657bb78ef10941e0), committed December 1, 2026: “added an agent to get tasks,project and create task.”
 
-The public `main` branch was at `9eb7414044e3f2307cd717de657bb78ef10941e0`, with a December 1 commit adding an agent for task/project queries and task creation.
+### Verified implementation scope
 
-The FastAPI source implements task listing, pending/completed queries, statistics, individual lookups, task and project creation, completion updates and deletion. Storage uses PostgreSQL with SQLAlchemy text queries.
+- FastAPI task listing, pending/completed filters, statistics, individual lookup, task/project creation, task completion updates and task deletion, backed by SQLAlchemy text queries against PostgreSQL.
+- Command-line LangChain/Groq agent tools for pending/completed tasks, projects, statistics, single-task lookup and task creation with an `input()` approval prompt.
+- A small NiceGUI source exists. Its project POST uses `project_name`/`status`, whereas the API expects `name`/`description`; this is a concrete source-level mismatch, not a runtime-verified failure.
+- The complete committed tree contains no tests directory, test files or GitHub workflow. The short README says the agent is being built.
+- Source-level task creation has incomplete error handling (`response.raise_for_status` appears after an unconditional return and is not called), so a polished end-to-end agent claim would be premature.
 
-The LangChain/Groq CLI agent exposes tools for pending and completed tasks, project statistics, individual task retrieval and task creation. The source includes an input approval step.
+Sources:
 
-Evidence:
-
-- [API source](https://github.com/Rakshak-D/dock/blob/9eb7414044e3f2307cd717de657bb78ef10941e0/src/dock/main.py)
-- [Agent source](https://github.com/Rakshak-D/dock/blob/9eb7414044e3f2307cd717de657bb78ef10941e0/src/dock/agent.py)
+- [API](https://github.com/Rakshak-D/dock/blob/9eb7414044e3f2307cd717de657bb78ef10941e0/src/dock/main.py)
+- [Agent](https://github.com/Rakshak-D/dock/blob/9eb7414044e3f2307cd717de657bb78ef10941e0/src/dock/agent.py)
 - [NiceGUI source](https://github.com/Rakshak-D/dock/blob/9eb7414044e3f2307cd717de657bb78ef10941e0/src/dock/ui.py)
 - [README](https://github.com/Rakshak-D/dock/blob/9eb7414044e3f2307cd717de657bb78ef10941e0/README.md)
 
-### Incomplete work and reason for holding
+Suggested future exhibit: one verified task transaction with a visibly confirmed database result and an honest recording of the agent using the application's tools. Do not imply cross-device synchronization, calendar/email integration, autonomous daily planning or hosted operation from the inspected code.
 
-The NiceGUI project-creation request uses `project_name` and `status`, whereas the API expects `name` and `description`. This is a source-level contract mismatch, not an observed runtime result.
+## Publish later
 
-The inspected committed tree contained no test suite or GitHub workflow. The brief README described the project as being built. In the agent's task-creation error path, the `response.raise_for_status` reference appears after an unconditional return and is not called. These findings do not support declaring the application complete.
-
-No claim is established here for cross-device operation, calendar or email integrations, autonomous daily planning or a hosted application.
-
-### Suitable future exhibit
-
-Complete and verify one real agent transaction, such as creating a task with approval and confirming the resulting database-backed state. A recording of that verified transaction can become the exhibit. Do not simulate absent integrations or present an invented assistant conversation as working functionality.
-
-## When publication becomes appropriate
-
-1. Inspect the actual intended release and record its exact commit.
-2. Exercise the behavior to be shown, including the relevant failure and approval paths.
-3. Capture real screenshots or a short recording using safe sample data.
-4. Write a concise factual sentence and identify recording/replay provenance.
-5. Verify GitHub and optional live links.
-6. Replace the draft record in `src/content/projects.ts` with a complete published record and run the documented checks.
-
-See [ADDING_PROJECTS.md](ADDING_PROJECTS.md) for the field contract and publication procedure.
+For each project, record the released commit, verify the exact presented behavior, capture genuine application media with safe sample data, add concise factual text and valid repository/live links, then switch its portfolio content record from draft to published. The exhibit renderer should filter unpublished items at build time so drafts do not leak through navigation, static routes, SEO metadata or client JSON.

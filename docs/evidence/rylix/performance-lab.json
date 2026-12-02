@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-02T08:02:02.488Z",
+  "url": "http://127.0.0.1:4321",
+  "browser": "158.0.8127.0",
+  "scenario": "Cold 390×844 Chromium; 4× CPU slowdown; 1.6 Mbps download; 150 ms latency. Lab observation, not field data or a Lighthouse score.",
+  "metrics": {
+    "lcp": 920,
+    "cls": 0.0007711356611313935,
+    "longTasks": [
+      57
+    ],
+    "paint": [
+      {
+        "name": "first-paint",
+        "startTime": 920
+      },
+      {
+        "name": "first-contentful-paint",
+        "startTime": 920
+      }
+    ],
+    "navigation": [
+      {
+        "name": "http://127.0.0.1:4321/",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 2010,
+        "navigationId": 9998,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.19999999972060323,
+        "domainLookupStart": 0.7999999998137355,
+        "domainLookupEnd": 0.8999999999068677,
+        "connectStart": 0.8999999999068677,
+        "secureConnectionStart": 0,
+        "connectEnd": 1.1999999997206032,
+        "requestStart": 1.2999999998137355,
+        "responseStart": 151.29999999981374,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 151.29999999981374,
+        "responseEnd": 1644.8999999999069,
+        "transferSize": 103612,
+        "encodedBodySize": 103312,
+        "decodedBodySize": 103312,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 0,
+        "unloadEventEnd": 0,
+        "domInteractive": 1650.7999999998137,
+        "domContentLoadedEventStart": 2006.6000000000931,
+        "domContentLoadedEventEnd": 2007.3999999999069,
+        "domComplete": 2010,
+        "loadEventStart": 2010,
+        "loadEventEnd": 2010,
+        "type": "navigate",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "low"
+        }
+      }
+    ],
+    "resources": [
+      {
+        "name": "/fonts/bricolage-grotesque-latin.woff2",
+        "encodedBodySize": 76888,
+        "transferSize": 77188,
+        "duration": 1574.6999999997206
+      },
+      {
+        "name": "/fonts/ibm-plex-sans-latin.woff2",
+        "encodedBodySize": 45712,
+        "transferSize": 46012,
+        "duration": 1153.3999999999069
+      },
+      {
+        "name": "/_astro/World.CWjIXFuU.css",
+        "encodedBodySize": 15753,
+        "transferSize": 16053,
+        "duration": 560.1000000000931
+      },
+      {
+        "name": "/art/iris.webp",
+        "encodedBodySize": 90758,
+        "transferSize": 91058,
+        "duration": 1645.6999999997206
+      },
+      {
+        "name": "/_astro/index.astro_astro_type_script_index_0_lang.JIN8iW_H.js",
+        "encodedBodySize": 33,
+        "transferSize": 333,
+        "duration": 164.20000000018626
+      },
+      {
+        "name": "/_astro/experience.BtdVqsz9.js",
+        "encodedBodySize": 5459,
+        "transferSize": 5759,
+        "duration": 176.60000000009313
+      }
+    ]
+  },
+  "bundles": [
+    {
+      "file": "_slug_.astro_astro_type_script_index_0_lang.JIN8iW_H.js",
+      "bytes": 33,
+      "gzipBytes": 53
+    },
+    {
+      "file": "experience.BtdVqsz9.js",
+      "bytes": 5459,
+      "gzipBytes": 2245
+    },
+    {
+      "file": "index.astro_astro_type_script_index_0_lang.JIN8iW_H.js",
+      "bytes": 33,
+      "gzipBytes": 53
+    }
+  ]
+}

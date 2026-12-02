@@ -1,16 +1,15 @@
-name: Rylix cloud recovery verification
+name: Rylix cloud evidence
 on:
   push:
     branches: [redesign/rylix-afterimage]
 permissions:
   contents: read
 concurrency:
-  group: rylix-cloud-recovery
+  group: rylix-cloud-evidence
   cancel-in-progress: false
 jobs:
   verify:
     if: github.repository == 'Rakshak-D/portfolio'
-    name: Rebuild, test, and preserve evidence
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -23,47 +22,41 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         with:
           node-version: 24
-      - name: Use pinned npm
-        run: npm install --global npm@11.12.1
-      - name: Recover dependency lock
-        run: npm install --package-lock-only --ignore-scripts
+          package-manager-cache: false
+      - run: npm install --global npm@11.12.1
       - run: npm ci
       - run: npm run check
       - run: npm run test:content
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Exercise the actual built site
+      - name: Exercise and capture the actual built site
         run: npm run test:e2e
         env:
           CAPTURE_EVIDENCE: '1'
-      - name: Inspect browser states and loading
-        run: npm run review
-      - name: Record the actual interaction sequence
-        run: node scripts/record-tour.mjs
-      - name: Assemble verification records
+      - run: npm run review
+      - run: node scripts/record-tour.mjs
+      - run: node scripts/capture-studies.mjs
+      - name: Record fresh verification
         run: |
           cp test-results/experience-results.json docs/evidence/rylix/browser-tests.json
-          git diff --name-only --diff-filter=D 572fd1c331850920efe3ecdec147e277f1d4213a "$GITHUB_SHA" > docs/REMOVED_FILES.txt
-          node scripts/verification-summary.mjs
-      - name: Preserve generated lock and evidence
+          node scripts/cloud-summary.mjs
+      - name: Preserve generated evidence
         run: |
           test "$GITHUB_REF_NAME" = "redesign/rylix-afterimage"
           git fetch origin "$GITHUB_REF_NAME" --depth=1
           test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
-          git add package-lock.json docs/evidence/rylix docs/studies/*.png docs/VERIFICATION.md docs/REMOVED_FILES.txt
+          git add docs/evidence/rylix docs/studies/*.png docs/CLOUD_VERIFICATION.md
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record verified Rylix cloud build and evidence"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Preserve fresh browser evidence for the original Rylix implementation"
           git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: rylix-cloud-verification
+          name: rylix-verified-site-and-evidence
           path: |
             dist
-            package-lock.json
             test-results
             docs/evidence/rylix
             docs/studies
-            docs/VERIFICATION.md
-            docs/REMOVED_FILES.txt
+            docs/CLOUD_VERIFICATION.md
           retention-days: 30

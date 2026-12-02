@@ -1,11 +1,11 @@
 # Workspace interruption and recovery
 
-On 2 December 2026 the execution environment disconnected during upload of immutable Git objects. The tool runtime was replaced and its in-memory upload manifest was lost. The release branch had not been moved, no implementation commit existed, and production had not been changed.
+The workspace disconnected during transfer of immutable Git objects on 2 December 2026. Main and the pre-redesign checkpoint remained at `572fd1c331850920efe3ecdec147e277f1d4213a`; no production deployment changed.
 
-Remote reads after the interruption confirmed `main`, `checkpoint/pre-rylix-2026-12-02`, and `redesign/rylix-afterimage` still at `572fd1c331850920efe3ecdec147e277f1d4213a`. The separate branch `redesign/afterimage-2026-12-02` remained at `6a90edca5e736d5c463f6adfa4f9c9376dc16481`. Its READY preview, `dpl_4AeRyAuCfKkVi2Haa7iytzHYfhgj`, is independent work and is preserved.
+A provisional reconstruction was pushed as `060f490b9755429f268e9da96ae9e4d715354da0`. Its cloud run [46847031340](https://github.com/Rakshak-D/portfolio/actions/runs/46847031340) stopped at dependency-cache setup because that provisional tree lacked a lockfile. It ran no application tests and was never deployed.
 
-The original iris blob survived. Source reviewers retained substantial authored files and audit snapshots. The replacement tree reconstructs those files through the GitHub API; the stylesheet and drawing generator require fresh visual review. It is not represented as byte-identical recovery.
+The original workspace reconnected with the complete reviewed source, dependency lock, drawing generator, artwork and evidence intact. Its 54 exact staged text files were persisted as Git tree `d53aedcb7a55ab4126cff261259557a63b0fef9f`. The release restores that original application; it does not use the provisional stylesheet or reconstructed drawing generator. The original iris is Git blob `9844d52d650d3db885cd7afbf1e2713e4067ba7d`.
 
-Before the interruption, the local implementation had passed 6 content tests, 19 browser tests, and five axe scans. Those results do not certify this reconstructed tree. The cloud workflow runs new checks and creates new screenshots, a recording, and machine-readable results. The initial local screenshots/video remain inaccessible unless that original workspace reconnects.
+The connection dropped again before all large evidence files had transferred. Application source, dependencies and essential artwork were already durable on GitHub. A scoped cloud workflow therefore regenerates the screenshots, motion samples, recording and study captures from the original implementation, checks them, and commits them directly. The regular read-only CI also verifies the branch. Temporary capture workflow configuration is removed before final integration.
 
-No inaccessible local-only work has been overwritten. The old implementation, history, independent branch, and existing Vercel deployments are retained. The remote release workflow uses expected-head checks and never force-pushes.
+The provisional commit remains in history; no force-push is used. The old checkpoint and independently observed redesign/artwork branches are preserved. No inaccessible local-only work is overwritten. Fresh evidence and hosted release details are recorded separately.

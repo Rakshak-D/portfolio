@@ -1,37 +1,10 @@
 ---
+import Icon from '../../components/Icon.astro';
 import World from '../../layouts/World.astro';
 import Navigation from '../../components/Navigation.astro';
-import Icon from '../../components/Icon.astro';
 import { publishedProjects, type PublishedProject } from '../../content/projects';
-export function getStaticPaths() {
-  return publishedProjects.map(project => ({ params: { slug: project.slug }, props: { project } }));
-}
+export function getStaticPaths() { return publishedProjects.map(project => ({ params: { slug: project.slug }, props: { project } })); }
 interface Props { project: PublishedProject; }
 const { project } = Astro.props;
-const labels = { 'application-screenshot': 'Application screenshot', 'application-recording': 'Recorded interface', 'verified-replay': 'Deterministic replay' };
 ---
-<World title={project.title + ' — Rylix'} description={project.summary}>
-  <Navigation />
-  <main id="main" class="project-page">
-    <a class="back-to-work" href={'/#work-' + project.slug}><Icon name="back" />Back</a>
-    <header class="project-heading">
-      <p class="project-eyebrow">{project.exhibitLabel}</p>
-      <h1>{project.title}</h1>
-      <p class="project-summary">{project.summary}</p>
-      <div class="project-links">
-        <a href={project.repository} target="_blank" rel="noopener noreferrer">Source<Icon /></a>
-        {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">Open application<Icon /></a>}
-      </div>
-    </header>
-    <div class="exhibits">
-      {project.media.map((media, index) => <figure class="exhibit">
-        {media.type === 'video'
-          ? <video controls playsinline preload="metadata" poster={media.poster} width={media.width} height={media.height} aria-label={media.alt}><source src={media.src} />{media.alt}</video>
-          : <img src={media.src} alt={media.alt} width={media.width} height={media.height} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />}
-        <figcaption><span>{labels[media.provenance.kind]}</span><p>{media.provenance.context}</p></figcaption>
-      </figure>)}
-    </div>
-    <a class="back-to-work" href={'/#work-' + project.slug}><Icon name="back" />Back to work</a>
-  </main>
-  <script>import '../../scripts/experience';</script>
-</World>
+<World title={`${project.title} — Rylix`} description={project.summary}><Navigation /><main id="main" class="project-page"><a class="back-to-work" href={`/#work-${project.slug}`}><Icon name="back" /> Back</a><header class="project-heading"><p>{project.exhibitLabel}</p><h1>{project.title}</h1><p class="project-summary">{project.summary}</p></header><div class="project-media">{project.media.map(media => <figure>{media.type === 'image' ? <img src={media.src} alt={media.alt} width={media.width} height={media.height} loading="lazy" /> : <video src={media.src} poster={media.poster} width={media.width} height={media.height} controls playsinline preload="metadata" aria-label={media.alt}><a href={media.src}>Download the recording</a></video>}<figcaption><span>{media.provenance.kind === 'application-screenshot' ? 'Application screenshot' : media.provenance.kind === 'application-recording' ? 'Recorded demonstration' : 'Verified replay'}</span>{media.provenance.context}</figcaption></figure>)}</div><footer class="project-links"><a href={project.repository} target="_blank" rel="noopener noreferrer">Source on GitHub <Icon /></a>{project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">Open application <Icon /></a>}<a href={`/#work-${project.slug}`}>Return <Icon name="up" /></a></footer></main><script>import '../../scripts/experience';</script></World>

@@ -9,7 +9,7 @@ RAG-PDF, SEO-Sensei and Dock are intentionally **drafts**. Nothing publicly name
 1. Verify the intended release. Record the exact 40-character Git commit and review date. Write one factual sentence describing only what the captured version does.
 2. Capture the actual application using safe sample data. Save images or recordings under `public/projects/<slug>/`. Use real pixel dimensions and descriptive alt text. Videos require a still-image poster. Do not put unpublished media in `public/`; everything there ships.
 3. Replace the draft record with a `PublishedProject`. Remove `holdReason` and `lastInspectedCommit`; fill the required fields below. Do not merely change `status`.
-4. With Node 24, run `npm run check`, `node --test tests/project-publication.test.ts`, `npm run build`, then `node scripts/verify-publication.mjs`. Run `npx playwright test` and inspect the actual desktop/mobile exhibit and keyboard behavior before pushing.
+4. Run `npm run check`, `node --test tests/project-publication.test.ts`, `npm run build`, then `node scripts/verify-publication.mjs` (Node 24). Inspect the actual desktop/mobile exhibit and keyboard behavior before pushing.
 
 ```ts
 {
@@ -45,21 +45,19 @@ Use `application-recording` for video. Use `verified-replay` only for an explici
 
 ## Edit, reorder or remove
 
-- Edit the title, label, factual sentence or media in the record. Reverify claims and media whenever the captured release changes.
-- Change `order` to reorder exhibits. Values must be unique; gaps of ten leave space for additions.
-- To unpublish, replace the record with the draft form, remove its media from `public/`, and rebuild. Its page and navigation entry disappear.
-- To remove permanently, delete the record and media, then rebuild. Do not leave retired public media behind.
+- Edit the title, label, factual sentence or media in the record; re-verify claims when the release changes.
+- Change `order` to reorder exhibits. Values must be unique; gaps of ten make insertion simple.
+- To unpublish, replace the record with its draft form, remove its media from `public/`, and rebuild. The build removes its static route.
+- To remove permanently, delete its record and media. Do not leave direct public media URLs behind.
 
 ## Checks that protect publication
 
-The content module validates required fields on every build: the exact commit, valid dates, concise summary, canonical repository URL, local media paths and provenance. A media source commit that differs from the verified release fails validation.
+The content module validates required fields on every build. A published item must have an exact commit, valid review/capture dates, a concise summary, a canonical GitHub URL and local application media with provenance. Media from another commit fails validation.
 
-The post-build check scans HTML, scripts, metadata and source maps for draft titles, repository links, hold reasons and exhibit links. It rejects stale draft routes, draft media, missing published pages and missing media files. It cannot establish the truth of a screenshot or a feature claim; review those against the actual project.
+The postbuild script scans generated HTML, scripts, metadata and source maps for draft titles, repository links, hold reasons and exhibit links. It rejects stale draft routes/media directories and missing published routes/media. These checks protect against accidental disclosure; they cannot establish whether a claim or screenshot is truthful. Review those against the real project.
 
-Content tests use independent fixtures. Browser tests derive route expectations from the current catalogue, so publishing a project does not require rewriting assertions that assume every project is a draft.
+### Readiness reminders
 
-## Readiness reminders
-
-- **RAG-PDF:** verify the intended updated version. Text citations do not establish image embeddings or figure retrieval. Capture the actual question, source passage and highlighted PDF behavior of the release being published.
-- **SEO-Sensei:** complete the planned improvements and release gates. Label controlled fixtures and distinguish social metadata previews from captures of actual social platforms.
-- **Dock:** complete and verify a real agent transaction. Show only integrations and capabilities that exist in the captured version.
+- **RAG-PDF:** verify the intended new version. Existing text citations do not establish figure retrieval or image embeddings.
+- **SEO-Sensei:** finish the planned improvements and release gates. Keep fictional fixture data labelled; estimated social previews are not live social-platform captures.
+- **Dock:** complete and verify an actual agent transaction before presenting it. Do not imply integrations absent from the release.
