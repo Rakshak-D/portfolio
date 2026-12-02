@@ -48,10 +48,12 @@ First visits get a short asynchronous eye opening. Returning visitors, reduced-m
 
 ## Release and recovery
 
-The original main implementation is preserved at `checkpoint/pre-rylix-2026-12-02`, commit `572fd1c331850920efe3ecdec147e277f1d4213a`. The existing Vercel project is `rakshak-portfolio-preview`; its historical READY preview is retained because it predates main and has no verified Git SHA. See [docs/DEPLOYMENT_BASELINE.md](docs/DEPLOYMENT_BASELINE.md) and the final release record for deployment evidence and limitations.
+The original main implementation is preserved at `checkpoint/pre-rylix-2026-12-02`, commit `572fd1c331850920efe3ecdec147e277f1d4213a`. The existing Vercel project is `rakshak-portfolio-preview`; its historical READY preview is retained because it predates main and has no verified Git SHA. See [docs/DEPLOYMENT_BASELINE.md](docs/DEPLOYMENT_BASELINE.md) and [docs/RELEASE.md](docs/RELEASE.md) for deployment evidence, publication status, and limitations.
 
 The portfolio is intended for public production. Preview/local builds retain `noindex`; Vercel production builds allow indexing. The repository's `private` package setting prevents accidental npm publication and does not describe GitHub visibility.
 
 ## Artwork and fonts
 
 See [docs/ARTWORK.md](docs/ARTWORK.md). No artwork or code was copied from the reference website. The self-hosted Bricolage Grotesque and IBM Plex Sans files retain their SIL Open Font License texts in `public/fonts/`. No repository-wide source-code license is added by this redesign.
+
+The fresh cloud run and its committed browser evidence are documented in [docs/CLOUD_VERIFICATION.md](docs/CLOUD_VERIFICATION.md). The existing Vercel project currently requires explicit deployments from a verified commit; it is not configured for automatic Git pushes.

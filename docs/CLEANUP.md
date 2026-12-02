@@ -1,5 +1,7 @@
 # Replacement cleanup
 
+The replacement removes **411 legacy paths**, representing 44,848,643 bytes of baseline file contents (42.77 MiB). `src/pages/index.astro` was rewritten at its existing path and is counted as a replacement, not a deletion. The checkpoint retains the removed files in Git history; this does not reclaim that history's storage.
+
 The original implementation remains recoverable at `checkpoint/pre-rylix-2026-12-02` (`572fd1c331850920efe3ecdec147e277f1d4213a`). Prior evidence and routes are preserved in that Git history.
 
 Removed tracked legacy files before replacement:
@@ -380,7 +382,6 @@ Removed tracked legacy files before replacement:
 - `src/layouts/PortfolioLayout.astro`
 - `src/lib/idle-visibility.ts`
 - `src/lib/motion-preference.ts`
-- `src/pages/index.astro`
 - `src/pages/work/aura.astro`
 - `src/pages/work/rag-pdf.astro`
 - `src/pages/work/sentinel.astro`

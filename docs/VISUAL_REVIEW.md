@@ -1,5 +1,7 @@
 # Independent visual review
 
+This document records the original local design iterations. Current files in `docs/evidence/rylix` were regenerated from the recovered implementation by the cloud run linked in that directory's README. Fresh cloud results are recorded in `docs/CLOUD_VERIFICATION.md`.
+
 ## Review scope
 
 Reviewed the actual first-production screenshots under `docs/evidence/rylix/`: desktop opening and returning state, mobile opening at 390 px, tablet opening at 768 px, mobile Afterimage, mobile contact, and the keyboard-focused desktop Index. Also read the corresponding components and motion code to distinguish a visual finding from a source-level observation.

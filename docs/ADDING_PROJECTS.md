@@ -61,3 +61,11 @@ The postbuild script scans generated HTML, scripts, metadata and source maps for
 - **RAG-PDF:** verify the intended new version. Existing text citations do not establish figure retrieval or image embeddings.
 - **SEO-Sensei:** finish the planned improvements and release gates. Keep fictional fixture data labelled; estimated social previews are not live social-platform captures.
 - **Dock:** complete and verify an actual agent transaction before presenting it. Do not imply integrations absent from the release.
+
+## Deployment in the existing Vercel project
+
+The current Vercel project is `rakshak-portfolio-preview`. It is not connected for automatic Git deployments: pushing `main` alone does not publish a new version. After verification and merging, deploy the exact intended `main` SHA through the existing project, using Astro, Node 24.x, `npm ci`, `npm run build`, and output `dist`. This release used Vercel's Git-source deployment API. Confirm the deployed `rylix:revision` metadata matches the intended SHA.
+
+A future automatic connection requires the existing project's Settings → Git to connect `Rakshak-D/portfolio` and select `main` as Production Branch. Do not create a second project or replace its domains to accomplish this. The current connector cannot establish that existing-project Git connection.
+
+See `docs/RELEASE.md` for the current protection/publication status. Public production access remains gated until the specific protection-setting change is approved.
