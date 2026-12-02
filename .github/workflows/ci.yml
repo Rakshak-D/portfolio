@@ -1,40 +1,15 @@
 name: Portfolio CI
-
-on:
-  push:
-  pull_request:
-
+on: [push, pull_request]
 permissions:
   contents: read
-
 jobs:
   verify:
-    name: Check, build, and browser tests
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: 24
-          cache: npm
-
-      - name: Use the locked npm release
-        run: npm install --global npm@11.12.1
-
-      - name: Install project dependencies
-        run: npm ci
-
-      - name: Check Astro and TypeScript
-        run: npm run check
-
-      - name: Build static site
-        run: npm run build
-
-      - name: Install Playwright Chromium and system dependencies
-        run: npx playwright install --with-deps chromium
-
-      - name: Run browser tests
-        run: npm run test:e2e
+      - run: node --check site/motion.js
+      - run: npm test
+      - run: npm run build

@@ -1,0 +1,9 @@
+# Afterimage release review
+
+Remote base: 572fd1c331850920efe3ecdec147e277f1d4213a, retained at checkpoint/pre-rylix-2026-12-02. The previous main tree contained Astro/React, four case-study routes, legacy styles and hundreds of historical review artifacts. This replacement has a clean active source tree; historical evidence remains at the checkpoint and in commit history. The previous Vercel ready preview was fetched over authenticated HTTP (200); no successful production deployment was present.
+
+Reference: interactive browser investigation at https://dizziedbliss.lol/ observed black loading, dark portrait-led design, cream project hover states, fixed header, smooth scroll, skills hash navigation, and mobile full-screen menu. No idle motion observed in five seconds. The artwork and interactions in Afterimage are original and do not reuse reference assets.
+
+Three rendered concepts: direct gaze with separated typography, overscan overlapping the title, and oblique crop. Chose direct gaze for hierarchy and mobile readability. Refined spacing, shadows, iris density and eye asymmetry. Fixed a negative-frame-time blink bug found in Chromium. Switched from a continuous animation loop to scheduling only active movement and blinks. Removed a mobile horizontal artwork offset after visual inspection.
+
+Verification: dependency-free build and six Node publication tests passed. See browser-report.json for offline Chromium checks. Browser policy prevented real navigation to localhost, so the fixture uses actual generated HTML, CSS and JS in a blank browser, with an in-memory sessionStorage test double. This does not establish HTTP deployment correctness, cross-browser performance, screen-reader behavior or persistence across real reloads. No measured Lighthouse or real-device result is claimed. The three requested exhibits are unpublished until verified application versions and real captures are available. No old project is published.

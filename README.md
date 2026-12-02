@@ -1,55 +1,21 @@
-# Rakshak D — Developer Portfolio
+# RYLIX — Afterimage
 
-A private, non-indexable portfolio for Rakshak D, a final-year B.E. AI/ML student. It presents verified project introductions, three source-grounded engineering case studies, and concise About and Contact sections.
+A dark personal archive built around an original pair of illustrated, interactive eyes. The illustration is authored in SVG; iris fibers are deterministic. Native scrolling, keyboard navigation, a motion toggle, system reduced motion and a no-script fallback are retained. No runtime dependencies, external assets or inference services.
 
-## Application
+## Run
 
-The site is generated as a static Astro application. Astro owns the page and case-study structure; the homepage uses one React island for the identity-to-Work and spatial project-selection interactions. Strict TypeScript and custom CSS support the implementation. Project summaries and poster selection are kept in shared production data, while case-study narratives cite pinned upstream source evidence.
+Node 22+; `npm run build` generates `dist/`. Serve that directory using a static HTTP server. `npm test` checks publication gates; `node --check site/motion.js` checks the motion script.
 
-Production routes:
+## Publish an exhibit
 
-- `/` — identity, Work, About, and Contact.
-- `/work/rag-pdf` — experimental notebook pipeline case study.
-- `/work/sentinel` — local CLI and evidence-handling case study.
-- `/work/seo-sensei` — webpage SEO analysis case study.
+Edit `content/projects.json`, leaving `published: false` until the real project version is ready. Provide a factual one- or two-sentence `summary`, the 40-character `evidenceCommit` of the verified repository revision, `source` GitHub URL, `image` basename, `alt`, and positive integer `width` and `height`. Put a real, approved application capture in `content/media/`. Set `published: true`, run the tests/build, verify the generated exhibit, then deploy. Only published entries and their actual captures are included in `dist/`. Use `order` to reorder, `published: false` to unpublish. Draft source data is visible to repository readers, but not in generated HTML or media.
 
-All four routes retain `noindex, nofollow, noarchive`. This is indexing guidance, not access control. The repository is private and the site has not been deployed.
+RAG-PDF, SEO-Sensei and Dock are intentionally drafts. No claims about their updated features are made.
 
-## Local development
+## Motion and design
 
-Requirements: Node.js `>=22.23.4` and npm `11.12.1` (locked in `package.json`).
+The arrival uses SVG clipping and 520 original radial fibers, restrained highlights, unequal eyelid timing, idle blinks and bounded pointer response. The second scene echoes the iris as a contour photogram. All essential content is visible without JavaScript. The animated loop runs only during movement; off-screen and hidden-tab updates are stopped. Session storage is optional.
 
-```sh
-npm ci
-npm run dev
-```
+## Release safeguards
 
-Available checks:
-
-```sh
-npm run check
-npm run build
-npm run test:e2e
-npm run preview
-```
-
-`npm run test:e2e` builds the static site and runs the Playwright Chromium suite against a local production preview. Test screenshots are written to ignored `test-results/`; curated review evidence is kept separately under `docs/portfolio/evidence/`.
-
-## Project structure
-
-- `src/pages/` — homepage and three static case-study routes.
-- `src/components/` — homepage interaction and shared project poster artwork.
-- `src/data/` — verified homepage content and poster identifiers.
-- `src/styles/` — global, homepage, and case-study styles.
-- `public/fonts/` — locally hosted font files and their SIL Open Font License texts.
-- `docs/portfolio/PROJECT_EVIDENCE.md` — pinned source evidence and claim boundaries.
-- `docs/portfolio/PROJECT_LEDGER.md` — current implementation and development record.
-- `docs/portfolio/RELEASE_READINESS.md` — release gates and audit status.
-
-The artwork is authored as SVG/CSS for this site; no stock artwork is used. The bundled Bricolage Grotesque, Fraunces, and IBM Plex Sans font files include their OFL license texts. No repository-wide source-code license has been declared.
-
-## Content integrity and status
-
-Project descriptions are limited to behavior supported by inspected source and tests. Individual contribution scope, achievements, performance claims, deployment history, résumé availability, and direct contact details are not inferred from repository ownership or project discussions. Known gaps and excluded claims are recorded in the evidence inventory.
-
-This is an unreleased development repository. Publication approval, résumé/contact decisions, final manual accessibility review, hosting and deployment verification remain open. No deployed URL or production-readiness claim is made.
+Retain existing `noindex` behavior and Vercel Authentication. The pre-reinvention remote `main` commit is retained by `checkpoint/pre-rylix-2026-12-02`; previous audit reports, assets, source, and screenshots remain recoverable from that branch and Git history. Do not delete it or overwrite any local-only work. Do not merge or promote this branch until release checks pass.
