@@ -1,7 +1,2 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-
-export default defineConfig({
-  output: 'static',
-  integrations: [react()],
-});
+export default defineConfig({ site: 'https://rakshak-portfolio-preview.vercel.app', output: 'static', trailingSlash: 'always', build: { format: 'directory' } });

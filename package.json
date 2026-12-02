@@ -1,6 +1,6 @@
 {
   "name": "rakshak-portfolio",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -9,23 +9,23 @@
   "packageManager": "npm@11.12.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
+    "build": "astro build && node scripts/verify-publication.mjs",
+    "preview": "node scripts/serve.mjs",
     "check": "astro check",
-    "test:e2e": "npm run build && playwright test"
+    "test:content": "node --test tests/project-publication.test.ts",
+    "test:e2e": "playwright test",
+    "verify": "npm run check && npm run test:content && npm run build && npm run test:e2e",
+    "review": "node scripts/review.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.2",
-    "astro": "7.4.13",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "astro": "7.4.13"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.64.1",
     "@types/node": "26.6.6",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
     "typescript": "6.0.3"
-  }
+  },
+  "description": "Rylix \u2014 an original two-eye digital space."
 }

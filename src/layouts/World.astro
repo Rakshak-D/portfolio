@@ -1,0 +1,39 @@
+---
+import '../styles/world.css';
+interface Props { title?: string; description?: string; }
+const { title = 'Rylix — Rakshak D', description = 'The personal space of Rakshak D. AI, language models, retrieval systems, and things made along the way.' } = Astro.props;
+const production = process.env.VERCEL_ENV === 'production';
+const revision = process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.RYLIX_REVISION ?? 'local';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-motion="reduced">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050607" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={production ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="rylix-revision" content={revision} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" /><meta property="og:site_name" content="Rylix" />
+    <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let stored = null, visited = false;
+        try { stored = localStorage.getItem('rylix:motion'); visited = localStorage.getItem('rylix:visited') === '1'; } catch {}
+        root.dataset.motion = reduced || stored === 'reduced' ? 'reduced' : 'full';
+        root.dataset.intro = visited || location.hash ? 'return' : 'first';
+        root.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body><a class="skip-link" href="#main">Skip to content</a><slot /></body>
+</html>

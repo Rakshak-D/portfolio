@@ -1,0 +1,10 @@
+---
+import { ribbonPaths } from '../scripts/ribbon';
+const paths = ribbonPaths(34);
+---
+<section class="afterimage" id="afterimage" aria-labelledby="afterimage-heading">
+  <div class="scene-caption"><span class="scene-number">02</span><h2 id="afterimage-heading">Afterimage</h2><span class="caption-note">A light study</span></div>
+  <div class="ribbon-stage"><svg data-ribbon class="ribbon" viewBox="0 0 1600 800" role="img" aria-labelledby="ribbon-title ribbon-desc"><title id="ribbon-title">Two fields of silver lines folding into one</title><desc id="ribbon-desc">An original interactive drawing. Adjust Focus below to change the shape.</desc><defs><linearGradient id="ribbon-light" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#32454e" /><stop offset=".34" stop-color="#b8d1db" /><stop offset=".59" stop-color="#edf6f8" /><stop offset=".8" stop-color="#809da9" /><stop offset="1" stop-color="#22323c" /></linearGradient></defs><g fill="none" stroke="url(#ribbon-light)" stroke-width=".85">{paths.map((d, i) => <path d={d} opacity={.25 + Math.sin(i / paths.length * Math.PI) * .64} />)}</g></svg></div>
+  <div class="focus-controls" data-enhanced><label for="focus">Focus</label><input id="focus" type="range" min="0" max="100" value="34" aria-describedby="focus-help" /><span id="focus-help">Adjust focus</span></div>
+  <noscript><p class="static-note">An original light study.</p></noscript>
+</section>
