@@ -1,0 +1,61 @@
+name: Verify public Rylix production
+on:
+  push:
+    branches: [verification/rylix-production-2026-12-02]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      PORTFOLIO_BASE_URL: https://rakshak-portfolio-preview.vercel.app
+      RYLIX_EXPECTED_REVISION: f36c76c1f603656963acacb629d04a616b35ac46
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global npm@11.12.1
+      - run: npm ci
+      - run: npm run build
+      - name: Check anonymous public revision
+        run: node scripts/verify-public-production.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the actual deployed website
+        run: npm run test:e2e
+        env:
+          CAPTURE_EVIDENCE: '1'
+      - name: Scan and capture the deployed website
+        run: npm run review
+      - name: Resolve the live Focus visibility observation
+        run: node scripts/check-deployed-focus.mjs
+      - name: Record deployed interactions
+        run: node scripts/record-tour.mjs
+      - name: Recheck deployment and write report
+        run: |
+          node scripts/verify-public-production.mjs
+          cp test-results/experience-results.json docs/evidence/rylix/browser-tests.json
+          node scripts/summarize-public-production.mjs
+      - name: Preserve live evidence on the verification branch
+        run: |
+          test "$GITHUB_REF_NAME" = "verification/rylix-production-2026-12-02"
+          git fetch origin "$GITHUB_REF_NAME" --depth=1
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git add docs/evidence/rylix docs/PRODUCTION_VERIFICATION.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record anonymous browser verification of public Rylix production"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: rylix-live-production-evidence
+          path: |
+            docs/evidence/rylix
+            docs/PRODUCTION_VERIFICATION.md
+            test-results
+          retention-days: 30

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {writeFile,mkdir} from 'node:fs/promises';
+const url=process.env.PORTFOLIO_BASE_URL;
+const response=await fetch(url,{redirect:'manual',cache:'no-store'});
+assert.equal(response.status,200,'Production must be anonymously available without redirects or credentials.');
+const html=await response.text();
+const revision=html.match(/<meta name="rylix:revision" content="([^"]+)"/)?.[1];
+assert.equal(revision,process.env.RYLIX_EXPECTED_REVISION,'Unexpected live revision.');
+assert.equal((html.match(/data-eye="/g)||[]).length,2);
+assert(!/RAG-PDF|SEO-Sensei|Dock|Sentinel|AURA/.test(html),'Draft or obsolete project leaked.');
+assert(/<meta name="robots" content="index, follow"/.test(html));
+await mkdir('docs/evidence/rylix',{recursive:true});
+const result={url,status:response.status,revision,date:new Date().toISOString(),authentication:'No cookies, credentials, share tokens, or authorization headers supplied.',eyeCount:2,draftTitles:false};
+await writeFile('docs/evidence/rylix/public-response.json',JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify(result));
