@@ -65,13 +65,13 @@ Malnad College of Engineering, Hassan\hfill CGPA 7.83/10\par
 
 \section*{Projects}
 \project{RAG-PDF}{Multimodal PDF search and question answering}{Jan 2026--Present}
-  {\textit{Python, PyMuPDF, SQLite FTS5, Ollama, Kotlin}\hfill\source{rag-pdf}\sep \href{https://github.com/Rakshak-D/rag-pdf\#run-from-source}{Setup guide}}
+  {\textit{Python, PyMuPDF, SQLite FTS5, Ollama, Kotlin}\hfill\source{rag-pdf}\sep \href{https://github.com/Rakshak-D/rag-pdf/releases/tag/v1.1.0}{Release}}
 \begin{itemize}
   \item Built the retrieval and language model components of a four-person research project. Combined BM25 keyword search with BGE text embeddings and OpenCLIP image embeddings.
   \item Compared six retrieval configurations on ten reference queries to measure how hybrid search and cross-encoder reranking affected coverage and faithfulness.
   \item Linked each citation to its page coordinates so readers can open the original PDF and check the highlighted passage alongside the answer.
   \item Combined SQLite full-text and semantic search results using reciprocal rank fusion to retrieve exact phrases and paraphrases across documents.
-  \item Extended the reader to Windows and Android. Kept documents and indexes on the device, with local Ollama inference on Windows and cloud model support on both platforms.
+  \item Shipped Windows and Android apps with on-device PDF indexing, local inference through Ollama on Windows and cloud model support on both platforms.
 \end{itemize}
 \projectgap
 \project{NORTH POLE}{Multi-agent gift recommendations}{Dec 2026}

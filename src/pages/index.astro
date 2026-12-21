@@ -160,7 +160,7 @@ const evening = Math.round(((rhythm.byBin[6] + rhythm.byBin[7]) / rhythm.total) 
         </header>
         <div class="cols">
           <div class="prose">
-            <p class="lede"><Claim src="rag-source">RAG-PDF answers questions about your PDFs and shows the page, and the passage, behind each claim.</Claim></p>
+            <p class="lede"><Claim src="rag-source">Ask a question across PDFs on Windows or Android. Open a citation to see the exact passage highlighted on the page.</Claim></p>
             <h3 class="mini">My part</h3>
             <p><Claim src="resume">In a team of four, I built retrieval and language-model components for local PDF questions. I connected text and image embeddings to a page index and compared six retrieval setups on ten queries.</Claim></p>
             <h3 class="mini">The decision</h3>
@@ -198,7 +198,7 @@ const evening = Math.round(((rhythm.byBin[6] + rhythm.byBin[7]) / rhythm.total) 
         <div class="cols">
           <div class="prose">
             <h3 class="mini">The limit</h3>
-            <p><Claim src="rag-v1">V1 is available as source code. A retrieved figure can appear beside an answer even when the model never saw its pixels. The reader distinguishes those figures from ones sent to a vision model. Check the cited passage before trusting the answer.</Claim></p>
+            <p><Claim src="rag-v1">A retrieved figure can appear beside an answer even when the model never saw its pixels. The reader distinguishes those figures from ones sent to a vision model. Check the cited passage before trusting the answer.</Claim></p>
             <p class="stack">{rag.stack}</p>
             <ul class="links">{rag.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
           </div>
@@ -539,7 +539,7 @@ const evening = Math.round(((rhythm.byBin[6] + rhythm.byBin[7]) / rhythm.total) 
           <h3 class="mini">Notes from the work</h3>
           <ol>
             <li><p><Claim src="cortex-source">CORTEX taught me the most about my own habits. I built it with Codex and Claude Code, and the competition result was a reminder that good output alone is not enough. In the project’s notes I wrote that maintainable code, understanding failure modes and being able to explain the implementation matter equally.</Claim></p></li>
-            <li><p><Claim src="rag-v1" short>RAG-PDF V1 is public on GitHub. The hosted reader still needs a local engine. A smaller claim that holds up is worth more to me than a larger one that doesn’t.</Claim></p></li>
+            <li><p><Claim src="rag-v1" short>I shipped RAG-PDF for Windows and Android. The phone app works independently of a PC. The web reader still needs a local engine.</Claim></p></li>
             <li><p><Claim src="aura-source" short>AURA is retired and its archive says so. I would rather keep an honest record of a project that ended than leave it looking alive.</Claim></p></li>
           </ol>
         </div>

@@ -5,6 +5,7 @@ export const linkedin = 'https://linkedin.com/in/rakshak-d'
 export const resume = '/Rakshak-D-AI-ML.pdf'
 
 const rag = github + '/rag-pdf'
+const ragDownload = rag + '/releases/download/v1.1.0/'
 const north = github + '/NORTH-POLE'
 const northLive = 'https://north-pole-gift-foundry.vercel.app/'
 const northSubmission = 'https://devpost.com/software/north-pole-7928tg'
@@ -35,10 +36,10 @@ export const sources: Source[] = [
   },
   {
     id: 'rag-v1',
-    label: 'RAG-PDF — V1 setup',
-    detail: 'Run V1 from source. The hosted reader still needs a local engine.',
-    meta: 'README · Run from source',
-    href: rag + '#run-from-source',
+    label: 'RAG-PDF — Windows and Android',
+    detail: 'Windows installer, portable ZIP, Android APKs and checksums.',
+    meta: 'GitHub release · v1.1.0',
+    href: rag + '/releases/tag/v1.1.0',
   },
   {
     id: 'north-live',
@@ -184,12 +185,13 @@ type ChapterSeed = Omit<Chapter, 'n'>
 const seeds: ChapterSeed[] = [
   {
     id: 'rag', name: 'RAG-PDF', color: '#234877',
-    kicker: 'Document intelligence', stamp: 'V1 source · web reader needs local engine',
+    kicker: 'Document intelligence', stamp: 'V1 · Windows and Android',
     stack: 'Python · PyMuPDF · SQLite FTS5 · Ollama',
     links: [
-      ['Open the reader (needs a local engine)', 'https://rag-pdf-rakshak.vercel.app/'],
+      ['Android APK (ARM64)', ragDownload + 'RAG-PDF-arm64.apk'],
+      ['Windows installer (x64)', ragDownload + 'RAG-PDF-Windows-x64-Setup.exe'],
+      ['Web reader (local engine required)', 'https://rag-pdf-rakshak.vercel.app/'],
       ['Source code', rag],
-      ['Run V1 from source', rag + '#run-from-source'],
     ],
   },
   {
