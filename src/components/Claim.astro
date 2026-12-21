@@ -1,0 +1,16 @@
+---
+// A passage the page can be asked about. `src` is the id of an entry in sources[]; its number and note are shown beside the claim.
+// The source mark is kept on the same line as the last word, so a lone "1" never wraps by itself.
+import { sources, sourceNo } from '../data/content'
+import { nextId } from '../data/seq'
+interface Props { src?: string; id?: string; class?: string; short?: boolean; echo?: boolean }
+const { src, id, class: cls, short, echo } = Astro.props
+const n = src ? sourceNo(src) : 0
+const s = src ? sources[n - 1] : null
+const sn = nextId('sn')
+const html = await Astro.slots.render('default')
+const split = s ? html.match(/^([\s\S]*?)([^\s<>]+)\s*$/) : null
+const head = split ? split[1] : html
+const tail = split ? split[2] : ''
+---
+<span class:list={['claim', cls]} data-p data-echo={echo ? '' : undefined} id={id}><Fragment set:html={head} />{split ? <span class="nw"><Fragment set:html={tail} />{s && <Fragment><span class="cite" data-src={src}><button type="button" class="cite-n" aria-expanded="false" aria-controls={sn} aria-label={`Source ${n}: ${s.label}`}>{n}</button><span class="sn" id={sn}><a href={s.href}><b>{n}</b> {s.label}{!short && <small>{s.detail}</small>}</a></span></span></Fragment>}</span> : s && <span class="cite" data-src={src}><button type="button" class="cite-n" aria-expanded="false" aria-controls={sn} aria-label={`Source ${n}: ${s.label}`}>{n}</button><span class="sn" id={sn}><a href={s.href}><b>{n}</b> {s.label}{!short && <small>{s.detail}</small>}</a></span></span>}</span>

@@ -1,0 +1,35 @@
+{
+  "name": "rakshak-paper-trail",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node scripts/validate-data.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/retrieval.test.mjs tests/data.test.mjs && node tests/qa.mjs && node tests/regression/input.mjs && node tests/regression/reflow.mjs",
+    "test:unit": "node --test tests/retrieval.test.mjs tests/data.test.mjs",
+    "test:qa": "node tests/qa.mjs",
+    "test:visual": "node tests/visual/audit.mjs output/visual",
+    "visual:transitions": "node tests/visual/transitions.mjs",
+    "data": "node scripts/build-data.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "axe-core": "^4.10.3",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6",
+    "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "svgo": {
+      "css-what": "8.1.0"
+    }
+  }
+}

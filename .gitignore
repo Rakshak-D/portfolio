@@ -1,0 +1,20 @@
+node_modules/
+.astro/
+dist/
+output/
+.playwright-cli/
+.impeccable/
+.env*
+*.log
+
+# review package
+Paper-Trail-Final-Review.zip
+*.zip
+
+# private résumé material: stays on this machine (the public copy is derived from it by resume/build.mjs)
+resume/final/Rakshak-D-Master-Resume.*
+resume/original/
+resume/private-local/
+resume/final/*.aux
+resume/final/*.out
+resume/final/*.synctex.gz

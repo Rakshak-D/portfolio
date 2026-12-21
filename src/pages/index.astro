@@ -1,0 +1,678 @@
+---
+import '@fontsource-variable/newsreader/wght.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-mono/latin-500.css'
+// the three faces the first screen is set in, preloaded so the swap from the fallback face cannot shift the hero or the top bar
+import fontSerif from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url'
+import fontMono4 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url'
+import fontMono5 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url'
+import '../styles/site.css'
+import '../styles/chapters.css'
+import '../styles/labs.css'
+import Mark from '../components/Mark.astro'
+import Claim from '../components/Claim.astro'
+import crawl from '../data/crawl.json'
+import rhythm from '../data/rhythm.json'
+import { chapters, chapterById, aboutN, projectCount, sources, achievements, github, linkedin, resume, timeline, skills, certs, education } from '../data/content'
+
+const title = 'Rakshak D · Paper Trail: AI/ML engineering portfolio'
+const ordinal = (n: string) => ({ '1': '1st', '2': '2nd', '3': '3rd' } as Record<string, string>)[n] ?? n + 'th'
+const podium = achievements.filter((a) => a.kind === 'podium')
+const taken = achievements.filter((a) => a.kind === 'participation')
+const chapterName = (id: string) => (id === 'about' ? 'About' : chapters.find((c) => c.id === id)?.name ?? id)
+const countWord = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][projectCount] ?? String(projectCount)
+const Count = countWord[0].toUpperCase() + countWord.slice(1)
+const podiumWord = ['no', 'one', 'two', 'three', 'four'][achievements.filter((a) => a.kind === 'podium').length] ?? String(achievements.length)
+const description =
+  `Portfolio of Rakshak D, an AI/ML engineering undergraduate building retrieval systems, LLM tools and agents that cite their sources. ${Count} projects, each with a working demonstration, ${podiumWord} hackathon podium finishes.`
+const ld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person', '@id': (Astro.site ? Astro.site.href : '') + '#me', name: 'Rakshak D',
+      jobTitle: 'AI/ML engineering student', url: Astro.site?.href,
+      description: 'AI/ML engineering undergraduate building retrieval systems, language-model tools and agents that show their sources.',
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Malnad College of Engineering, Hassan' },
+      sameAs: [github, linkedin],
+      knowsAbout: ['Retrieval-augmented generation', 'Large language models', 'AI agents', 'Machine learning'],
+    },
+    ...chapters.map((c) => ({
+      '@type': 'SoftwareSourceCode', name: c.name, description: c.kicker,
+      author: { '@id': (Astro.site ? Astro.site.href : '') + '#me' },
+      codeRepository: c.links.find(([t]) => /source/i.test(t))?.[1],
+      programmingLanguage: c.stack.split(' · ').slice(0, 3),
+      url: Astro.site ? new URL('/#' + c.id, Astro.site).href : undefined,
+    })),
+  ],
+}
+const preview = Astro.site ? new URL('/paper-trail.png', Astro.site).href : '/paper-trail.png'
+const { rag, north, cortex, seo, punctum, aura, slate } = chapterById
+const impactOrder: Record<string, number> = { blocking: 0, high: 1, medium: 2, low: 3 }
+const jobs = [...crawl.jobs].sort((a, b) => impactOrder[a.impact] - impactOrder[b.impact] || b.items.length - a.items.length)
+const chapterNav = [...chapters.map((c) => [c.id, c.name, c.n, c.color]), ['about', 'About', aboutN, '#14151a']]
+const ext = '\u2197'
+// a rubber stamp breaks at its own separator: one line where there is room, two set lines on a phone
+const stamp = (t: string) => t.split(' · ').map((part, i) => `${i ? '<i> · </i>' : ''}<span>${part}</span>`).join('')
+const nice = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const span = [nice(rhythm.start), nice(rhythm.end)]
+const generated = nice(rhythm.source.generated)
+const evening = Math.round(((rhythm.byBin[6] + rhythm.byBin[7]) / rhythm.total) * 100)
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content={description} />
+  <meta name="author" content="Rakshak D" />
+  <meta name="theme-color" content="#e9e7de" />
+  <meta name="robots" content={Astro.site ? 'index,follow' : 'noindex,nofollow'} />
+  {Astro.site && <link rel="canonical" href={Astro.site} />}
+  {Astro.site && <meta property="og:url" content={Astro.site} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Rakshak D" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={preview} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Rakshak D, spelled out in punched holes on a sheet of paper, each letter group showing a different project colour beneath" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image:alt" content="Rakshak D, spelled out in punched holes on a sheet of paper, each letter group showing a different project colour beneath" />
+  <meta name="twitter:image" content={preview} />
+  {[fontSerif, fontMono4, fontMono5].map((f) => <link rel="preload" as="font" type="font/woff2" href={f} crossorigin />)}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <title>{title}</title>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body data-active="top">
+  <a href="#main" class="skip">Skip to content</a>
+
+  <div class="sub" aria-hidden="true"><i class="sub-flat"></i><i class="sub-bands"></i></div>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="#top" aria-label="Rakshak D, back to the top">
+        <Mark />
+        <span>Rakshak D</span>
+      </a>
+      <nav class="topnav" aria-label="Chapters">
+        {chapterNav.map(([id, name, n]) => <a href={'#' + id} data-nav={id} ><b>{n}</b><span class="nm"> {name}</span></a>)}
+      </nav>
+      <div class="topact">
+        <button type="button" class="ghost" data-open="index" aria-haspopup="dialog">Index</button>
+        <button type="button" class="ghost" data-open="ask" aria-haspopup="dialog" aria-keyshortcuts="/">Ask <kbd aria-hidden="true">/</kbd></button>
+        <a class="solid" href={resume} type="application/pdf">Résumé&nbsp;<span aria-hidden="true">{ext}</span><span class="sr"> (PDF)</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="roll">
+    <div class="trackcol">
+      <div class="track" id="track">
+        <canvas aria-hidden="true"></canvas>
+        <nav class="track-nav" aria-hidden="true">
+          {chapterNav.map(([id, name]) => <a href={'#' + id} tabindex="-1" data-nav={id} title={name}></a>)}
+        </nav>
+      </div>
+    </div>
+
+    <main id="main" class="paper">
+      <!-- ───────────── Opening ───────────── -->
+      <section id="top" class="hero" data-chapter data-name="Rakshak D" data-color="#0e1116" aria-label="Introduction">
+        <canvas class="hero-canvas" aria-hidden="true"></canvas>
+        <p class="eyebrow">AI/ML engineering undergraduate · Malnad College of Engineering, Hassan · graduating May 2027</p>
+        <h1 class="hero-name">
+          <span class="name-text">Rakshak D</span>
+        </h1>
+        <div class="hero-grid" data-inline-notes>
+          <div class="hero-lead">
+            <p class="lead"><Claim>I build retrieval systems, language-model tools and agents that <mark class="static">show their sources</mark>.</Claim></p>
+            <p class="seeking"><Claim src="resume">Looking for AI/ML engineering roles in LLM applications, retrieval and agent systems.</Claim></p>
+            <div class="actions">
+              <a class="solid big" href={resume} type="application/pdf">Résumé (PDF)&nbsp;<span aria-hidden="true">{ext}</span></a>
+              <a class="line big" href={github}>GitHub&nbsp;<span aria-hidden="true">{ext}</span></a>
+              <a class="line big" href={linkedin}>LinkedIn&nbsp;<span aria-hidden="true">{ext}</span></a>
+            </div>
+          </div>
+          <aside class="hero-facts" aria-label="At a glance">
+            <p><b>Two podium finishes:</b> <Claim src="resume">second at HackAbhigna</Claim>, <Claim src="north-submission">third at the AI Sprouts Winter Hackathon</Claim>.</p>
+            <p><b>{Count} projects</b> below, each with a working demonstration of its main engineering decision.</p>
+            <p class="hint"><span aria-hidden="true">→</span> The numbers are sources. Tap one. Press <kbd>/</kbd> to ask this page a question, or click the paper to punch it.</p>
+          </aside>
+        </div>
+        <a class="down" href={"#" + chapters[0].id} aria-label="Scroll to the first project">Scroll&nbsp;<span aria-hidden="true">↓</span></a>
+      </section>
+
+      <!-- ───────────── 01 RAG-PDF ───────────── -->
+      <section id="rag" class="chapter ch-rag" data-chapter data-name={rag.name} data-color={rag.color} style={`--ch:${rag.color}`} aria-labelledby="h-rag">
+        <div class="tcard" data-title="RAG-PDF" data-mode="sweep" aria-hidden="true"><canvas></canvas><span class="tcard-text">RAG-PDF</span></div>
+        <header class="ch-head">
+          <p class="kicker"><b>{rag.n}</b> {rag.name} <i>·</i> <span>{rag.kicker}</span></p>
+          <p class="stamp" set:html={stamp(rag.stamp!)}></p>
+          <h2 id="h-rag">Where did that answer come from?</h2>
+        </header>
+        <div class="cols">
+          <div class="prose">
+            <p class="lede"><Claim src="rag-source">RAG-PDF answers questions about your PDFs and shows the page, and the passage, behind each claim.</Claim></p>
+            <h3 class="mini">My part</h3>
+            <p><Claim src="resume">In a team of four, I built retrieval and language-model components for local PDF questions. I connected text and image embeddings to a page index and compared six retrieval setups on ten queries.</Claim></p>
+            <h3 class="mini">The decision</h3>
+            <p><Claim src="rag-source" short>Exact names matter in a technical document. The current engine combines BM25 keyword matches with vector search by ranking each list separately, then merging their ranks. It balances results across the attached documents so one long PDF can’t crowd out a shorter one.</Claim></p>
+          </div>
+        </div>
+
+        <div class="plate lab rag-lab" data-fold data-rag style={`--plate:${rag.color}`}>
+          <div class="lab-head">
+            <h3 id="rag-lab-title">This page is the document. Ask it something.</h3>
+            <p>The same idea as RAG-PDF’s ranking, about 135 lines of TypeScript running in your browser. BM25 scores exact words. A trigram match forgives spelling. Reciprocal rank fusion merges the two lists. <b>It uses no language model or embeddings and sends nothing off the page</b>, so what comes back is the original passage, never a generated answer.</p>
+          </div>
+          <form class="ask-form" role="search" aria-labelledby="rag-lab-title" data-form>
+            <label for="rag-q" class="sr">Question for this page</label>
+            <input id="rag-q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Who placed second?" />
+            <button type="submit">Rank</button>
+          </form>
+          <div class="chips" role="group" aria-label="Example questions">
+            <button type="button" data-q="Which project placed second?">Which project placed second?</button>
+            <button type="button" data-q="ChromaDB">ChromaDB</button>
+            <button type="button" data-q="who confirms before deleting">who confirms before deleting</button>
+            <button type="button" data-q="photo timestamps">photo timestamps</button>
+            <button type="button" data-q="Punctum sync">Punctum sync</button>
+          </div>
+          <p class="answer" data-answer aria-live="polite">Pick a question, or type your own.</p>
+          <div class="lanes" data-lanes>
+            <svg class="ribbons" aria-hidden="true" data-ribbons></svg>
+            <section class="lane" data-lane="bm25" aria-label="BM25 ranking"><h4>BM25 <small>exact words</small></h4><ol></ol></section>
+            <section class="lane" data-lane="fused" aria-label="Fused ranking"><h4>Fused <small>rank 1/(60+r)</small></h4><ol></ol></section>
+            <section class="lane" data-lane="tri" aria-label="Trigram ranking"><h4>Trigram <small>sloppy spelling</small></h4><ol></ol></section>
+          </div>
+          <p class="lab-foot" data-stat>The index holds the claims on this page. Every result can be opened in place.</p>
+        </div>
+
+        <div class="cols">
+          <div class="prose">
+            <h3 class="mini">The limit</h3>
+            <p><Claim src="rag-beta">Experimental beta. A retrieved figure can appear beside an answer even when the model never saw its pixels. The reader distinguishes those figures from ones sent to a vision model. Check the cited passage before trusting the answer.</Claim></p>
+            <p class="stack">{rag.stack}</p>
+            <ul class="links">{rag.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
+          </div>
+          <figure class="shot shot-rag">
+            <a href="/screens/reader.png" data-fallback={github + '/rag-pdf'} aria-label="Open the full capture of the RAG-PDF reader">
+              <img src="/screens/reader.png" width="1440" height="900" loading="lazy" decoding="async"
+                alt="RAG-PDF reader: the answer ‘The ORBIT test solar panel produced 184 watts of electrical output’ beside the source PDF page with that passage highlighted" />
+            </a>
+            <figcaption>A recorded run: a local Gemma 4 E2B answer on a synthetic PDF, with its cited page highlighted.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ───────────── NORTH POLE ───────────── -->
+      <section id="north" class="chapter ch-north" data-chapter data-name={north.name} data-color={north.color} style={`--ch:${north.color}`} aria-labelledby="h-north">
+        <div class="tcard" data-title="NORTH POLE" data-mode="unfold" aria-hidden="true"><canvas></canvas><span class="tcard-text">NORTH POLE</span></div>
+        <header class="ch-head">
+          <p class="kicker"><b>{north.n}</b> {north.name} <i>·</i> <span>{north.kicker}</span></p>
+          <p class="stamp" set:html={stamp(north.stamp!)}></p>
+          <h2 id="h-north"><span class="sent">Three elves disagree.</span> <span class="sent">Santa decides.</span></h2>
+        </header>
+        <div class="plate lab north-lab" data-fold data-north style={`--plate:${north.color}`}>
+          <div class="lab-head">
+            <h3 id="north-lab-title">Read the letter. Back a gift. Break the seal.</h3>
+            <p><Claim src="north-source">NORTH POLE turns a short letter about someone into three competing gift pitches within a budget, then a verdict. Each elf must cite a numbered line of the letter and stay under the budget, and the server checks both.</Claim></p>
+          </div>
+          <div class="north-stage" data-stage></div>
+          <noscript><p class="lab-copy">This demonstration needs JavaScript. It replays a recorded debate: three elves pitch a lunch pail ($25), a dining stool ($35) and a cup holder ($12) for a $40 budget, challenge each other, and Santa chooses the stool.</p></noscript>
+        </div>
+        <div class="pl-text" data-inline-notes>
+          <div class="prose">
+            <h3 class="mini">My part</h3>
+            <p><Claim src="north-submission">I built NORTH POLE on my own for the AI Sprouts Winter Hackathon, where it placed third.</Claim> I used Codex and Claude Code for implementation, design and tests, and the repository credits both.</p>
+          </div>
+          <div class="prose">
+            <h3 class="mini">The decision</h3>
+            <p><Claim src="north-source" short>The three pitches run at the same time. Zod validates their structure, and the server checks every cited line and price against the letter and budget before anything is shown. Santa decides independently of the visitor’s prediction.</Claim></p>
+          </div>
+          <div class="prose">
+            <h3 class="mini">The limit</h3>
+            <p><Claim src="north-live" short>Live runs send the letter to a model provider through Vercel AI Gateway or Groq, so use invented details. When live inference is unavailable the app replays a recorded debate and labels it. There are no accounts or saved letters.</Claim></p>
+            <p class="stack">{north.stack}</p>
+            <ul class="links">{north.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
+          </div>
+        </div>
+        <figure class="shot shot-north">
+          <a href="/screens/north-pole.jpg" data-fallback={github + '/NORTH-POLE'} aria-label="Open the full capture of the NORTH POLE post office">
+            <img src="/screens/north-pole.jpg" width="1440" height="900" loading="lazy" decoding="async" alt="The NORTH POLE app: an illustrated post office with three elves in the windows above a letter that begins Dear Santa, with a budget and a Send to the workshop button" />
+          </a>
+          <figcaption>The live app’s letter desk.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ───────────── 02 CORTEX ───────────── -->
+      <section id="cortex" class="chapter ch-cortex" data-chapter data-name={cortex.name} data-color={cortex.color} style={`--ch:${cortex.color}`} aria-labelledby="h-cortex">
+        <div class="tcard" data-title="CORTEX" data-mode="rows" aria-hidden="true"><canvas></canvas><span class="tcard-text">CORTEX</span></div>
+        <div class="cx-intro" data-inline-notes>
+          <header class="ch-head">
+            <p class="kicker"><b>{cortex.n}</b> {cortex.name} <i>·</i> <span>{cortex.kicker}</span></p>
+            <p class="stamp" set:html={stamp(cortex.stamp!)}></p>
+            <h2 id="h-cortex">A budget is a maximum.</h2>
+          </header>
+          <div class="prose">
+            <p class="lede"><Claim src="cortex-source">CORTEX recommends how to split a campaign budget across placements, from the evidence that existed on the decision date. It returns a plan and the reason behind each choice. It only recommends: it does not buy advertising or move money.</Claim></p>
+            <h3 class="mini">My part</h3>
+            <p><Claim src="cortex-source" short>I built it on my own for HackerRank Orchestrate in December 2026. I directed the architecture, requirements and validation, and used Codex and Claude Code to implement it and to review it independently. The public repository is a source-only release, not the competition submission.</Claim></p>
+            <h3 class="mini">The decisions</h3>
+            <p><Claim src="cortex-source" short>An outcome that has not resolved is unknown, not zero. A quality limit is tested against the worst case, counting every unresolved outcome as a failure. Overlapping bookings cannot both be bought, and money is handled in whole cents and exact fractions. The solver is plain Python. A local Gemma 4 E2B model only labels the type of an unfamiliar restriction sentence. Code grounds the amounts, and a model label can tighten a rule or hold a request but cannot grant authority.</Claim></p>
+            <p><Claim src="cortex-source" short>Optimisation uses a greedy pass when the caps are nested and a bounded branch-and-bound search otherwise. An independent evaluator re-opens the evidence and rebuilds the metrics, constraints and claims.</Claim></p>
+          </div>
+        </div>
+
+        <div class="plate lab cx-lab" data-fold data-cortex style={`--plate:${cortex.color}`}>
+          <div class="lab-head">
+            <h3>The allocation board</h3>
+            <p><b>Synthetic illustration.</b> Six invented placements and cohorts, not CORTEX data. Move the decision date back and unresolved outcomes become pending, not zero. Tighten the limit and the worst case holds options out. The exact plan is found by checking every combination in whole cents.</p>
+          </div>
+          <div class="cx-stage" data-stage></div>
+          <noscript><p class="lab-copy">This demonstration needs JavaScript. It compares a greedy allocation with an exact search on a synthetic problem with a worst-case quality limit, exclusive booking weeks and a shared ceiling.</p></noscript>
+        </div>
+
+        <div class="cx-evidence" data-evidence data-inline-notes>
+          <h3 class="mini">What kind of evidence is each claim?</h3>
+          <p class="cx-evnote">CORTEX has five kinds of evidence, and they carry different weight. Choose one to mark the matching lines on this chapter.</p>
+          <div class="cx-evbtns" data-n={5} role="group" aria-label="Evidence kinds">
+            <button type="button" data-ev="result" aria-pressed="false"><i></i>Competition result</button>
+            <button type="button" data-ev="local" aria-pressed="false"><i></i>Local verification, historical</button>
+            <button type="button" data-ev="public" aria-pressed="false"><i></i>Public source-only</button>
+            <button type="button" data-ev="synth" aria-pressed="false"><i></i>Synthetic illustration</button>
+            <button type="button" data-ev="excluded" aria-pressed="false"><i></i>Needs the excluded inputs</button>
+          </div>
+          <div class="cx-result">
+            <p class="cx-rank" aria-label="Final rank 1,411 of 4,459 participants"><span class="big" aria-hidden="true">1,411</span><span class="of" aria-hidden="true">of 4,459 participants</span><span class="not">My final rank, on a certificate of participation.</span></p>
+            <figure class="cx-cert">
+              <a href="/screens/hackerrank-orchestrate-certificate.png" aria-label="Open the HackerRank Orchestrate certificate at full size">
+                <img src="/screens/hackerrank-orchestrate-certificate.png" width="1440" height="980" loading="lazy" decoding="async" alt="HackerRank Orchestrate certificate of achievement awarded to Rakshak D for participating in the December 2026 edition by building and deploying an AI agent. Final rank 1411 of 4,459, verified by HackerRank." />
+              </a>
+              <figcaption>The certificate, as issued. Open it for the full-size image.</figcaption>
+            </figure>
+          </div>
+          <ol class="cx-ledger">
+            <li data-k="result"><span class="tag">Competition result</span><p><Claim src="hackerrank-cert">The official overall score was 61.9 out of 100, ranked 1,411 of 4,459 participants, as printed on the HackerRank Orchestrate certificate. The output file scored 24.6 of 30 and the code ZIP 17.4 of 30. The chat transcript scored 9.1 of 10 and the AI interview 10.8 of 30. The output score is 82% of the available output points. It does not mean that 82% of cases were correct.</Claim></p></li>
+            <li data-k="local"><span class="tag">Local verification, historical</span><p><Claim src="cortex-source">My recorded runs, not repeated for this page: 97 tests passed with the original inputs, and the optimizer matched exhaustive enumeration on 450 seeded small problems. 270 of 270 sample metric pairs matched, 36 of 37 sample allocations matched (one ambiguous capacity unit was deliberately not converted), and a fresh extraction reproduced the output file byte for byte. Generating 500 recommendations took 351 seconds, or 408 with verification, at no external inference fee.</Claim></p></li>
+            <li data-k="local"><span class="tag">Local verification, historical</span><p><Claim src="cortex-source">The local evaluator passed 500 of 500 of the checks it implements. Its corrupted-answer detector began at 82 to 92 percent and was then tuned on those same examples, so that figure is not a held-out estimate.</Claim></p></li>
+            <li data-k="public"><span class="tag">Public source-only</span><p><Claim src="cortex-source">The public release, checked at commit 42142b2: 47 tests pass and 50 are skipped on purpose, because they need the private campaign archive and reviewed media index. I did not re-run them for this page.</Claim></p></li>
+            <li data-k="synth"><span class="tag">Synthetic illustration</span><p>The allocation board above. Its placements, cohorts, prices and outcomes are invented for this page, and it re-implements only the idea of the rules, not the CORTEX code.</p></li>
+            <li data-k="excluded"><span class="tag">Needs the excluded inputs</span><p><Claim src="cortex-source">The original 500-request archive, the reviewed media indexes, the full competition run, the creative clearance path and the execution traces are not in the public repository. Anything that depends on them cannot be reproduced from the source release.</Claim></p></li>
+          </ol>
+          <h3 class="mini">The limit</h3>
+          <p><Claim src="cortex-source" short>Reviewed observations are shared between the agent and the evaluator. The parser covers bounded language and holds conservatively on unfamiliar cues. A larger model would not fix bad evidence or a solver bug.</Claim></p>
+          <p class="stack">{cortex.stack}</p>
+          <ul class="links">{cortex.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
+        </div>
+      </section>
+
+      <!-- ───────────── 03 SEO-Sensei ───────────── -->
+      <section id="seo" class="chapter ch-seo" data-chapter data-name={seo.name} data-color={seo.color} style={`--ch:${seo.color}`} aria-labelledby="h-seo">
+        <div class="tcard" data-title="SEO-Sensei" data-mode="rows" aria-hidden="true"><canvas></canvas><span class="tcard-text">SEO-Sensei</span></div>
+        <header class="ch-head">
+          <p class="kicker"><b>{seo.n}</b> {seo.name} <i>·</i> <span>{seo.kicker}</span></p>
+          <p class="stamp" set:html={stamp(seo.stamp!)}></p>
+          <h2 id="h-seo"><span class="sent"><span class="nw">Fifty-three</span> pages.</span> <span class="sent">Seventeen jobs.</span></h2>
+        </header>
+        <div class="ch-body">
+        <div class="seo-text" data-inline-notes>
+          <div class="prose">
+            <p class="lede"><Claim src="seo-source">A search audit usually arrives as a pile of per-page warnings. SEO-Sensei measures the HTML, then groups repeated failures by cause so one broken template becomes one job.</Claim></p>
+            <h3 class="mini">My part</h3>
+            <p><Claim src="resume">I co-built the Chrome extension and FastAPI backend, then integrated Gemini for recommendations and article drafts. Our four-person team finished the original build in 24 hours and placed second at HackAbhigna.</Claim></p>
+            <h3 class="mini">The decision</h3>
+            <p><Claim src="seo-source" short>Rules measure the HTML. Optional Gemini help works from measured findings and stays separate from the score.</Claim></p>
+            <h3 class="mini">The limit</h3>
+            <p><Claim src="seo-source" short>The public report replays a recorded crawl. Live checks require operator access and cover one page. Whole-site crawls run locally. The scanner does not execute JavaScript or measure search rankings.</Claim></p>
+            <p class="stack">{seo.stack}</p>
+            <ul class="links">{seo.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
+          </div>
+        </div>
+
+        <div class="plate lab seo-lab" data-seo style={`--plate:${seo.color}`}>
+          <div class="lab-head">
+            <h3>Recorded crawl of Saltmarsh Ferries</h3>
+            <p>A fictional 53-page site, crawled by the real engine. Each square is a page. <b>The fix-and-recheck sequence is a simulation</b> of the workflow, with no new scores invented.</p>
+          </div>
+          <div class="seo-top">
+            <div class="seg" role="radiogroup" aria-label="How to group the findings">
+              <button type="button" role="radio" aria-checked="true" data-mode="page">By page</button>
+              <button type="button" role="radio" aria-checked="false" data-mode="cause">By cause</button>
+            </div>
+            <p class="seo-sum" data-sum aria-live="polite"></p>
+          </div>
+          <div class="seo-body">
+            <ul class="tiles" aria-label="Pages in the recorded crawl, coloured by page score">
+              {crawl.tiles.map((t) => (
+                <li><button type="button" class="tile" data-u={t.u} data-s={t.s} data-st={t.st} aria-label={`${t.u}, score ${t.s}`}><span class="sr">{t.u}</span></button></li>
+              ))}
+            </ul>
+            <div class="seo-side">
+              <div class="seo-detail" data-detail aria-live="polite"></div>
+              <ol class="jobs" data-jobs aria-label="Jobs grouped by cause">
+                {jobs.map((j) => (
+                  <li><button type="button" class="job" data-job={j.id} aria-pressed="false">
+                    <span class={`imp imp-${j.impact}`}>{j.impact}</span>
+                    <span class="jt">{j.title}</span>
+                    <span class="jn">{j.items.length}{j.template ? ' · template' : ''}</span>
+                  </button></li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+        <figure class="shot shot-seo">
+          <a href="/screens/report.png" data-fallback={github + '/SEO-Sensei'} aria-label="Open the full SEO-Sensei capture">
+            <img src="/screens/report.png" width="1440" height="900" loading="lazy" decoding="async" alt="The yellow SEO Sensei workspace with the sample audit and its highest priority issues" />
+          </a>
+          <figcaption>The product’s own capture: recorded audit, live checks off.</figcaption>
+        </figure>
+        </div>
+      </section>
+
+      <!-- ───────────── 03 Punctum ───────────── -->
+      <section id="punctum" class="chapter ch-punctum" data-chapter data-name={punctum.name} data-color={punctum.color} style={`--ch:${punctum.color}`} aria-labelledby="h-punctum">
+        <div class="tcard" data-title="Punctum" data-mode="scatter" aria-hidden="true"><canvas></canvas><span class="tcard-text">Punctum</span></div>
+        <div class="plate lab punctum-lab" data-fold data-inline-notes data-punctum style={`--plate:${punctum.color}`}>
+          <header class="ch-head">
+            <p class="kicker"><b>{punctum.n}</b> {punctum.name} <i>·</i> <span>{punctum.kicker}</span></p>
+            <h2 id="h-punctum">A day, punched.</h2>
+          </header>
+          <div class="pl-intro">
+            <p class="lede"><Claim src="punctum-source">Punctum turns GitHub commits into punched paper on an Android home screen. Each hole tells you when you worked and how often.</Claim></p>
+            <p class="lab-copy"><b>A partial sync can look like a quiet week.</b> Drag the edge of what GitHub confirmed, then compare a naive overwrite with the interval merge Punctum uses.</p>
+          </div>
+          <div class="pl-stage" data-stage></div>
+          <noscript><p class="lab-copy">This demonstration needs JavaScript. It compares a naive overwrite with an interval-confirmed merge on a 14-day tape.</p></noscript>
+        </div>
+        <div class="pl-text" data-inline-notes>
+          <div class="prose">
+            <h3 class="mini">My part</h3>
+            <p><Claim src="punctum-source">I built the Android app and home-screen widgets, from the GitHub sync engine to the paper renderer. The tape divides a day into eight three-hour rows. The disc puts midnight at the top and runs clockwise.</Claim></p>
+          </div>
+          <div class="prose">
+            <h3 class="mini">The decision</h3>
+            <p><Claim src="punctum-source" short>A partial sync can look like a quiet week. I track which dates GitHub actually confirmed and replace stored commits only inside that interval. Elsewhere the app keeps known commits and adds new ones.</Claim></p>
+          </div>
+          <div class="prose">
+            <h3 class="mini">The limit</h3>
+            <p><Claim src="punctum-source" short>Available for Android 8 and later. It reads public data without a token. GitHub search limits can leave a day with a lower bound on its count. Days follow India Standard Time.</Claim></p>
+            <p class="stack">{punctum.stack}</p>
+            <ul class="links">{punctum.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
+          </div>
+        </div>
+        <div class="phones">
+          <figure class="shot shot-phone"><a href="/screens/app-tape.png" data-fallback={github + '/Punctum'} aria-label="Open the full Tape screen capture"><img src="/screens/app-tape.png" width="720" height="1600" loading="lazy" decoding="async" alt="Punctum Tape view on Android with a 30-day history of punched holes" /></a><figcaption>Tape view · the app’s example account</figcaption></figure>
+          <figure class="shot shot-phone"><a href="/screens/app-reader.png" data-fallback={github + '/Punctum'} aria-label="Open the full Day Reader capture"><img src="/screens/app-reader.png" width="720" height="1600" loading="lazy" decoding="async" alt="Day Reader showing the seven commits in the last interval" /></a><figcaption>Day Reader · seven commits in one interval</figcaption></figure>
+        </div>
+      </section>
+
+      <!-- ───────────── 04 AURA ───────────── -->
+      <section id="aura" class="chapter ch-aura" data-chapter data-name={aura.name} data-color={aura.color} style={`--ch:${aura.color}`} aria-labelledby="h-aura">
+        <div class="tcard" data-title="AURA" data-mode="radial" aria-hidden="true"><canvas></canvas><span class="tcard-text">AURA</span></div>
+        <div class="aura-grid">
+          <div class="aura-text" data-inline-notes>
+            <header class="ch-head">
+              <p class="kicker"><b>{aura.n}</b> {aura.name} <i>·</i> <span>{aura.kicker}</span></p>
+              <p class="stamp" set:html={stamp(aura.stamp!)}></p>
+              <h2 id="h-aura">Who asked?</h2>
+            </header>
+            <div class="prose">
+              <p class="lede"><Claim src="aura-source">AURA was a local assistant for the work between calendar events: talk through a plan, schedule tasks and review what changed.</Claim></p>
+              <h3 class="mini">My part</h3>
+              <p><Claim src="resume">On the original four-person team I integrated local inference through llama.cpp and connected document retrieval to user-scoped metadata in ChromaDB.</Claim></p>
+              <h3 class="mini">The decision</h3>
+              <p><Claim src="aura-source" short>The final edition keeps a local SQLite record and routes model tool calls through a policy check. An explicit request and a suggestion in a document carry different authority. Deletions always need confirmation.</Claim></p>
+              <h3 class="mini">The limit</h3>
+              <p><Claim src="aura-source" short>Retired, with no further security updates. The archive ships without model weights or personal data, and model and notification support depend on the local setup.</Claim></p>
+              <p class="stack">{aura.stack}</p>
+              <ul class="links">{aura.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
+            </div>
+          </div>
+          <div class="plate lab aura-lab" data-aura style={`--plate:${aura.color}`}>
+            <div class="lab-head">
+              <h3>Send an instruction through the gate</h3>
+              <p>Illustrative walkthrough of the confirmation policy. <b>These examples perform no actions.</b> Drag a slip into the hopper, or press Enter on one.</p>
+            </div>
+            <div class="aura-stage" data-stage></div>
+            <noscript><p class="lab-copy">This demonstration needs JavaScript. A direct request can act when it is unambiguous, a request found in a document waits for you, and deletions always ask.</p></noscript>
+          </div>
+        </div>
+        <figure class="shot shot-aura">
+          <a href="/screens/day.png" data-fallback={github + '/AURA'} aria-label="Open the full archived AURA capture">
+            <img src="/screens/day.png" width="1440" height="900" loading="lazy" decoding="async" alt="AURA turns a request into a two-hour work block, a dentist appointment and a completed task, each with Undo" />
+          </a>
+          <figcaption>Archived conversation. A request becomes three changes, each with Undo.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ───────────── 05 Slate ───────────── -->
+      <section id="slate" class="chapter ch-slate" data-chapter data-name={slate.name} data-color={slate.color} style={`--ch:${slate.color}`} aria-labelledby="h-slate">
+        <div class="tcard" data-title="Slate" data-mode="rise" aria-hidden="true"><canvas></canvas><span class="tcard-text">Slate</span></div>
+        <header class="ch-head">
+          <p class="kicker"><b>{slate.n}</b> {slate.name} <i>·</i> <span>{slate.kicker}</span></p>
+          <p class="stamp" set:html={stamp(slate.stamp!)}></p>
+          <h2 id="h-slate">One job, three views.</h2>
+        </header>
+        <div class="plate lab slate-lab" data-slate style={`--plate:${slate.color}`}>
+          <div class="slate-fold" data-fold><div class="slate-stage" data-stage></div></div>
+          <aside class="remarks" data-inline-notes>
+            <h3 class="mini">Remarks</h3>
+            <p class="lede"><Claim src="slate-source">One site record for deliveries, wages and approvals, so a builder, an engineer and an owner can trace the same job. SixSeven built Slate for Avishkar 2K26.</Claim></p>
+            <h3 class="mini">My part</h3>
+            <p><Claim src="slate-photo">I wired original capture times into photo submissions,</Claim> <Claim src="slate-decision">connected owner decision notes to shared validation</Claim> and <Claim src="slate-roles">tested accounting and evidence across roles.</Claim></p>
+            <h3 class="mini">The decision</h3>
+            <p><Claim src="slate-source" short>The team used append-only stock movements. A correction records who changed the balance and why. Shared Zod schemas validate requests, and the database protects the original entry.</Claim></p>
+            <h3 class="mini">The limit</h3>
+            <p><Claim src="slate-source" short>A team prototype. Supplier payments are simulated. The ledger uses database controls and makes no cryptographic guarantee against tampering.</Claim></p>
+            <p class="stack">{slate.stack}</p>
+            <ul class="links">{slate.links.map(([t, h]) => <li><a href={h}>{t}&nbsp;<span aria-hidden="true">{ext}</span></a></li>)}</ul>
+          </aside>
+          <noscript><p class="lab-copy">This demonstration needs JavaScript. It shows one ledger from three roles. Wages are hidden from the engineer and a correction adds a row without editing the original.</p></noscript>
+        </div>
+      </section>
+
+      <!-- ───────────── About ───────────── -->
+      <section id="about" class="chapter ch-about" data-chapter data-name="About" data-color="#14151a" aria-labelledby="h-about">
+        <header class="ch-head">
+          <p class="kicker"><b>{aboutN}</b> About</p>
+          <h2 id="h-about">I like the part of engineering where a person gets to question the machine.</h2>
+        </header>
+        <div class="about-grid">
+          <div class="prose about-voice" data-inline-notes>
+            <p><Claim src="resume">I study AI and machine learning in Hassan.</Claim> When a model gives me a number, I want to see the sentence it came from. When an agent puts something on my calendar, I want to know who asked it to. Those questions shaped RAG-PDF and AURA, and later CORTEX.</p>
+            <p>The same instinct runs through the rest. A partial sync shouldn’t look like a quiet week. A pile of warnings should become a few causes. A correction should never overwrite the entry it corrects. An outcome that hasn’t happened yet is unknown, and unknown is not zero.</p>
+            <ul class="questions">
+              <li><b>Where did that come from?</b> <span class="qs"><a href="#rag">RAG-PDF</a><a href="#seo">SEO-Sensei</a></span></li>
+              <li><b>Who asked for that?</b> <span class="qs"><a href="#aura">AURA</a><a href="#cortex">CORTEX</a></span></li>
+              <li><b>What do we actually know?</b> <span class="qs"><a href="#cortex">CORTEX</a><a href="#punctum">Punctum</a><a href="#slate">Slate</a></span></li>
+            </ul>
+          </div>
+          <div class="about-side">
+            <h3 class="mini">Open to</h3>
+            <p>AI/ML engineering roles in LLM applications, retrieval and agent systems.</p>
+            <div class="actions">
+              <a class="solid" href={resume} type="application/pdf">Résumé (PDF)&nbsp;<span aria-hidden="true">{ext}</span></a>
+              <a class="line" href={linkedin}>LinkedIn&nbsp;<span aria-hidden="true">{ext}</span></a>
+              <a class="line" href={github}>GitHub&nbsp;<span aria-hidden="true">{ext}</span></a>
+            </div>
+          </div>
+        </div>
+
+        <section class="awards" aria-labelledby="h-awards" data-inline-notes>
+          <h3 class="mini" id="h-awards">Competitions</h3>
+          <ol class="tickets">
+            {podium.map((a) => (
+              <li class="ticket" style={`--tk:${chapterById[a.chapter].color}`}>
+                <div class="tk-stub" aria-hidden="true"><b>{a.place}</b><span>{ordinal(a.place!)} place</span></div>
+                <div class="tk-body">
+                  <h4><span class="sr">{ordinal(a.place!)} place, </span>{a.title}</h4>
+                  <p class="tk-ctx">{a.context}</p>
+                  <p class="tk-text"><Claim src={a.src}>{a.body}</Claim></p>
+                  <a class="tk-go" href={'#' + a.chapter}>Read the <span class="nw">{chapterName(a.chapter)}</span> chapter&nbsp;<span aria-hidden="true">→</span></a>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <ul class="taken">
+            {taken.map((a) => (
+              <li style={`--tk:${chapterById[a.chapter].color}`}>
+                <p class="tk-kind">Participation</p>
+                <h4>{a.title}</h4>
+                <p class="tk-ctx">{a.context}</p>
+                <p class="tk-text"><Claim src={a.src}>{a.body}</Claim></p>
+                <a class="tk-go" href={'#' + a.chapter}>Read the <span class="nw">{chapterName(a.chapter)}</span> chapter&nbsp;<span aria-hidden="true">→</span></a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="notes" data-inline-notes>
+          <h3 class="mini">Notes from the work</h3>
+          <ol>
+            <li><p><Claim src="cortex-source">CORTEX taught me the most about my own habits. I built it with Codex and Claude Code, and the competition result was a reminder that good output alone is not enough. In the project’s notes I wrote that maintainable code, understanding failure modes and being able to explain the implementation matter equally.</Claim></p></li>
+            <li><p><Claim src="rag-source" short>RAG-PDF carries its limits in the open: an experimental beta whose hosted interface needs a local engine. A smaller claim that holds up is worth more to me than a larger one that doesn’t.</Claim></p></li>
+            <li><p><Claim src="aura-source" short>AURA is retired and its archive says so. I would rather keep an honest record of a project that ended than leave it looking alive.</Claim></p></li>
+          </ol>
+        </div>
+
+        <figure class="rhythm" data-rhythm data-start={rhythm.start} data-days={rhythm.days}>
+          <figcaption class="rhythm-head" data-inline-notes>
+            <h3>My commit rhythm</h3>
+            <p><Claim src="activity">Every hole is commit activity I authored in the {rhythm.repos.length} project repositories: {rhythm.total} commits on {rhythm.activeDays} days between {span[0]} and {span[1]}.</Claim> A column is a day, a row is three hours (IST), and the hole grows with the count. Most days are blank paper. The work arrives in bursts, and {evening}% of it lands between 6 pm and midnight.</p>
+          </figcaption>
+          <ul class="legend" aria-label="Repositories. Choose one to show only its holes.">
+            {rhythm.repos.map((r) => <li><button type="button" data-repo aria-pressed="false" title={`Show only ${r.name}`}><i style={`background:${r.color}`}></i>{r.name} <span>{r.commits}</span></button></li>)}
+            <li class="key" aria-hidden="true"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><i class="k5"></i> 1 to 5+ commits in a row · a split hole is more than one repository</li>
+          </ul>
+          <div class="tape-frame">
+            <div class="tape-top"><span class="tape-ist" aria-hidden="true">IST</span><div class="tape-overview" aria-hidden="true"><canvas class="tape-map"></canvas></div></div>
+            <div class="tape-body">
+              <ol class="tape-rows" aria-hidden="true"></ol>
+              <div class="tape-wrap" tabindex="0" role="group" aria-label="Commit tape. Use the left and right arrow keys to move between active days." aria-describedby="tape-read">
+                <div class="tape-inner"><canvas class="tape" aria-hidden="true"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="tape-read" id="tape-read" data-read>Hover, touch or use the arrow keys to read a day.</div>
+          <p class="sr" role="status" data-status></p>
+          <div class="tape-nav">
+            <button type="button" data-prev>&larr; Earlier day</button>
+            <button type="button" data-next>Later day &rarr;</button>
+          </div>
+          <p class="tape-method">A snapshot of default-branch Git history taken on {generated} (last commit {nice(rhythm.end)}), not a live feed. Times are India Standard Time. My merge commits count; my teammates’ commits do not.</p>
+          <details class="tape-table">
+            <summary>Same data as a table</summary>
+            <table>
+              <caption>Commits per active day by repository (IST)</caption>
+              <thead><tr><th scope="col">Date</th><th scope="col">Commits</th></tr></thead>
+              <tbody data-rows></tbody>
+            </table>
+          </details>
+        </figure>
+
+        <div class="about-cols" data-inline-notes>
+          <div>
+            <h3 class="mini">How I got here</h3>
+            <ol class="timeline">
+              {timeline.map(([when, id, text]) => (
+                <li><span class="when">{when}</span><a class="jump" href={'#' + id}>{chapterName(id)}&nbsp;<span aria-hidden="true">→</span></a><p><Claim src="resume">{text}</Claim></p></li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h3 class="mini">Education</h3>
+            <p><Claim src="resume">{education}</Claim></p>
+            <h3 class="mini">Skills</h3>
+            <dl class="skills">{skills.map(([k, v]) => <><dt>{k}</dt><dd><Claim src="resume">{v}</Claim></dd></>)}</dl>
+            <h3 class="mini">Certifications</h3>
+            <ul class="certs">{certs.map(([s, n, u]) => <li><a href={u}>{n} <span aria-hidden="true">{u.startsWith('#') ? '\u2192' : ext}</span></a><small>{s}</small></li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── Sources ───────────── -->
+      <section id="sources" class="sources" aria-labelledby="h-sources">
+        <h2 id="h-sources" class="mini-title">Sources</h2>
+        <p class="src-intro">Every numbered mark points here. Where a link is pinned to a commit or release, its title carries it in small type, so the evidence stays put when a project moves on.</p>
+        <ol class="src-list">
+          {sources.map((s0, i) => { const s = s0.id === 'activity' ? { ...s0, meta: 'Git history snapshot · ' + generated } : s0; return <li id={'src-' + (i + 1)}><a href={s.href}><b>{i + 1}</b> {s.label}</a><span>{s.detail}</span>{s.meta && <span class="src-meta">{s.meta}</span>}</li> })}
+        </ol>
+      </section>
+
+      <footer class="foot">
+        <div class="foot-main">
+          <div class="foot-say">
+            <p class="say">Questions are welcome.</p>
+          </div>
+          <div class="actions">
+            <a class="solid big" href={linkedin}>Say hello on LinkedIn&nbsp;<span aria-hidden="true">{ext}</span></a>
+            <a class="line big" href={github}>GitHub&nbsp;<span aria-hidden="true">{ext}</span></a>
+            <a class="line big" href={resume} type="application/pdf">Résumé (PDF)&nbsp;<span aria-hidden="true">{ext}</span></a>
+            <a class="line big" href="#top">Back to top&nbsp;<span aria-hidden="true">↑</span></a>
+          </div>
+        </div>
+        <figure class="decode" data-decode aria-labelledby="decode-cap">
+          <div class="decode-tape" role="img" aria-label="A strip of punched paper tape spelling SHOW YOUR SOURCE in 8-bit ASCII, followed by blank leader"></div>
+          <p class="decode-read" data-read aria-live="polite"></p>
+        </figure>
+        <div class="foot-end">
+          <p class="decode-cap" id="decode-cap">A strip of 8-level paper tape: eight data channels, a feed hole between the third and fourth, the first channel as the least significant bit and the last as even parity. It spells <b>SHOW YOUR SOURCE</b>. <span class="tape-hint">Point to a column or use the left and right arrow keys.</span></p>
+          <p class="colophon">Set in Newsreader and IBM Plex Mono, both under the SIL Open Font License and served from this site. No analytics, no cookies, no third-party requests. Built with Astro and TypeScript, drawn with Canvas 2D.</p>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <nav class="bottombar" aria-label="Chapter navigation">
+    <button type="button" class="bb-step" data-step="-1" aria-label="Previous chapter"><span aria-hidden="true">←</span></button>
+    <button type="button" class="bb-now" data-open="index" aria-haspopup="dialog"><span class="bb-n" data-now-n>00</span><span class="bb-name" data-now-name>Rakshak D</span><span aria-hidden="true">▾</span></button>
+    <button type="button" class="bb-step" data-step="1" aria-label="Next chapter"><span aria-hidden="true">→</span></button>
+    <button type="button" class="bb-ask" data-open="ask" aria-haspopup="dialog">Ask</button>
+  </nav>
+
+  <dialog id="index" aria-labelledby="index-title">
+    <div class="dlg-bar"><h2 id="index-title">Index</h2><button type="button" class="ghost" data-close>Close</button></div>
+    <ol class="idx">
+      {chapterNav.map(([id, name, n, color]) => <li><a href={'#' + id} data-close-nav><i style={`background:${color}`}></i><b>{n}</b> {name}</a></li>)}
+    </ol>
+    <div class="idx-links">
+      <a class="solid" href={resume} type="application/pdf">Résumé (PDF)&nbsp;<span aria-hidden="true">{ext}</span></a>
+      <a class="line" href={github}>GitHub&nbsp;<span aria-hidden="true">{ext}</span></a>
+      <a class="line" href={linkedin}>LinkedIn&nbsp;<span aria-hidden="true">{ext}</span></a>
+    </div>
+  </dialog>
+
+  <dialog id="ask" aria-labelledby="ask-title" class="ask">
+    <div class="dlg-bar"><h2 id="ask-title">Ask this page</h2><button type="button" class="ghost" data-close>Close</button></div>
+    <p class="dlg-sub">Hybrid retrieval over the claims on this page: BM25 plus trigram matching, merged by reciprocal rank, with no model involved.</p>
+    <form class="ask-form" role="search" data-form>
+      <label for="ask-q" class="sr">Question for this page</label>
+      <input id="ask-q" type="search" autofocus autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. who placed second, ChromaDB, deleting" />
+      <button type="submit">Rank</button>
+    </form>
+    <ol class="ask-results" data-results aria-live="polite"></ol>
+  </dialog>
+
+  <canvas id="chads" aria-hidden="true"></canvas>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <radialGradient id="holeShade" cx=".62" cy=".62" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".6" /></radialGradient>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#14151a" fill-opacity=".05" /><line x1="0" y1="0" x2="0" y2="6" stroke="#14151a" stroke-opacity=".28" stroke-width="1.6" /></pattern>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" />
+    </filter>
+  </svg>
+
+  <script src="../scripts/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+\documentclass[11pt,a4paper]{article}
+% PUBLIC version, no email or location line.
+\usepackage[a4paper,hmargin=18mm,vmargin=17mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem,titlesec,xcolor,hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\DisableLigatures[f]{encoding=*,family=*}
+\definecolor{linkink}{HTML}{194B61}
+\hypersetup{colorlinks=true,urlcolor=linkink,linkcolor=black,
+  pdftitle={Rakshak D - Applied AI and Software Engineering},pdfauthor={Rakshak D}}
+\urlstyle{same}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\titleformat{\section}{\bfseries\fontsize{13}{16}\selectfont}{}{0pt}{}[\vspace{2pt}\titlerule]
+\titlespacing*{\section}{0pt}{14pt}{7pt}
+\setlist[itemize]{leftmargin=1.35em,labelsep=0.55em,label=\textbullet,
+  topsep=4pt,itemsep=4pt,parsep=0pt,partopsep=0pt}
+\newcommand{\project}[4]{%
+  \textbf{#1}\sep #2\hfill\textit{#3}\par
+  \vspace{2pt}{\fontsize{10.5}{13}\selectfont #4\par}}
+\newcommand{\source}[1]{\href{https://github.com/Rakshak-D/#1}{GitHub}}
+\newcommand{\projectgap}{\par\addvspace{12pt}}
+\newcommand{\skill}[2]{\textbf{#1}\enspace #2\par\smallskip}
+\newcommand{\sep}{\enspace\textbar\enspace}
+\begin{document}
+\fontsize{11}{14.8}\selectfont
+\raggedright
+\raggedbottom
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+{\centering
+  {\fontsize{21}{24}\selectfont\bfseries RAKSHAK D\par}
+  \vspace{3pt}
+  {\small
+    \href{https://linkedin.com/in/rakshak-d}{linkedin.com/in/rakshak-d}\sep
+    \href{https://github.com/Rakshak-D}{github.com/Rakshak-D}\par}
+}
+\section*{Summary}
+Final-year AI/ML student building retrieval-augmented generation (RAG) systems and AI agents. Built a PDF reader with page-level citations and a budget optimizer that checks recommendations against historical evidence.
+
+\section*{Education}
+\textbf{B.E. in Artificial Intelligence and Machine Learning}\hfill\textit{2023--2027 (expected)}\par
+Malnad College of Engineering, Hassan\hfill CGPA 7.83/10
+
+\section*{Technical Skills}
+\skill{Languages}{Python, SQL, TypeScript, JavaScript, Kotlin}
+\skill{Retrieval}{BM25, vector search, hybrid ranking, cross-encoder reranking, ChromaDB}
+\skill{Generative AI}{Ollama, Gemini API, multi-agent orchestration, structured outputs, LLM evaluation}
+\skill{Backend and tools}{FastAPI, REST APIs, SQLite, Next.js, Git, GitHub Actions}
+\skill{ML coursework}{PyTorch, Hugging Face Transformers, scikit-learn, FLAN-T5 fine-tuning with LoRA}
+
+\section*{Selected Projects}
+\project{RAG-PDF}{Multimodal PDF search and question answering}{Jan 2026--Present}
+  {\textit{Python, PyMuPDF, SQLite FTS5, Ollama}\hfill\source{rag-pdf}\sep
+   \href{https://rag-pdf-rakshak.vercel.app/}{Reader (local engine required)}}
+\begin{itemize}
+  \item Implemented retrieval and LLM inference as part of a four-person research team. Combined BM25 with BGE and OpenCLIP embeddings to search text and figures.
+  \item Compared six retrieval configurations on ten reference queries, testing how hybrid ranking and cross-encoder reranking affected coverage and faithfulness to the source.
+  \item Adapted the research into a local reader to extract text and figures with PyMuPDF and link each citation to a highlighted region on the original page.
+  \item Used reciprocal rank fusion to combine SQLite full-text matches with semantic search, retrieving both exact terms and paraphrases.
+\end{itemize}
+\projectgap
+\project{NORTH POLE}{Multi-agent gift recommendations}{Dec 2026}
+  {\textit{TypeScript, Next.js, Zod, Vercel AI Gateway}\hfill\source{NORTH-POLE}\sep
+   \href{https://north-pole-gift-foundry.vercel.app/}{Live demo}}
+\begin{itemize}
+  \item Designed a debate in which three agents propose gifts, cite lines from the user's letter and challenge each other's reasoning before a judge selects a gift.
+  \item Validated structured responses with Zod and rejected unsupported quotes and over-budget proposals on the server before displaying them.
+  \item Streamed each round to the browser as newline-delimited JSON. Added timeouts and bounded retries for stalled model calls.
+\end{itemize}
+
+\newpage
+\section*{Selected Projects (continued)}
+\project{CORTEX}{Campaign budget optimization}{Dec 2026}
+  {\textit{Python, SQLite, Pydantic, Ollama}\hfill\source{CORTEX}\sep
+   \href{https://github.com/Rakshak-D/CORTEX/blob/main/docs/ENGINEERING.md}{Engineering notes}}
+\begin{itemize}
+  \item Designed a deterministic allocator that combines greedy selection with branch-and-bound search. Used integer cents and exact fractions to enforce budgets and failure-rate limits.
+  \item Limited recommendations to evidence available on the decision date. Treated unresolved outcomes as failures when checking worst-case risk.
+  \item Matched exhaustive search on 450 seeded test problems. All 500 generated plans passed the checks in a separate local evaluator.
+  \item Used a local language model to classify unfamiliar restrictions while keeping allocation decisions in code. The submitted plans earned a benchmark score of 24.6/30.
+\end{itemize}
+\projectgap
+\project{SEO-Sensei}{Website audits and repair planning}{2025--2026}
+  {\textit{JavaScript, Chrome extension, Python, FastAPI, Gemini API}\hfill\source{SEO-Sensei}\sep
+   \href{https://seo-sensei-rd.onrender.com/?crawl=example}{Example report}}
+\begin{itemize}
+  \item Co-built a Chrome extension and FastAPI backend in a team of four during a 24-hour hackathon. Integrated Gemini to draft recommendations from HTML checks.
+  \item Grouped recurring issues by cause so site owners can fix a shared template once. The recorded 53-page crawl produces 17 repair tasks.
+  \item Enabled targeted rechecks after fixes and verified that quotations in Gemini suggestions appear on the scanned page.
+\end{itemize}
+\projectgap
+\project{Punctum}{GitHub activity widgets for Android}{Dec 2026}
+  {\textit{Kotlin, Jetpack Compose, RemoteViews, WorkManager}\hfill\source{Punctum}\sep
+   \href{https://github.com/Rakshak-D/Punctum/releases/tag/v1.0.1}{Signed APK v1.0.1}}
+\begin{itemize}
+  \item Built Android home-screen widgets that visualize GitHub activity by day and time. Scheduled background refreshes with WorkManager.
+  \item Replaced cached commits only within the interval GitHub confirmed, preserving history when a partial sync leaves gaps.
+  \item Saved snapshots atomically and retained the last valid copy so an interrupted write can be recovered without a fresh network request.
+\end{itemize}
+
+\section*{Competitions}
+\textbf{Second place} \sep HackAbhigna National Hackathon, SEO-Sensei\hfill\textit{Oct 2025}\par
+\smallskip
+\textbf{Third place} \sep AI Sprouts Winter Hackathon, NORTH POLE\hfill\textit{Dec 2026}\par
+\smallskip
+\textbf{HackerRank Orchestrate} \sep Ranked 1,411 of 4,459 participants\hfill\textit{Dec 2026}
+
+\section*{Certifications}
+\textbf{DataCamp} \sep \href{https://www.datacamp.com/certificate/AEDS0015352311411}{AI Engineer for Data Scientists Associate}\hfill\textit{Nov 2026}\par
+\smallskip
+\textbf{IBM SkillsBuild} \sep \href{https://www.credly.com/badges/fb66b259-778c-4902-acd5-0aaf5c979461}{Getting Started with Artificial Intelligence}\hfill\textit{Feb 2026}\par
+\smallskip
+\textbf{NPTEL} \sep \href{https://nptel.ac.in/noc/E_Certificate/NPTEL25CS103S95800038710760312}{The Joy of Computing using Python}\hfill\textit{Oct 2025}
+\end{document}
