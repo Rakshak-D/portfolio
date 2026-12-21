@@ -34,11 +34,11 @@ export const sources: Source[] = [
     href: rag + '/tree/4ebacc1980c17bc880bf45e11693b632bea72c0c',
   },
   {
-    id: 'rag-beta',
-    label: 'RAG-PDF — Hybrid Beta',
-    detail: 'The experimental beta. The hosted reader needs a local engine on your machine.',
-    meta: 'Release v1.1.0-beta.1',
-    href: rag + '/releases/tag/v1.1.0-beta.1',
+    id: 'rag-v1',
+    label: 'RAG-PDF — V1 setup',
+    detail: 'Run V1 from source. The hosted reader still needs a local engine.',
+    meta: 'README · Run from source',
+    href: rag + '#run-from-source',
   },
   {
     id: 'north-live',
@@ -184,12 +184,12 @@ type ChapterSeed = Omit<Chapter, 'n'>
 const seeds: ChapterSeed[] = [
   {
     id: 'rag', name: 'RAG-PDF', color: '#234877',
-    kicker: 'Document intelligence', stamp: 'Experimental beta · local engine required',
+    kicker: 'Document intelligence', stamp: 'V1 source · web reader needs local engine',
     stack: 'Python · PyMuPDF · SQLite FTS5 · Ollama',
     links: [
       ['Open the reader (needs a local engine)', 'https://rag-pdf-rakshak.vercel.app/'],
       ['Source code', rag],
-      ['Release v1.1.0-beta.1', rag + '/releases/tag/v1.1.0-beta.1'],
+      ['Run V1 from source', rag + '#run-from-source'],
     ],
   },
   {

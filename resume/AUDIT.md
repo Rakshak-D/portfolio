@@ -1,6 +1,8 @@
 # Résumé review · 21 December 2026
 
-## Decision
+The owner subsequently replaced the reviewed public version with a separately approved two-page A4 PDF and LaTeX source. The website serves that PDF unchanged. SHA-256 `cc9a742c20ebd27948d466b9cba01ce5d46771d606a5a7bccb94810dd7ca649a`.
+
+## Earlier review
 
 Keep two single-column A4 pages. The December master and the earlier one-page versions use a centered name, Latin Modern, ruled headings and dates set flush right. Those features survived. The old two-page version packed three projects and the competitions above the break and left much of the second sheet blank. The first alternative moved skills and two AI projects to page one, with three projects, competitions and credentials on page two. Its text spanned roughly 81% and 76% of the usable heights. The selected layout gives solver validation a separate result, 11 pt text on 14.8 pt lines, 13 pt headings, 21 pt name, 18 mm side margins and 17 mm vertical margins.
 
@@ -23,7 +25,7 @@ The final public sheets span 87% and 86% of usable height. Private sheets span 8
 
 Original sources and prior versions are retained outside the publication tree. The master pair in `resume/final/` and the local reference and work directory are ignored. Keep those private. A public clone can compile the tracked public TeX directly. The website build does not invoke TeX.
 
-From the local checkout run `node resume/build.mjs` to derive the public source. Compile each file twice with pdfLaTeX using a private output directory. Check the logs and inspect the renders before replacing either final PDF. Copy only the public PDF to `public/Rakshak-D-AI-ML.pdf`.
+The previous generator derives a different document from a private master. Do not run it over the approved source.
 
 Both final files compiled twice, exactly two A4 pages each. Four pages were rasterized with Poppler and visually reviewed. No overfull boxes or font substitutions were observed. Embedded Latin Modern fonts have Unicode maps. Raw selection order and layout extraction preserve names, dates, bullets, scores and section sequence. The bodies match after excluding the one private line. All 15 public URI annotations match the portfolio destinations. The master adds one verified mail link. DataCamp was verified from the local certificate. Public page access remains unconfirmed.
 

@@ -17,7 +17,7 @@ const easeOutBack = (x: number) => { const c = 1.9; return 1 + (c + 1) * Math.po
 // What Chad says. Each line is something the page itself already says; none is a new claim.
 const SAY: Record<string, { try?: string; notes: string[] }> = {
   top: { try: 'Click the name: every hole you punch drops a chad.', notes: ['I am a chad, the disc a punch removes. I ride the roll.', 'Press / to ask this page a question.', 'Drag me, or the track, to scrub the roll.'] },
-  rag: { try: 'This page is the document. Ask it something.', notes: ['BM25 for exact words, trigrams for spelling, merged by reciprocal rank.', 'The reader itself needs a local engine. This lab is a TypeScript copy of the ranking.'] },
+  rag: { try: 'This page is the document. Ask it something.', notes: ['BM25 for exact words, trigrams for spelling, merged by reciprocal rank.', 'The hosted reader needs a local engine. This lab is a TypeScript copy of the ranking.'] },
   north: { try: 'Back one of the three gifts, then break the seal.', notes: ['Each elf has to cite a numbered line of the letter.', 'This debate is a recording from 13 December 2026. The page calls no model.', 'Santa decides without seeing your pick.'] },
   cortex: { try: 'Tighten the limit and watch which options get held out.', notes: ['24.6 of 30 is an output score, not accuracy.', 'CORTEX recommends. It never executes a transaction.'] },
   seo: { try: 'Every square is a page. Hover one, or switch to By cause.', notes: ['The crawl is recorded. The fix-and-recheck is a simulation.'] },
