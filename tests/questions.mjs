@@ -1,5 +1,5 @@
 // Questions for the eighth machine. All of them have to pass now. They arrived in four rounds: each was written after the
-// search was finished, run once, and then used to improve it. The last round is the one quoted on the site: 17 of 24
+// search was finished, run once, and then used to improve it. The historical last round scored 17 of 24
 // answered and 23 of 24 refused, before its eight mistakes were fixed.
 // [question, words the right answer must contain] or [question, null] when the site has nothing on it and must refuse.
 export const questions = [

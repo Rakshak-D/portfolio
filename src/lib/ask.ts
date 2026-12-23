@@ -40,6 +40,7 @@ const key = (w: string) => SAME.get(w) ?? (w.length < 4 ? w : w.replace(/ies$/, 
 /** Keep C++ and C# distinct from C, and Java distinct from JavaScript. */
 function words(text: string): string[] {
   return text.toLowerCase().replace(/é/g, 'e').replace(/['’]s\b/g, '').replace(/\bfull[- ]time\b/g, 'fulltime')
+    .replace(/\b(?:cumulative )?grade[ -]point average\b/g, 'gpa')
     .replace(/\bthe time\b/g, 'oclock').replace(/\bgo to\b/g, 'attend').replace(/\bnext[. ]?js\b/g, 'nextjs')
     .replace(/\b(?:js|ts)\b/g, (w) => w === 'js' ? 'javascript' : 'typescript')
     .replace(/\b(?:rag[- ]?pdf|north[- ]?pole|seo[- ]?sensei)\b/g, (w) => w.replace(/[- ]/, ''))
@@ -61,6 +62,10 @@ const PART = /\bwhat did (?:you|he|they|rakshak) (?:do|build|make|write)\b/i
 const STACK = /\b(?:built|made|written|coded) (?:with|in|on|using)\b/i
 const COUNT = /\b(?:how (?:many|much|long|old)|number of|count|total|size|howmany)\b/i
 const TEAM = /\b(?:people|persons?|developers?|contributors?|builders?|members?|teammates?|engineers?|team size|size of (?:the |your )?team)\b/i
+// An instruction to produce something isn't a lookup. A team size also says nothing about users or identities.
+const INSTRUCTION = /^(?:please )?(?:(?:can|would|could) you )?(?:make|create|write|generate|design|build|send|draft)\b/
+const IDENTITIES = /\b(?:who|names?)\b.*\b(?:else|teammates?|members?|collaborators?|contributors?|with|other)\b/
+const USAGE = /\b(?:uses?|used|using|users?|install(?:ed|s)?|downloads?|downloaded|read|running|runs?)\b/
 
 export function build(facts: Fact[]) {
   const docs = facts.map((fact) => {
@@ -89,15 +94,18 @@ export function build(facts: Fact[]) {
 
   return function ask(question: string): Answer {
     const all = words(question).map(correct)
+    const phrase = all.join(' ')
     const about = [...new Set(all.flatMap((w) => names.get(w) ?? []))]
     const named = about.length > 0
-    const count = COUNT.test(all.join(' '))
-    const team = named && ((count && TEAM.test(question)) || /\bhow (?:big|large)\b.*\bteam\b/i.test(question)
+    const count = COUNT.test(phrase)
+    const team = named && ((count && TEAM.test(phrase)) || /\bhow (?:big|large)\b.*\bteam\b/i.test(question)
       || /\bwho (?:built|made|created|developed)\b/i.test(question) && all.every((w) => names.has(w) || PLAIN.has(w) || key(w) === 'build'))
-    const stack = named && STACK.test(question)
+    const stack = named && (STACK.test(question) || all.some((w) => key(w) === 'database'))
     const asked = [...new Set(all)].filter((w) => !PLAIN.has(w) && !names.has(w)
       && !(count && ['count', 'total', 'number', 'size'].includes(w))
       && !(stack && key(w) === 'build')
+      && !(stack && ['pick', 'picked', 'choose', 'chose'].includes(w))
+      && !(w === 'name' && all.some((x) => key(x) === 'project'))
       && !(w === 'play' && all.some((x) => key(x) === 'part')))
     if (named && PART.test(question)) asked.push('part')
     if (stack) asked.push('stack')
@@ -107,7 +115,10 @@ export function build(facts: Fact[]) {
     if (!named && !asked.length && /\b(?:who are you|who is rakshak|about (?:you|rakshak)|where are you from)\b/i.test(question)) asked.push('profile')
     const terms = [...new Set(asked.map(key))]
     const noResult: Answer = { ok: false, missing: '' }
-    if (about.length > 1 || /\b(?:work(?:ed|ing)?|intern(?:ed)?|employed) (?:at|for|by)\b/i.test(question)
+    if (about.length > 1 || INSTRUCTION.test(phrase) || IDENTITIES.test(phrase)
+      || (TEAM.test(phrase) && USAGE.test(phrase))
+      || (count && (phrase.match(/\b(?:how many|number of)\b/g)?.length ?? 0) > 1)
+      || /\b(?:work(?:ed|ing)?|intern(?:ed)?|employed) (?:at|for|by)\b/i.test(question)
       || /\b(?:not|no|never|without using)\b/i.test(question)
       || (count && /\b(?:downloads?|downloaded|installs?|installed|years?|times)\b/i.test(question))
       || (!named && /\b(?:your|his) (?:phone|email|address)\b/i.test(question))) return noResult
@@ -136,7 +147,7 @@ export function build(facts: Fact[]) {
     const technical = !named && /\b(?:know|familiar|experience|comfortable|programming|tools)\b/i.test(question)
     const dated = all.includes('when')
     const ranked = docs.flatMap(({ fact, n, len }) => {
-      if (named && fact.m !== about[0] && !fact.t.includes(about[0])) return []
+      if (named && (fact.aggregate || (fact.m !== about[0] && !fact.t.includes(about[0])))) return []
       let score = 0, covered = 0
       terms.forEach((w, k) => {
         const f = n.get(w)
@@ -148,6 +159,8 @@ export function build(facts: Fact[]) {
       const skills = n.has('skill') || fact.stack
       const eligible = covered === terms.length && (!team || (fact.m && measures.includes('team')))
         && (!count || (metric && measures.includes(metric)))
+        && !(count && all.includes('teams') && fact.m)
+        && !(count && fact.aggregate && terms.every((w) => ['project', 'build'].includes(w)))
         && (!technical || skills || terms.includes('ai') || terms.includes('certificate'))
         && (!dated || /\b20\d{2}\b/.test(fact.t))
         && (!terms.includes('release') || !fact.t.includes('résumé') || terms.includes('resume'))

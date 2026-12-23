@@ -119,7 +119,7 @@ export const machines: Machine[] = [
     prompt: 'Turn the disc to a commit and mark it. Then try to mark another.',
     chips: [['play', 'Hear the day'], ['mark', 'This one mattered']],
     honest: 'The 24 holes are my real commits from 17 December 2026, the day Punctum got its disc. The notes and scales are worked out the way the app does it. The real app moves the mark without the drama.',
-    gist: 'An Android app and two home-screen widgets that turn a day of GitHub commits into a disc you can read, play and mark.',
+    gist: 'An Android app that plays a day of GitHub commits as music. Its two home-screen widgets show the day as a disc or a tape.',
     part: 'I designed and built it alone: the GitHub sync, the drawing, the sound, the widgets and the signed releases.',
     rule: 'A day has room for one point. Marking another commit replaces it, but the old reason stays in memory while the app runs. Partial counts get a plus sign. An unknown day gets a dash.',
     limit: 'Android 8 and later, public commits only, and days follow India time. GitHub’s search can lag. Tested on emulators, not on a physical phone.',
@@ -181,7 +181,7 @@ export const machines: Machine[] = [
   },
 ]
 
-/** The eighth machine is the portfolio itself. Its numbers come from tests/ask.test.mjs. */
+/** Historical and fresh measurements are kept in tests/questions.mjs and tests/holdout.mjs. */
 export const site: Machine = {
   id: 'ask', name: 'This site', when: 'December 2026',
   no: ['No making', 'things up.'],
@@ -191,11 +191,11 @@ export const site: Machine = {
   honest: 'This one isn’t a toy. It is a real search over the facts on this site, running in your browser. Nothing you type is sent anywhere.',
   gist: 'A search that answers questions about me from sourced facts, or says no.',
   code: { file: 'src/lib/ask.ts', lines: '', text: 'const unknown = asked.find((w) => !df.has(key(w)))\nif (unknown) return no(unknown)', says: 'If a word that matters isn’t in any fact, the answer is no, and you’re told which word.' },
-  rule: 'Your question is ranked against every fact with BM25, the kind of keyword ranking RAG-PDF uses. Every word that matters has to be known, and one fact has to cover them. A close match isn’t enough.',
-  limit: 'It matches words, not meaning, so it sometimes refuses a fair question. Then it shows you the closest card, and says that it isn’t an answer.',
-  proof: 'On 48 questions it had never seen, it answered 17 of 24 and refused 23 of the 24 it should have. The slip: asked for the time, it said when I graduate. Those mistakes are fixed now, and every question is a test.',
+  rule: 'BM25 ranks the cards by keyword. One card has to cover every topic and give the right kind of number. Ask which projects use a tool and it compares their listed stacks.',
+  limit: 'It matches words, so it can refuse fair questions or pick the wrong card. When it can, it shows a near match separately after a refusal.',
+  proof: 'Earlier version. On 48 questions it had never seen, it answered 17 of 24 and refused 23 of the 24 it should have. This version got 13 of 16 answers and 15 of 16 refusals right on a new set. Three fair questions got a no. Once it corrected a premise instead of refusing.',
   stack: 'TypeScript. No model and no network',
-  main: ['Ask me on LinkedIn', linkedin], links: [['Everything it knows, on one page', '/plain']], shots: [], src: [],
+  main: ['Ask me on LinkedIn', linkedin], links: [['Project facts and sources', '/plain']], shots: [], src: [],
 }
 
 export const role = 'AI/ML engineering student'

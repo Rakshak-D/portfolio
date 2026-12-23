@@ -54,3 +54,27 @@ test('nearby numbers, incomplete evidence and unrelated premises cannot answer',
     'What is your email?', 'What is your phone?', 'What is the name of your dog?',
   ]) assert.equal(find(q).ok, false, q)
 })
+
+test('evidence follows the requested relationship, including on compound questions', () => {
+  for (const q of [
+    'How many people are using AURA?', 'How many people used Punctum in total?',
+    'How many people use and develop SEO-Sensei?', 'How many Python developers use RAG-PDF?',
+    'What are the names of your collaborators?', 'Who else worked on AURA?',
+    'Who were your team members on RAG-PDF?', 'How many people use Python?',
+    'How many users and developers does RAG-PDF have?', 'Please write me a resume',
+    'Can you create an Android app for me?', 'Make a website for me',
+    'Which database does NORTH POLE use?', 'What is your monthly average?',
+    'What technology do Punctum and CORTEX both use?', 'What is the size of Punctum in users?',
+    'Does Punctum run on Windows?', 'Did you build RAG-PDF in a team of three?',
+    'How many teams built CORTEX?', 'How many projects use Python and how many use SQLite?',
+  ]) assert.equal(find(q).ok, false, q)
+  for (const [q, pattern] of [
+    ['Which DB did you pick for AURA?', /SQLite/],
+    ['What database is RAG-PDF using?', /SQLite/],
+    ['What is your cumulative grade point average?', /7\.83/],
+    ['Name your JavaScript projects', /SEO-Sensei/],
+    ['How can recruiters get in touch?', /LinkedIn/],
+    ['Who issued your AI Engineer certificate?', /DataCamp/],
+    ['How many projects have you worked on?', /[Ss]even|7/],
+  ]) assert.match(find(q).hits?.[0].t ?? '', pattern, q)
+})

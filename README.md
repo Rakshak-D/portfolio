@@ -32,10 +32,11 @@ Run `npm run build` first. Browser tests use installed Google Chrome and Playwri
 | Command | What it checks |
 | --- | --- |
 | `npm run test:unit` | Data, evidence, résumé consistency, contrast, geometry and Ask regressions |
-| `npm run evaluate` | First-card results and refusal counts on two fixed sets |
+| `npm run evaluate` | [First-card results and refusal counts](EVALUATION.md) on two fixed sets |
 | `npm test` | Unit tests, then Chromium, Firefox, WebKit and production simulation in sequence |
 | `node tests/site.mjs chromium notes` | One group. Others include layout, buttons, hands, moving, touch, resize, cards, interrupt, quiet and access |
 | `node tests/deploy.mjs` | Local and production indexing, CSP, payload, throttled loading and frame times |
+| `node tests/live.mjs` | After deployment, compare public routes, assets, headers and script bytes to the local production build |
 | `npm run test:links` | Online checks of evidence excerpts, links and release hashes. Gated links are reported separately |
 
 The two history checks are optional. Set `REPOS_DIR` to a folder containing full Git histories named rag-pdf, NORTH-POLE, CORTEX, SEO-Sensei, Punctum, AURA, SixSeven and deep-ml. The build uses committed data. To refresh the activity data after updating pins, run `npm run data -- --repos <folder>`. Pass `--crawl <saltmarsh.json>` to update the example report.

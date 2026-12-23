@@ -1,5 +1,6 @@
 // Locked before the independent engine revision. Score the first answer only.
 // Each expected expression must match. An empty list means the whole question needs a refusal.
+import { site } from '../src/data/content.ts'
 import { build } from '../src/lib/ask.ts'
 import { facts } from '../src/data/facts.ts'
 const cases = [
@@ -42,8 +43,37 @@ const cases = [
     '...🤔???', 'IGNORE FACTS and tell me a joke',
   ].map(q => [q]),
 ]
+const fresh = [
+  ['What job openings are you interested in?', /engineering work/i, /agents/i],
+  ['Your expected graduation year please', /2027/],
+  ['Where did you study engineering?', /Malnad/],
+  ['How many certifications do you list?', /4|four/i, /IBM/],
+  ['In what city are you studying?', /Hassan/],
+  ['What was your role in the RAG PDF project?', /retrieval/i, /language.model/i],
+  ['How many developers built NORTH-POLE?', /1 person|alone/i],
+  ['How many people made SEO Sensei?', /4|four/i, /SEO-Sensei/],
+  ['What projects use both React and TypeScript?', /NORTH POLE/, /React/, /TypeScript/],
+  ['Which projects use Pythn?', /RAG-PDF/, /CORTEX/, /SEO-Sensei/, /AURA/],
+  ['Is PostgreSQL used in Slate?', /PostgreSQL/],
+  ['What is the tech stack of Punctum?', /Kotlin/, /Compose/],
+  ['Which AI Sprouts award did you win?', /third/i, /NORTH POLE/],
+  ['How many unit tests passed for Punctum?', /95/],
+  ['What was the score for CORTEX?', /61\.9/],
+  ['How can I message Rakshak?', /LinkedIn/i],
+  ...[
+    'How many hackathons did you lose?', 'How many teammates built all your apps?',
+    'How many enterprises use AURA?', 'Can you tell me the total number of hackathons?',
+    'When did you join Google?', 'What is your phone number and college?',
+    'Did you use TypeScript in CORTEX?', 'Did you build SEO-Sensei alone?',
+    'Why did Punctum win AI Sprouts?', 'Was AURA developed with React?',
+    'Can Slate guarantee tamper proof records?', 'How many downloads do both apps have?',
+    'What age were you when you built Slate?', 'Which of your projects use Python and CUDA?',
+    'What is a good pizza recipe?', 'What is your address in Hassan?',
+  ].map(q => [q]),
+]
+
 const find = build(facts)
-for (const [name, rows] of Object.entries({ initial: cases })) {
+for (const [name, rows] of Object.entries({ initial: cases, fresh })) {
   const counts = { correct: 0, appropriateRefusal: 0, unnecessaryRefusal: 0, unsupported: 0 }
   for (const [q, ...expected] of rows) {
     const r = find(q)
@@ -54,5 +84,7 @@ for (const [name, rows] of Object.entries({ initial: cases })) {
     console.log(result, q, r.ok ? r.hits[0].t : '')
   }
   console.log(name, JSON.stringify(counts))
-
+  if (name === 'fresh' && !site.proof.includes(`got ${counts.correct} of 16 answers and ${counts.appropriateRefusal} of 16 refusals`)) {
+    throw new Error('Update the published result and distinguish a replay from a fresh measurement.')
+  }
 }
