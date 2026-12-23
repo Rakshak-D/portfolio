@@ -1,18 +1,18 @@
 // Derives the two real datasets the site visualises. Run manually; outputs are committed.
 //   node scripts/build-data.mjs --repos <dir> [--crawl <saltmarsh.json>] [--generated YYYY-MM-DD]
 //
-// --repos   a folder holding one clone of each repository, named as on GitHub (rag-pdf, CORTEX, SEO-Sensei,
+// --repos   a folder holding one clone of each repository, named as on GitHub (rag-pdf, NORTH-POLE, CORTEX, SEO-Sensei,
 //           Punctum, AURA, SixSeven), plain or bare. Blobless bare clones are enough:
 //             git clone --bare --filter=blob:none https://github.com/Rakshak-D/<name>.git <dir>/<name>.git
 // --crawl   the SEO-Sensei fixture the crawl demonstration is built from (optional; crawl.json is left alone without it).
 //
-// Commits come straight from `git log HEAD` of each clone: the repository is identified by the folder it came
+// Commits come from the same pins as the source links. The repository is identified by the folder it came
 // from, never by a position in a list, and an unknown repository stops the run. Only counts per (day, three-hour
-// row, repository) are kept: no messages, hashes or addresses. The method is written into rhythm.json itself.
+// row, repository) and one revision per repository are kept. The method is written into rhythm.json itself.
 import fs from 'node:fs'
 import nodePath from 'node:path'
-import { execFileSync } from 'node:child_process'
 import { REGISTRY, aggregate, readHistory, validate } from './lib/commits.mjs'
+import { PINS } from '../src/data/sources.ts'
 
 const arg = (k) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : undefined }
 const reposDir = arg('repos'), fixture = arg('crawl')
@@ -23,9 +23,10 @@ const commits = [], heads = {}
 for (const r of REGISTRY) {
   const dir = find(r.github)
   if (!dir) { console.error(`no clone of ${r.github} in ${reposDir}`); process.exit(1) }
-  const mine = readHistory(dir)
+  const ref = PINS[r.id][1]
+  const mine = readHistory(dir, ref)
   for (const c of mine) commits.push({ repo: r.id, sha: c.sha, iso: c.iso, merge: c.merge })
-  heads[r.id] = execFileSync('git', ['-C', dir, 'rev-parse', '--short=9', 'HEAD'], { encoding: 'utf8' }).trim()
+  heads[r.id] = ref.slice(0, 9)
   console.log(`${r.id.padEnd(8)} ${r.github.padEnd(11)} ${String(mine.length).padStart(4)} commits  head ${heads[r.id]}`)
 }
 const generated = arg('generated') || new Date().toISOString().slice(0, 10)

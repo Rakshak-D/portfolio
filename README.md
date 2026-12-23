@@ -1,57 +1,45 @@
-# Rakshak D · Paper Trail
+# NO · Second Edition
 
-A static portfolio built with Astro and TypeScript. The whole site is one long roll of punched paper that cites its sources. Use Node 24 and npm. From this folder:
+[Rakshak D’s portfolio](https://rakshak-d-portfolio.vercel.app/) · [Facts and sources](https://rakshak-d-portfolio.vercel.app/plain) · [Public résumé](https://rakshak-d-portfolio.vercel.app/Rakshak-D-AI-ML.pdf)
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
+Ten posters share four shapes. Seven projects invite you to break one rule each. The shapes turn into NO, the poster explains the refusal, and the notes show the lines of code behind it. Ask me is the eighth machine. At the end the letters turn over and read ON.
+
+## Run locally
+
+Use Node 24 and npm. The static site needs no keys, model, backend or private files.
+
+```sh
+npm ci
+npm run dev
+npm run check
+npm run build
+npm run preview
 ```
 
-For a static preview, a type check and the tests:
+Open the local URL printed by Astro. Leave `SITE_URL` unset outside production. The built site is in `dist/`.
 
-```powershell
-npm.cmd run check
-npm.cmd run build
-npm.cmd run preview -- --host 127.0.0.1 --port 4322
-```
+## How it fits together
 
-Leave the preview running and use a second window for `npm.cmd test`. It runs the retrieval and commit-data unit tests, then the browser suite in installed Chrome plus Playwright's Firefox and WebKit engines (`npx playwright install firefox webkit` once). `BROWSERS=chromium npm.cmd run test:qa` runs one engine; `QA_SHOTS=output/paper-trail/qa` also saves a screenshot per viewport. The default run also checks mobile tape input and Chromium reflow with delayed fonts. Vercel serves only `dist/` at the domain root.
+- Astro renders the posters, the script-free facts page and the missing-page response. TypeScript drives the interactions without a client framework. Anek Latin and Kannada are served locally.
+- `src/lib/` contains SVG geometry, poses, palettes, music and search. `src/scripts/` handles input, springs, history, the machines and Web Audio. [Design and architecture](DESIGN.md) describes the interaction rules.
+- `src/data/content.ts` holds the copy. `sources.ts` pins project evidence. `facts.ts` builds answer cards. Ask me searches in the browser. A tab-local tally stores only poster IDs.
+- Direct links include `#rag`, `#north`, `#cortex`, `#seo`, `#punctum`, `#aura`, `#slate`, `#ask` and `#on`. Use the index, arrow keys, wheel or swipe to navigate.
 
-## Visual tests
+## Verify
 
-The functional suite proves that things work; it cannot see that a heading is the colour of its background. `npm run test:visual` (`tests/visual/audit.mjs`, with the preview running) scrolls the real page in small steps in Chrome, Firefox and WebKit at 1440, 820, 390 and an 844x390 landscape phone, and at each position: samples the colour really behind every piece of text (glyphs hidden, screenshot, median of the box) and checks WCAG contrast, looks for flat colour bands and blank screens, checks every title card is neither empty nor solid, checks nothing pokes sideways out of its plate, and can save the screenshot with `SHOTS=1`. Pixel analysis uses the same Sharp version already locked for Astro, now explicitly declared for QA. It then stresses the animation (fast scroll, rapid reversal over every title card, direct chapter jumps, back and forward, resize and reload mid-transition, touch and wheel bursts, delayed fonts, reduced motion) and operates every control in every lab, judging each state. `npm run visual:transitions` records videos of those transitions and eight stills of each title card. `tests/visual/sweep.mjs` and `sheet.mjs` make screenshot sweeps and contact sheets for looking at by eye, which the checks do not replace. The report for the last review is in [VISUAL-REVIEW.md](VISUAL-REVIEW.md).
+Run `npm run build` first. Browser tests use installed Google Chrome and Playwright’s Firefox and WebKit. Install the latter with `npx playwright install firefox webkit`.
 
-## What to try
+| Command | What it checks |
+| --- | --- |
+| `npm run test:unit` | Data, evidence, résumé consistency, contrast, geometry and Ask regressions |
+| `npm run evaluate` | First-card results and refusal counts on two fixed sets |
+| `npm test` | Unit tests, then Chromium, Firefox, WebKit and production simulation in sequence |
+| `node tests/site.mjs chromium notes` | One group. Others include layout, buttons, hands, moving, touch, resize, cards, interrupt, quiet and access |
+| `node tests/deploy.mjs` | Local and production indexing, CSP, payload, throttled loading and frame times |
+| `npm run test:links` | Online checks of evidence excerpts, links and release hashes. Gated links are reported separately |
 
-Click or tap the hero paper to punch a hole. Press `/` (or Ask) to question the page: it ranks its own sentences with BM25, character trigrams and reciprocal rank fusion, and takes you to the sentence it found. The small numbers are sources; open one. In each project, work the demonstration: RAG-PDF's three ranked lists, SEO-Sensei's fifty-three pages grouped into seventeen jobs, Punctum's partial-sync merge, AURA's authority gate, Slate's append-only corrections by role. In About, hover or arrow through the commit tape. The strip at the foot spells SHOW YOUR SOURCE in paper-tape code. Use a tap, pointer or the arrow keys to decode the footer tape. Home and End move to its first and last columns. On a phone the bottom bar steps between chapters, opens the Index and the Ask dialog. Reduced motion removes the intro, ripple and falling chads and keeps every function.
+The two history checks are optional. Set `REPOS_DIR` to a folder containing full Git histories named rag-pdf, NORTH-POLE, CORTEX, SEO-Sensei, Punctum, AURA, SixSeven and deep-ml. The build uses committed data. To refresh the activity data after updating pins, run `npm run data -- --repos <folder>`. Pass `--crawl <saltmarsh.json>` to update the example report.
 
-## Layout of the code
+## Publish
 
-- `src/pages/index.astro` is the whole page. `src/components/Claim.astro` marks each sentence as a retrievable claim with an optional numbered source.
-- `src/data/content.ts` holds the numbered sources, chapters and education. `rhythm.json` (commit activity) and `crawl.json` are generated by `scripts/build-data.mjs` and contain counts only. Commit activity is read straight from Git: clone the project repositories (blobless bare clones are enough, see the header of the script) and run `npm run data -- --repos <folder> [--crawl <saltmarsh.json>]`. The repository registry, the aggregation and the validator live in `scripts/lib/commits.mjs`; `npm run build` runs `scripts/validate-data.mjs` first, so unknown repositories, wrong names or colours, or totals that do not add up stop the build. `node scripts/logo.mjs` regenerates the mark and its icons.
-- `src/scripts`: `stage.ts` (track, chapters, dialogs), `hero.ts` and `holes.ts` (the punched sheet), `nav.ts` (mounts every lab before an in-page jump so the target does not move), `retrieval.ts` and `ask.ts` (the engine), and one module per lab, loaded as its own chunk.
-- `src/scripts/titles.ts` (monumental scroll-driven title cards), `fold.ts` (folded phone demos), `cortex.ts` (the CORTEX allocation board). `resume/`: audited résumé sources.
-- `src/styles`: `site.css` (tokens, roll, bars, hero, dialogs), `chapters.css` (title cards, the project compositions and About), `labs.css`.
-- `scripts/og.mjs` renders the social preview from the real hero. `tests/` holds the retrieval tests, the browser suite, the walkthrough recorder and `tests/visual/`, which judges what is actually rendered (see below).
-
-The previous Kinetic Index design is preserved on the branch `kinetic-index-baseline` and the tag `kinetic-index-qualified`. See [REDESIGN.md](REDESIGN.md) for the concept, the comparison, verification and limits, and [DESIGN.md](DESIGN.md) for the design system.
-
-## Evidence and attribution
-
-The project diagrams are original illustrations. The images in `public/screens` are copies of the repositories’ own captures. Source revisions below identify what was inspected. The project links in the UI go to the maintained repository locations.
-
-- [RAG-PDF](https://github.com/Rakshak-D/rag-pdf/tree/4ebacc1980c17bc880bf45e11693b632bea72c0c) — examples/demo/reader.png, Orbit_Field_Notes.pdf, expected-facts.json and backend/product/retrieval.py. The three passages use the synthetic field notes. Only the first answer is illustrated with a captured model run. The early research stack included BGE, OpenCLIP and ChromaDB. The portfolio describes the product’s separate SQLite search path. [Run V1 from source](https://github.com/Rakshak-D/rag-pdf#run-from-source).
-- [SEO-Sensei](https://github.com/Rakshak-D/SEO-Sensei/tree/fe779ac0200f6b5cf1e6d8a2ef372fa1c9e57b16) — docs/release/1440.png, backend/app/seo/rules.py and the last crawl in web/public/fixtures/saltmarsh.json. The paths, directives, redirect and 404 are from that fixture. The suggestions are editorial. The hosted free service may take time to wake.
-- [Punctum](https://github.com/Rakshak-D/Punctum/tree/ece12472eefb9109deb0a823d65f7b2594fa8580) — docs/screenshots/app-tape.png and app-reader.png, docs/ARCHITECTURE.md and SyncEngine.kt. Screens use the project’s example account. The disc artwork is illustrative and the interactive example models a tape slot.
-- [AURA](https://github.com/Rakshak-D/AURA/tree/45f666f977860b7340e9988ce21c69299fee179e) — docs/images/day.png, backend/app/agent/policy.py, README and the archive release. The author retired the project. The examples paraphrase confirmation policy and never run a model.
-- [NORTH POLE](https://github.com/Rakshak-D/NORTH-POLE/tree/96ad7434513bf73a847e1eec39fbfb31a2b3d566) — lib/workshop.ts, public/recorded.json and README. The lab replays the recorded debate of 13 December 2026 and says so. Third place at AI Sprouts Winter Hackathon is recorded in the README. A Devpost page request received a bot challenge.
-- [CORTEX](https://github.com/Rakshak-D/CORTEX/tree/e5c01a453ac58613d2aa4058a957190542e0fbba) — README, docs/ENGINEERING.md, code/cortex/optimizer.py and metrics.py. A source-only portfolio release built for HackerRank Orchestrate, December 2026; the board on the page is a synthetic illustration. Competition and test figures are the author's recorded results and were not re-run for this page.
-- [Slate by SixSeven](https://github.com/Rakshak-D/SixSeven/tree/d977f8dc31eda028a3e4cef2fbc77192ad67d782) — README, handbook and Rakshak’s changes to [capture times](https://github.com/Rakshak-D/SixSeven/commit/00015c30b7aa3bf277e1bb1454d891bac5148ae9), [decision notes](https://github.com/Rakshak-D/SixSeven/commit/b974b5a7a41e22a14b9a2a2512fe65ff8631a57a) and [role checks](https://github.com/Rakshak-D/SixSeven/commit/d68c759). No screenshot was available in the inspected tree. The building and permissions walkthrough are illustrations.
-
-Education and early project roles were checked against the December master résumé. Personal files and direct contact details stay out of the site. Fontsource assets are local. The Newsreader and IBM Plex Mono licenses are distributed under public/. Dune Rise was tested separately and excluded.
-
-## Release notes
-
-Local and preview builds omit canonical URLs, request no indexing and write a robots.txt that disallows crawling. Set `SITE_URL` (an https origin, for example `https://rakshak.is-a.dev`) for the production build only; that adds the canonical link, indexing, `robots.txt` with a sitemap, and `sitemap.xml`. See [DEPLOY.md](DEPLOY.md). The résumé PDF omits private contact details; contact is through LinkedIn and GitHub only. There is no analytics, form, cookie or third-party request. Fontsource assets are local and their licences ship under `public/`. [RELEASE-QUALIFICATION.md](RELEASE-QUALIFICATION.md) and [AUDIT.md](AUDIT.md) describe the Kinetic Index baseline.
-
-See [the engineering report](ENGINEERING-REPORT.md), [release checklist](RELEASE-CHECKLIST.md) and [résumé audit](resume/AUDIT.md). These reviews document the pre-publication build. The owner supplied the current public PDF and LaTeX directly. Keep the original development history separate from this public snapshot.
+Run the checks above, review the [public résumé](resume/AUDIT.md) and push the reviewed public tree to `main`. The existing GitHub integration builds the production site on Vercel. See [deployment and rollback](DEPLOY.md) for origin settings, verification and privacy checks.

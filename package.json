@@ -1,5 +1,5 @@
 {
-  "name": "rakshak-paper-trail",
+  "name": "rakshak-no",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,28 +8,35 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test tests/retrieval.test.mjs tests/data.test.mjs && node tests/qa.mjs && node tests/regression/input.mjs && node tests/regression/reflow.mjs",
-    "test:unit": "node --test tests/retrieval.test.mjs tests/data.test.mjs",
-    "test:qa": "node tests/qa.mjs",
-    "test:visual": "node tests/visual/audit.mjs output/visual",
-    "visual:transitions": "node tests/visual/transitions.mjs",
-    "data": "node scripts/build-data.mjs"
+    "test": "node --test tests/data.test.mjs tests/facts.test.mjs tests/ask.test.mjs && node tests/site.mjs chromium && node tests/site.mjs firefox && node tests/site.mjs webkit && node tests/deploy.mjs",
+    "test:unit": "node --test tests/data.test.mjs tests/facts.test.mjs tests/ask.test.mjs",
+    "test:site": "node tests/site.mjs",
+    "test:links": "node tests/links.mjs",
+    "data": "node scripts/build-data.mjs",
+    "fonts": "node scripts/fonts.mjs",
+    "images": "node scripts/images.mjs",
+    "evaluate": "node tests/holdout.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/newsreader": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.2.0",
     "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@fontsource-variable/anek-kannada": "^5.3.1",
+    "@fontsource-variable/anek-latin": "^5.3.1",
     "axe-core": "^4.10.3",
     "playwright": "1.66.1",
     "sharp": "0.35.6",
+    "subset-font": "^2.10.0",
     "typescript": "~5.9.3"
   },
   "overrides": {
     "svgo": {
-      "css-what": "8.1.0"
+      "css-what": "8.1.0",
+      "css-select": "7.0.0"
     }
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

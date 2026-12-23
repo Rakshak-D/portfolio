@@ -4,18 +4,27 @@ node_modules/
 dist/
 output/
 .playwright-cli/
+.playwright-mcp/
+test-results/
+playwright-report/
+coverage/
 .impeccable/
 .env*
+*.tsbuildinfo
 *.log
-
-# review package
-Paper-Trail-Final-Review.zip
 *.zip
+*.bundle
+*.webm
+*.har
+*.bak
+.DS_Store
+Thumbs.db
 
-# private résumé material: stays on this machine
-resume/final/Rakshak-D-Master-Resume.*
+# Allow only the two maintained public files in the typesetting directory.
+resume/final/*
+!resume/final/Rakshak-D-Public-Resume.tex
+!resume/final/Rakshak-D-Public-Resume.pdf
 resume/original/
 resume/private-local/
-resume/final/*.aux
-resume/final/*.out
-resume/final/*.synctex.gz
+*Master-Resume*
+*Resume_private*

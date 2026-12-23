@@ -1,0 +1,10 @@
+/* Without script the posters stack up as a normal page. Loaded only inside <noscript>. */
+html body #app { overflow: visible }
+html body :is(#stage, #ground, #bar, .marks, .grab, .field, .chips button, .say[role], #tally, [data-more], dialog) { display: none }
+html body main { display: block; grid-row: 3 }
+html body :is(#top, #nav) { background: var(--ground) }
+html body #nav { display: block; grid-row: 2; padding-block: .7rem }
+html body #nav ul { grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)) }
+html body .scene { content-visibility: visible !important; visibility: visible; min-height: 34rem; background: var(--ground) }
+html body .scene :is(.copy, .play) { opacity: 1 }
+.zone svg { display: block; width: 100%; height: 100%; min-height: 15rem; max-height: 27rem }

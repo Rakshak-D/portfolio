@@ -1,0 +1,22 @@
+/* the quiet page: type, space and nothing else */
+html:has(.plain) { background: #fff; color: #17130f; font-size: 112.5%; overscroll-behavior: auto }
+.plain { overflow-wrap: anywhere; --ink: #17130f; --ground: #fff; padding: clamp(1.4rem, 5vw, 4rem) clamp(1.1rem, 5vw, 4rem) 4rem; line-height: 1.4 }
+.plain main { display: block; max-width: 50rem; margin: 0 auto }
+.plain h1 { font-size: clamp(3rem, 9vw, 5.6rem) }
+.plain h2 { font-size: 2.2rem; line-height: 1; margin-top: 2.6rem } .plain h3 { font-size: 1.6rem; font-weight: 780; font-stretch: 92%; line-height: 1; letter-spacing: -.015em }
+.plain .lead { margin: 1rem 0 .5rem; font-size: 1.35rem; line-height: 1.28; max-width: 32em }
+.plain .row a { display: inline-block; padding: .25rem 0; margin-right: 1.1rem; font-weight: 600 }
+.plain p { max-width: 42em; margin-top: .45rem } .plain .when { margin-top: .25rem }
+.plain ul { margin-top: .6rem } .plain li { margin-top: .35rem; max-width: 42em } .short { font-size: 1.08rem }
+.plain section { display: grid; grid-template-columns: 6rem 1fr; gap: 1.6rem; margin-top: 1.7rem; scroll-margin-top: 1rem } .plain section svg { width: 100%; margin-top: .2rem }
+.plain .small { font-size: .95rem; color: #5b534c } .end { padding-top: 2rem }
+summary { width: fit-content; margin-top: .2rem; padding: .3rem 0; font-weight: 600; cursor: pointer } details[open] { padding-bottom: .4rem }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.4rem }
+@media (max-width: 620px) { .plain section { grid-template-columns: 1fr; gap: .6rem } .plain section svg { width: 5.4rem } .two { grid-template-columns: 1fr } }
+@page { size: A4; margin: 11mm 13mm }
+@media print {
+  html:has(.plain) { font-size: 9.6pt } .plain { padding: 0; line-height: 1.27 } .plain main { max-width: none } .plain :is(p, li, .lead) { max-width: none }
+  .plain h1 { font-size: 27pt } .plain h2 { font-size: 15pt; margin-top: 9pt } .plain h3 { font-size: 12pt } .plain .lead { font-size: 11pt; margin: 3pt 0 2pt } .short { font-size: inherit }
+  .plain section { grid-template-columns: 15mm 1fr; gap: 5mm; margin-top: 7pt; break-inside: avoid } .plain :is(p, ul) { margin-top: 2pt } .plain li { margin-top: 1pt } .plain .row a { padding: 0 } .plain .small { font-size: 8.8pt }
+  details, .end { display: none } .plain * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+}

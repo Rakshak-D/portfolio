@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // The public address is the one environment value this site needs. Set SITE_URL for the production build only
-// (for example SITE_URL=https://rakshak.is-a.dev); every other build, including previews and local runs,
+// (for example SITE_URL=https://rakshak-d-portfolio.vercel.app); every other build, including previews and local runs,
 // gets no canonical link, `noindex` and a robots.txt that disallows crawling.
 const raw = (process.env.SITE_URL || '').trim()
 let site
@@ -33,10 +33,11 @@ const crawlFiles = {
       const day = new Date().toISOString().slice(0, 10)
       fs.writeFileSync(
         path.join(out, 'sitemap.xml'),
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}/</loc><lastmod>${day}</lastmod></url>\n</urlset>\n`,
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site}/</loc><lastmod>${day}</lastmod></url>\n  <url><loc>${site}/plain</loc><lastmod>${day}</lastmod></url>\n</urlset>\n`,
       )
     },
   },
 }
 
-export default defineConfig({ site, devToolbar: { enabled: false }, integrations: [crawlFiles] })
+// Nothing is inlined as data: the security policy in vercel.json only allows fonts and scripts from the site itself.
+export default defineConfig({ site, devToolbar: { enabled: false }, integrations: [crawlFiles], vite: { build: { assetsInlineLimit: 0 } } })

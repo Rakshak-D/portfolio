@@ -65,13 +65,14 @@ Malnad College of Engineering, Hassan\hfill CGPA 7.83/10\par
 
 \section*{Projects}
 \project{RAG-PDF}{Multimodal PDF search and question answering}{Jan 2026--Present}
-  {\textit{Python, PyMuPDF, SQLite FTS5, Ollama, Kotlin}\hfill\source{rag-pdf}\sep \href{https://github.com/Rakshak-D/rag-pdf/releases/tag/v1.1.0}{Release}}
+  {\textit{Python, PyMuPDF, SQLite FTS5, Ollama, React, Java}\hfill\source{rag-pdf}\sep \href{https://github.com/Rakshak-D/rag-pdf/releases/tag/v1.1.0}{V1 for Windows and Android}}
 \begin{itemize}
   \item Built the retrieval and language model components of a four-person research project. Combined BM25 keyword search with BGE text embeddings and OpenCLIP image embeddings.
   \item Compared six retrieval configurations on ten reference queries to measure how hybrid search and cross-encoder reranking affected coverage and faithfulness.
   \item Linked each citation to its page coordinates so readers can open the original PDF and check the highlighted passage alongside the answer.
-  \item Combined SQLite full-text and semantic search results using reciprocal rank fusion to retrieve exact phrases and paraphrases across documents.
-  \item Shipped Windows and Android apps with on-device PDF indexing, local inference through Ollama on Windows and cloud model support on both platforms.
+  \item Combined SQLite full-text search and MiniLM embeddings using reciprocal rank fusion. Retrieved the right page in the top five for 32 of 36 test questions, up from 29 with keyword search alone.
+  \item Added a desktop check that rejects unsupported measurements in selected units, including W and kg.
+  \item Released v1.1.0 for Windows and Android. Kept documents and indexes on the device, with local Ollama inference on Windows and cloud model support on both platforms.
 \end{itemize}
 \projectgap
 \project{NORTH POLE}{Multi-agent gift recommendations}{Dec 2026}
@@ -104,13 +105,14 @@ Malnad College of Engineering, Hassan\hfill CGPA 7.83/10\par
   \item Enabled targeted rechecks after fixes and verified that quotations in Gemini suggestions appear on the scanned page.
 \end{itemize}
 \projectgap
-\project{Punctum}{GitHub activity widgets for Android}{Dec 2026}
+\project{Punctum}{GitHub activity app and widgets for Android}{Dec 2026}
   {\textit{Kotlin, Jetpack Compose, RemoteViews, WorkManager}\hfill\source{Punctum}\sep
-   \href{https://github.com/Rakshak-D/Punctum/releases/tag/v1.0.1}{Android release}}
+   \href{https://github.com/Rakshak-D/Punctum/releases/tag/v3.0.0}{Android release}}
 \begin{itemize}
-  \item Built Android home-screen widgets that visualize GitHub activity by day and time. Scheduled background refreshes with WorkManager.
+  \item Built an Android app that plays a day of GitHub commits as music. Added disc and tape widgets and scheduled background refreshes with WorkManager.
   \item Replaced cached commits only within the interval GitHub confirmed, preserving history when a partial sync leaves gaps.
   \item Saved snapshots atomically and retained the last valid copy so an interrupted write can be recovered without a fresh network request.
+  \item Released v3.0.0 after 95 unit tests and 46 emulator tests per Android version (8, 12, 14 and 17).
 \end{itemize}
 
 \section*{Applied Machine Learning}
@@ -120,20 +122,19 @@ Malnad College of Engineering, Hassan\hfill CGPA 7.83/10\par
   \item Trained a PyTorch neural network and generated predictions for training and validation data.
 \end{itemize}
 
-
 \section*{Achievements}
-\textbf{Second place} \sep HackAbhigna National Hackathon, SEO-Sensei\hfill\textit{Oct 2025}\par
+\textbf{Second place}\sep HackAbhigna National Hackathon, SEO-Sensei\hfill\textit{Oct 2025}\par
 \smallskip
-\textbf{Third place} \sep AI Sprouts Winter Hackathon, NORTH POLE\hfill\textit{Dec 2026}\par
+\textbf{Third place}\sep AI Sprouts Winter Hackathon, NORTH POLE\hfill\textit{Dec 2026}\par
 \smallskip
-\textbf{HackerRank Orchestrate} \sep Ranked 1,411 of 4,459 participants\hfill\textit{Dec 2026}
+\textbf{HackerRank Orchestrate}\sep Ranked 1,411 of 4,459 participants\hfill\textit{Dec 2026}
 
 \section*{Certifications}
-\textbf{DataCamp} \sep \href{https://www.datacamp.com/certificate/AEDS0015352311411}{AI Engineer for Data Scientists Associate}\hfill\textit{Nov 2026}\par
+\textbf{DataCamp}\sep \href{https://www.datacamp.com/certificate/AEDS0015352311411}{AI Engineer for Data Scientists Associate}\hfill\textit{Nov 2026}\par
 \smallskip
-\textbf{IBM SkillsBuild} \sep \href{https://www.credly.com/badges/fb66b259-778c-4902-acd5-0aaf5c979461}{Getting Started with Artificial Intelligence}\hfill\textit{Feb 2026}\par
+\textbf{IBM SkillsBuild}\sep \href{https://www.credly.com/badges/fb66b259-778c-4902-acd5-0aaf5c979461}{Getting Started with Artificial Intelligence}\hfill\textit{Feb 2026}\par
 \smallskip
-\textbf{NPTEL} \sep \href{https://nptel.ac.in/noc/E_Certificate/NPTEL25CS103S95800038710760312}{The Joy of Computing using Python}\hfill\textit{Oct 2025}
+\textbf{NPTEL}\sep \href{https://nptel.ac.in/noc/E_Certificate/NPTEL25CS103S95800038710760312}{The Joy of Computing using Python}\hfill\textit{Oct 2025}
 \par\smallskip
-\textbf{NPTEL} \sep \href{https://nptel.ac.in/noc/E_Certificate/NPTEL25HS160S15800016010760312}{Public Speaking}\hfill\textit{2025}
+\textbf{NPTEL}\sep \href{https://nptel.ac.in/noc/E_Certificate/NPTEL25HS160S15800016010760312}{Public Speaking}\hfill\textit{2025}
 \end{document}

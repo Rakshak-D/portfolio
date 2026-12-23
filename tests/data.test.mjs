@@ -5,8 +5,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { REGISTRY, repoIndex, aggregate, validate, istSlot, readHistory, UnknownRepositoryError } from '../scripts/lib/commits.mjs'
-import { chapters, sources } from '../src/data/content.ts'
+import { execFileSync } from 'node:child_process'
+import { REGISTRY, repoIndex, aggregate, validate, istSlot, readHistory, UnknownRepositoryError, IST_MS } from '../scripts/lib/commits.mjs'
+import { machines } from '../src/data/content.ts'
+import { PINS, sources } from '../src/data/sources.ts'
 
 const data = JSON.parse(fs.readFileSync(new URL('../src/data/rhythm.json', import.meta.url), 'utf8'))
 const clone = () => structuredClone(data)
@@ -15,14 +17,14 @@ const NAMES = ['RAG-PDF', 'NORTH POLE', 'CORTEX', 'SEO-Sensei', 'Punctum', 'AURA
 test('the repositories use the agreed display names, in chapter order', () => {
   assert.deepEqual(REGISTRY.map((r) => r.name), NAMES)
   assert.deepEqual(data.repos.map((r) => r.name), NAMES)
-  assert.deepEqual(REGISTRY.map((r) => r.id), chapters.map((c) => c.id), 'one repository per chapter, same order')
+  assert.deepEqual(REGISTRY.map((r) => r.id), machines.map((c) => c.id), 'one repository per chapter, same order')
 })
 
-test('repository names and colours are the chapters\u2019 own', () => {
+test('repository names and colours are the machines\u2019 own', () => {
   for (const [i, r] of data.repos.entries()) {
-    const ch = chapters.find((c) => c.id === r.id)
-    assert.ok(ch, `no chapter ${r.id}`)
-    assert.equal(r.name, ch.name); assert.equal(r.color, ch.color); assert.equal(REGISTRY[i].id, r.id)
+    const ch = machines.find((c) => c.id === r.id)
+    assert.ok(ch, `no machine ${r.id}`)
+    assert.equal(r.name, ch.name); assert.equal(r.color, REGISTRY[i].color); assert.equal(REGISTRY[i].id, r.id)
   }
   assert.equal(new Set(data.repos.map((r) => r.color)).size, data.repos.length, 'a distinct colour per repository')
 })
@@ -44,6 +46,7 @@ test('an unknown repository identifier is an error, never a guess', () => {
 test('the committed data is valid, and carries its own method', () => {
   assert.deepEqual(validate(data), [])
   assert.match(data.source.what, /snapshot, not live/i)
+  assert.ok(data.source.what.includes(REGISTRY.length + ' repositories'))
   assert.match(data.source.timestamp, /India Standard Time/)
   assert.match(data.source.counted, /merge commits included/i)
   assert.match(data.source.generated, /^\d{4}-\d{2}-\d{2}$/)
@@ -111,17 +114,36 @@ test('the source note describes this snapshot, not live activity', () => {
   assert.ok(data.source.generated, 'the snapshot carries its date, which the page prints beside the source')
 })
 
+const localRepo = (name) => process.env.REPOS_DIR && [name + '.git', name]
+  .map((n) => path.join(process.env.REPOS_DIR, n)).find((x) => fs.existsSync(x))
 test('re-deriving from Git history reproduces the committed data (needs REPOS_DIR)', { skip: !process.env.REPOS_DIR }, () => {
-  const dir = process.env.REPOS_DIR
   const commits = [], heads = {}
   for (const r of REGISTRY) {
-    const p = [`${r.github}.git`, r.github].map((n) => path.join(dir, n)).find((x) => fs.existsSync(x))
+    const p = localRepo(r.github)
     assert.ok(p, `no clone of ${r.github}`)
-    for (const c of readHistory(p)) commits.push({ repo: r.github, sha: c.sha, iso: c.iso, merge: c.merge })
-    heads[r.id] = data.repos.find((x) => x.id === r.id).head
+    const ref = PINS[r.id][1]
+    for (const c of readHistory(p, ref)) commits.push({ repo: r.github, sha: c.sha, iso: c.iso, merge: c.merge })
+    heads[r.id] = ref.slice(0, 9)
   }
   const again = aggregate(commits, { generated: data.source.generated, heads })
   assert.deepEqual(again.cells, data.cells)
   assert.deepEqual(again.repos.map((r) => [r.id, r.commits, r.merges, r.first, r.last]), data.repos.map((r) => [r.id, r.commits, r.merges, r.first, r.last]))
   assert.equal(again.total, data.total)
+  assert.deepEqual(again, data)
+})
+test('disc times and titles match the two pinned Git histories (needs REPOS_DIR with deep-ml)', { skip: !localRepo('deep-ml') }, () => {
+  const disc = JSON.parse(fs.readFileSync(new URL('../src/data/day.json', import.meta.url), 'utf8'))
+  const expected = []
+  for (const [name, ref] of Object.entries(disc.heads)) {
+    assert.match(ref, /^[a-f0-9]{40}$/)
+    const repo = localRepo(name)
+    assert.ok(repo, 'no clone of ' + name)
+    for (const { iso, sha } of readHistory(repo, ref)) {
+      const d = new Date(Date.parse(iso) + IST_MS)
+      if (d.toISOString().slice(0, 10) !== disc.date) continue
+      const title = execFileSync('git', ['-C', repo, 'log', '-1', '--format=%s', sha], { encoding: 'utf8' }).trim()
+      expected.push([d.getUTCHours() * 60 + d.getUTCMinutes(), name, title])
+    }
+  }
+  assert.deepEqual(expected.sort((a, b) => a[0] - b[0]), disc.commits)
 })

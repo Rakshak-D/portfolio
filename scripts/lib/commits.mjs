@@ -2,23 +2,23 @@
 // No I/O except reading `git log`; the same functions are used by scripts/build-data.mjs, by the build-time
 // guard (scripts/validate-data.mjs) and by the tests, so a mismatch can only be fixed in one place.
 import { execFileSync } from 'node:child_process'
-import { chapters } from '../../src/data/content.ts'
+import { machines } from '../../src/data/content.ts'
 
-/** The project repositories, in chapter order. `id` is the chapter id; `name` and `color` come from the chapter itself.
+/** The project repositories, in site order. `id` is the machine id and `name` comes from it; `color` is a stable label in the data file only.
  *  `aliases` are the other spellings a repository has gone by (matched case-insensitively). */
 export const REGISTRY = [
-  { id: 'rag', github: 'rag-pdf', aliases: ['rag-pdf', 'ragpdf', 'rag'] },
-  { id: 'north', github: 'NORTH-POLE', aliases: ['north-pole', 'northpole', 'north_pole', 'north'] },
-  { id: 'cortex', github: 'CORTEX', aliases: ['cortex'] },
-  { id: 'seo', github: 'SEO-Sensei', aliases: ['seo-sensei', 'seosensei', 'seo'] },
-  { id: 'punctum', github: 'Punctum', aliases: ['punctum'] },
-  { id: 'aura', github: 'AURA', aliases: ['aura'] },
+  { id: 'rag', color: '#234877', github: 'rag-pdf', aliases: ['rag-pdf', 'ragpdf', 'rag'] },
+  { id: 'north', color: '#9a1f2e', github: 'NORTH-POLE', aliases: ['north-pole', 'northpole', 'north_pole', 'north'] },
+  { id: 'cortex', color: '#603562', github: 'CORTEX', aliases: ['cortex'] },
+  { id: 'seo', color: '#614100', github: 'SEO-Sensei', aliases: ['seo-sensei', 'seosensei', 'seo'] },
+  { id: 'punctum', color: '#703324', github: 'Punctum', aliases: ['punctum'] },
+  { id: 'aura', color: '#00555f', github: 'AURA', aliases: ['aura'] },
   // The project is shown as Slate; the repository (a team repository) is named SixSeven.
-  { id: 'slate', github: 'SixSeven', aliases: ['sixseven', 'six-seven', 'six_seven', 'slate'] },
+  { id: 'slate', color: '#1b552c', github: 'SixSeven', aliases: ['sixseven', 'six-seven', 'six_seven', 'slate'] },
 ].map((r) => {
-  const ch = chapters.find((c) => c.id === r.id)
-  if (!ch) throw new Error(`registry: no chapter "${r.id}" in content.ts`)
-  return { ...r, name: ch.name, color: ch.color }
+  const ch = machines.find((c) => c.id === r.id)
+  if (!ch) throw new Error(`registry: no machine "${r.id}" in content.ts`)
+  return { ...r, name: ch.name }
 })
 
 /** Commits count as Rakshak's when the author name is one of these, or the e-mail is his GitHub no-reply address. */
@@ -84,7 +84,7 @@ export function aggregate(commits, { generated, heads = {} } = {}) {
     source: {
       kind: 'snapshot',
       generated,
-      what: 'Default-branch Git history of six repositories, read with git log on a clone made on the generation date. This is a snapshot, not live GitHub activity.',
+      what: `Default-branch Git history of ${REGISTRY.length} repositories, read with git log at the listed revisions. This is a snapshot, not live GitHub activity.`,
       counted: 'Every commit on the default branch whose author is Rakshak (author name "Rakshak D" or "Rakshak-D", or his GitHub no-reply address), merge commits included, other contributors excluded, each commit SHA counted once.',
       timestamp: 'Author date, converted to India Standard Time (UTC+05:30, no daylight saving), then placed in a calendar day and a three-hour row (00-03, 03-06, ... 21-24).',
       notCounted: 'Commits on other branches, commits by other people, forks, and any history not pushed to GitHub.',

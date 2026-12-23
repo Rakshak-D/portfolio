@@ -1,0 +1,14 @@
+resume/
+output/
+tests/
+.github/
+*.zip
+*.bundle
+*.log
+.env*
+.playwright*/
+test-results/
+playwright-report/
+dist/
+.astro/
+node_modules/

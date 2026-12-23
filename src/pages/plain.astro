@@ -1,0 +1,73 @@
+---
+// Everything on one quiet page for someone in a hurry: no script, two printed sheets, and every claim next to its source.
+import '../styles/site.css'
+import '../styles/plain.css'
+import { github, linkedin, resume, source } from '../data/sources.ts'
+import { machines, site, awards, certs, education, role, seeking, skills } from '../data/content.ts'
+import { INKS } from '../lib/scenes.ts'
+import { POSES } from '../lib/poses.ts'
+import { still } from '../lib/shapes.ts'
+const name = Object.fromEntries(machines.map((m) => [m.id, m.name]))
+const own = Object.fromEntries(machines.map((m) => [m.id, m.proof]))
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rakshak D, just the facts</title>
+  <meta name="description" content="Rakshak D, AI/ML engineering student graduating in May 2027. Projects, results, skills and sources on one plain page." />
+  <meta name="robots" content={Astro.site ? 'index,follow' : 'noindex,nofollow'} />
+  {Astro.site && <link rel="canonical" href={new URL('/plain', Astro.site).href} />}
+  <meta property="og:title" content="Rakshak D, just the facts" />
+  <meta property="og:type" content="website" />
+  {Astro.site && <meta property="og:url" content={new URL('/plain', Astro.site).href} />}
+  {Astro.site && <meta property="og:image" content={new URL('/no.png', Astro.site).href} />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="plain">
+<main>
+  <header>
+    <h1>Rakshak D</h1>
+    <p class="lead"><strong>{role}.</strong> {seeking}</p>
+    <p class="row"><a href={resume}>Résumé (PDF)</a> <a href={linkedin}>LinkedIn</a> <a href={github}>GitHub</a> <a href="/">The site with the machines</a></p>
+    <ul class="short">
+      {awards.map((a) => <li><strong>{a.place} place, {a.title}</strong>, with {name[a.machine]}. {a.note} <a href={source(a.src).href}>{a.src === 'resume' ? 'Résumé' : a.src === 'linkedin' ? 'LinkedIn' : 'Devpost'}</a></li>)}
+      <li><strong>Two apps you can install:</strong> <a href="#rag">RAG-PDF</a> for Windows and Android, <a href="#punctum">Punctum</a> for Android.</li>
+      <li><strong>Ranked 1,411 of 4,459</strong> in HackerRank Orchestrate, December 2026, with CORTEX. <a href={source('hackerrank-cert').href}>Certificate</a></li>
+      <li><strong>{education.degree}</strong>, {education.school}. {education.when}.</li>
+    </ul>
+  </header>
+  <h2>Projects</h2>
+  {machines.map((m) => {
+    const k = INKS[m.id], p = still(POSES[m.id]({ x: 6, y: 6, w: 84, h: 68 }))
+    return (
+      <section id={m.id}>
+        <svg viewBox="0 0 96 80" aria-hidden="true" style={`background:${k.ground}`}><path d={p.a} fill={k.a} /><path d={p.b} fill={k.b} /><path d={p.c} fill={k.c} /><path d={p.o} fill={k.o} fill-rule="evenodd" /></svg>
+        <div>
+          <h3>{m.name}</h3>
+          <p class="when">{m.when}{m.badge && <>. <strong>{m.badge}.</strong></>}</p>
+          <p>{m.gist}</p>
+          <p>{m.part}</p>
+          {own[m.id] && <p>{own[m.id]}</p>}
+          <p class="small">Built with {m.stack}.</p>
+          <p class="row">{m.links.map(([l, h]) => <><a href={h}>{l}</a>{' '}</>)}</p>
+          <details>
+            <summary>How it works, its limits and the sources</summary>
+            <p><strong>{m.no.join(' ')}</strong> {m.rule}</p>
+            <p>{m.limit}</p>
+            <p>The lines that say no are in <a href={m.code.href}>{m.code.file}</a>. {m.code.says}</p>
+            <ul>{m.src.map(source).map((s) => <li><a href={s.href}>{s.label}</a>. {s.detail} <span class="small">{s.meta}</span></li>)}</ul>
+          </details>
+        </div>
+      </section>
+    )
+  })}
+  <div class="two">
+    <div><h2>Skills</h2><ul>{skills.map(([k, v]) => <li><strong>{k}:</strong> {v}</li>)}</ul></div>
+    <div><h2>Certificates</h2><ul>{certs.map(([by, t, u]) => <li><a href={u}>{t}</a>, {by}</li>)}</ul></div>
+  </div>
+  <p class="small end">The site itself is the eighth machine: {site.gist.charAt(0).toLowerCase() + site.gist.slice(1)} <a href="/#ask">Ask it something</a>. Commit counts come from <a href={source('activity').href}>GitHub</a>, read on 23 December 2026.</p>
+</main>
+</body>
+</html>
