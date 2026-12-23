@@ -1,7 +1,7 @@
 // Compare the actual public alias with this checkout. Run after the Vercel deployment is Ready.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { machines } from '../src/data/content.ts'
+import { machines, site } from '../src/data/content.ts'
 import { github, linkedin, resume } from '../src/data/sources.ts'
 
 const origin = 'https://rakshak-d-portfolio.vercel.app'
@@ -23,6 +23,10 @@ for (const [path, doc] of [['/', html], ['/plain', plain]]) {
     assert.ok(doc.includes(u.replaceAll('&', '&amp;')), path + ' missing ' + u)
   }
 }
+assert.ok(html.includes(site.code.href))
+const excerpt = await (await fetch(site.code.href.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/').split('#')[0])).text()
+const [first, last] = site.code.lines.split('–').map(Number)
+assert.equal(excerpt.split('\n').slice(first - 1, last).map(l => l.trim()).join('\n'), site.code.text)
 assert.equal((html.match(/<section id=/g) ?? []).length, 10)
 assert.ok(html.includes('id="stage"') && html.includes('id="ask"'))
 assert.ok((await (await get('/robots.txt')).text()).includes('Sitemap: ' + origin + '/sitemap.xml'))

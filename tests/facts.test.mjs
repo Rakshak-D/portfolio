@@ -63,6 +63,11 @@ test('Punctum: version 3 everywhere, with real commits on the disc', () => {
   for (const f of ['src/data/content.ts', 'src/data/sources.ts', 'src/data/facts.ts', 'resume/final/Rakshak-D-Public-Resume.tex']) assert.doesNotMatch(read(f), /Punctum[^\n]{0,80}v?[12]\.\d\.\d(?!:)/, f + ' still names an old Punctum')
 })
 test('the site quotes its own code word for word', () => { const code = read('src/lib/ask.ts'); for (const l of site.code.text.split('\n')) assert.ok(code.includes(l.trim()), l) })
+test('the search evidence points to the exact quoted lines', () => {
+  const [first, last] = site.code.lines.split('–').map(Number)
+  assert.ok(site.code.href.endsWith(`/src/lib/ask.ts#L${first}-L${last}`))
+  assert.equal(read('src/lib/ask.ts').split('\n').slice(first - 1, last).map(l => l.trim()).join('\n'), site.code.text)
+})
 test('the résumé on the site is the one in resume/final', () => { const pdf = (f) => fs.readFileSync(new URL('../' + f, import.meta.url)); assert.ok(pdf('public/Rakshak-D-AI-ML.pdf').equals(pdf('resume/final/Rakshak-D-Public-Resume.pdf'))); assert.doesNotMatch(tex, /mailto:|@[a-z]+\.com|\+91/) })
 test('every machine names known sources and has a refusal', () => { for (const m of [...machines, site]) { m.src.forEach(source); assert.match(m.no.join(' '), /^No /) } })
 

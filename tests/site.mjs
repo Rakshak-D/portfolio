@@ -74,7 +74,7 @@ async function notes() {
     const article = p.locator('#sheet article:visible')
     ok(await article.getAttribute('data-d') === (id === 'on' ? 'me' : id), id + ' notes')
     ok(await p.evaluate(() => sheet.scrollWidth <= sheet.clientWidth + 1), id + ' notes overflow')
-    if (!['ask', 'on'].includes(id)) ok(/\/blob\/[\da-f]{40}\/.+#L\d+/.test(await article.locator('.code a').getAttribute('href')), id + ' code link')
+    if (id !== 'on') ok(/\/blob\/[\da-f]{40}\/.+#L\d+/.test(await article.locator('.code a').getAttribute('href')), id + ' code link')
     for (const img of await article.locator('img').all()) {
       await img.scrollIntoViewIfNeeded()
       ok(await img.evaluate(async e => { try { await e.decode(); return e.naturalWidth > 0 } catch { return false } }), id + ' screenshot')

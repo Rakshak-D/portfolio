@@ -190,12 +190,12 @@ export const site: Machine = {
   chips: [['shipped', 'Anything shipped?'], ['won', 'What did you win?'], ['kubernetes', 'Do you know Kubernetes?']],
   honest: 'This one isn’t a toy. It is a real search over the facts on this site, running in your browser. Nothing you type is sent anywhere.',
   gist: 'A search that answers questions about me from sourced facts, or says no.',
-  code: { file: 'src/lib/ask.ts', lines: '', text: 'const unknown = asked.find((w) => !df.has(key(w)))\nif (unknown) return no(unknown)', says: 'If a word that matters isn’t in any fact, the answer is no, and you’re told which word.' },
+  code: { file: 'src/lib/ask.ts', lines: '172–173', href: 'https://github.com/Rakshak-D/portfolio/blob/461a1f5175725eda840317bd7666336742f29da0/src/lib/ask.ts#L172-L173', text: 'const unknown = asked.find((w) => !df.has(key(w)))\nif (unknown) return no(unknown)', says: 'If a word that matters isn’t in any fact, the answer is no, and you’re told which word.' },
   rule: 'BM25 ranks the cards by keyword. One card has to cover every topic and give the right kind of number. Ask which projects use a tool and it compares their listed stacks.',
   limit: 'It matches words, so it can refuse fair questions or pick the wrong card. When it can, it shows a near match separately after a refusal.',
   proof: 'Earlier version. On 48 questions it had never seen, it answered 17 of 24 and refused 23 of the 24 it should have. This version got 13 of 16 answers and 15 of 16 refusals right on a new set. Three fair questions got a no. Once it corrected a premise instead of refusing.',
   stack: 'TypeScript. No model and no network',
-  main: ['Ask me on LinkedIn', linkedin], links: [['Project facts and sources', '/plain']], shots: [], src: [],
+  main: ['Ask me on LinkedIn', linkedin], links: [['Project facts and sources', '/plain'], ['Search tests and results', 'https://github.com/Rakshak-D/portfolio/blob/461a1f5175725eda840317bd7666336742f29da0/EVALUATION.md']], shots: [], src: [],
 }
 
 export const role = 'AI/ML engineering student'
