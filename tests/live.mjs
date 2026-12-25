@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { machines, site } from '../src/data/content.ts'
 import { github, linkedin, resume } from '../src/data/sources.ts'
 
-const origin = 'https://rakshak-d-portfolio.vercel.app'
+const origin = 'https://rakshak.is-a.dev'
 const get = async (path, status = 200) => {
   const res = await fetch(new URL(path, origin), { redirect: 'manual', signal: AbortSignal.timeout(30000) })
   assert.equal(res.status, status, path + ' returned ' + res.status)
@@ -37,7 +37,7 @@ for (const path of ['/resume/final/Rakshak-D-Master-Resume.pdf', '/.env', '/.git
   const r = await get(path, 404)
   await r.body?.cancel()
 }
-for (const path of ['/plain/', '/index.html', 'http://rakshak-d-portfolio.vercel.app/']) {
+for (const path of ['/plain/', '/index.html', 'http://rakshak.is-a.dev/']) {
   const r = await fetch(new URL(path, origin), { redirect: 'manual', signal: AbortSignal.timeout(15000) })
   assert.ok([301,302,307,308].includes(r.status), path + ' ' + r.status)
   assert.equal(new URL(r.headers.get('location'), origin).href, origin + (path === '/plain/' ? '/plain' : '/'))

@@ -1,6 +1,6 @@
 # NO · Second Edition
 
-[Rakshak D’s portfolio](https://rakshak-d-portfolio.vercel.app/) · [Facts and sources](https://rakshak-d-portfolio.vercel.app/plain) · [Public résumé](https://rakshak-d-portfolio.vercel.app/Rakshak-D-AI-ML.pdf)
+[Rakshak D’s portfolio](https://rakshak.is-a.dev/) · [Facts and sources](https://rakshak.is-a.dev/plain) · [Public résumé](https://rakshak.is-a.dev/Rakshak-D-AI-ML.pdf)
 
 Ten posters share four shapes. Seven projects invite you to break one rule each. The shapes turn into NO, the poster explains the refusal, and the notes show the lines of code behind it. Ask me is the eighth machine. At the end the letters turn over and read ON.
 

@@ -1,6 +1,6 @@
 # Production
 
-[GitHub main](https://github.com/Rakshak-D/portfolio/tree/main) is connected to the existing **rakshak-d-portfolio** Vercel project. Keep its domain bindings. The verified public origin is `https://rakshak-d-portfolio.vercel.app`.
+[GitHub main](https://github.com/Rakshak-D/portfolio/tree/main) is connected to the existing **rakshak-d-portfolio** Vercel project. Keep its domain bindings. The verified public origin is `https://rakshak.is-a.dev`.
 
 ## Release
 

@@ -4,7 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // The public address is the one environment value this site needs. Set SITE_URL for the production build only
-// (for example SITE_URL=https://rakshak-d-portfolio.vercel.app); every other build, including previews and local runs,
+// (for example SITE_URL=https://rakshak.is-a.dev); every other build, including previews and local runs,
 // gets no canonical link, `noindex` and a robots.txt that disallows crawling.
 const raw = (process.env.SITE_URL || '').trim()
 let site

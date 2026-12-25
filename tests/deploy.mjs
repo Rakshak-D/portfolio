@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import zlib from 'node:zlib'
-const root = path.resolve(import.meta.dirname, '..'), SITE = 'https://rakshak-d-portfolio.vercel.app', prod = path.join(root, 'output/prod-dist')
+const root = path.resolve(import.meta.dirname, '..'), SITE = 'https://rakshak.is-a.dev', prod = path.join(root, 'output/prod-dist')
 let passed = 0; const failed = []
 const ok = (c, m) => { if (c) passed++; else { failed.push(m); console.log('  FAIL', m) } }
 const build = (url, out) => new Promise((done) => { let log = ''; const c = spawn(process.execPath, [path.join(root, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', out], { cwd: root, env: { ...process.env, SITE_URL: url } }); c.stdout.on('data', (d) => (log += d)); c.stderr.on('data', (d) => (log += d)); c.on('close', (code) => done({ code, log })) })
